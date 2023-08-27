@@ -72,25 +72,8 @@ public class PlayerData extends SynchronizedDataHolder implements Closeable {
         cancelRunnables();
     }
 
-    public MMOPlayerData getMMOPlayerData() {
-        return mmoData;
-    }
-
-    @Deprecated
-    public UUID getUniqueId() {
-        return mmoData.getUniqueId();
-    }
-
-    public UUID getProfileId() {
-        return mmoData.getProfileId();
-    }
-
     public boolean isOnline() {
         return mmoData.isOnline();
-    }
-
-    public Player getPlayer() {
-        return mmoData.getPlayer();
     }
 
     public RPGPlayer getRPG() {
