@@ -388,6 +388,7 @@ public class RecipeManager implements Reloadable {
      *
      * @author cympe
      */
+    @Deprecated
     public enum BurningRecipeType {
         FURNACE(FurnaceRecipe::new),
         SMOKER(SmokingRecipe::new),

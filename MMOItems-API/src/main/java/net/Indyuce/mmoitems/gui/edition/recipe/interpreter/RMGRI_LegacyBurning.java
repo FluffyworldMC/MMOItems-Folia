@@ -12,7 +12,8 @@ import org.jetbrains.annotations.Nullable;
  *
  * @author Gunging
  */
-public class RMGRI_BurningLegacy implements RMG_RecipeInterpreter{
+@Deprecated
+public class RMGRI_LegacyBurning implements RMG_RecipeInterpreter{
 
     /**
      * Interestingly enough, they onl require one input.
@@ -43,7 +44,7 @@ public class RMGRI_BurningLegacy implements RMG_RecipeInterpreter{
      *
      * @param recipeNameSection <b><code>[ID].base.crafting.furnace.[name]</code></b> section
      */
-    public RMGRI_BurningLegacy(@NotNull ConfigurationSection recipeNameSection) {
+    public RMGRI_LegacyBurning(@NotNull ConfigurationSection recipeNameSection) {
 
         // Save
         section = recipeNameSection;

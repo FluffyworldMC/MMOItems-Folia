@@ -6,10 +6,7 @@ import net.Indyuce.mmoitems.api.item.template.MMOItemTemplate;
 import net.Indyuce.mmoitems.api.util.message.FFPMMOItems;
 import net.Indyuce.mmoitems.gui.edition.EditionInventory;
 import net.Indyuce.mmoitems.gui.edition.recipe.registry.*;
-import net.Indyuce.mmoitems.gui.edition.recipe.registry.burninglegacy.RMGRR_LBBlast;
-import net.Indyuce.mmoitems.gui.edition.recipe.registry.burninglegacy.RMGRR_LBCampfire;
-import net.Indyuce.mmoitems.gui.edition.recipe.registry.burninglegacy.RMGRR_LBFurnace;
-import net.Indyuce.mmoitems.gui.edition.recipe.registry.burninglegacy.RMGRR_LBSmoker;
+import net.Indyuce.mmoitems.gui.edition.recipe.registry.burninglegacy.*;
 import org.bukkit.Material;
 import org.bukkit.entity.Player;
 import org.bukkit.event.inventory.InventoryAction;
@@ -225,10 +222,10 @@ public class RecipeTypeListGUI extends EditionInventory {
          * sends the recipes back to RecipeManager.registerBurningRecipe)
          * I have no clue what happens; barely even read that far.
          */
-        registerRecipe(new RMGRR_LBFurnace());
-        registerRecipe(new RMGRR_LBBlast());
-        registerRecipe(new RMGRR_LBSmoker());
-        registerRecipe(new RMGRR_LBCampfire());
+        registerRecipe(new RMGRR_LegacyBurning(CraftingType.FURNACE));
+        registerRecipe(new RMGRR_LegacyBurning(CraftingType.BLAST));
+        registerRecipe(new RMGRR_LegacyBurning(CraftingType.SMOKER));
+        registerRecipe(new RMGRR_LegacyBurning(CraftingType.CAMPFIRE));
     }
 
     @NotNull

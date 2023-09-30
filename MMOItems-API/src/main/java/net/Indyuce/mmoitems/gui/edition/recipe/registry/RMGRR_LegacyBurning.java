@@ -33,9 +33,18 @@ import org.jetbrains.annotations.NotNull;
  *
  * @author Gunging
  */
-public abstract class RMGRR_LegacyBurning implements RecipeRegistry {
+@Deprecated
+public class RMGRR_LegacyBurning implements RecipeRegistry {
+    private final CraftingType craftingType;
 
-    @NotNull public abstract CraftingType getLegacyBurningType();
+    public RMGRR_LegacyBurning(CraftingType craftingType) {
+        this.craftingType = craftingType;
+    }
+
+    @NotNull
+    public CraftingType getLegacyBurningType() {
+        return craftingType;
+    }
 
     @NotNull public static String capitalizeFirst(@NotNull String str) { return str.substring(0, 1).toUpperCase() + str.substring(1); }
 

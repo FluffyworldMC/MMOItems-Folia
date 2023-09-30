@@ -1,7 +1,7 @@
 package net.Indyuce.mmoitems.gui.edition.recipe.gui;
 
 import net.Indyuce.mmoitems.api.item.template.MMOItemTemplate;
-import net.Indyuce.mmoitems.gui.edition.recipe.interpreter.RMGRI_BurningLegacy;
+import net.Indyuce.mmoitems.gui.edition.recipe.interpreter.RMGRI_LegacyBurning;
 import net.Indyuce.mmoitems.gui.edition.recipe.interpreter.RMG_RecipeInterpreter;
 import net.Indyuce.mmoitems.gui.edition.recipe.button.RBA_CookingTime;
 import net.Indyuce.mmoitems.gui.edition.recipe.button.RBA_Experience;
@@ -43,7 +43,7 @@ public class RMG_BurningLegacy extends RecipeEditorGUI {
         if (!isShowingInput()) { switchInput(); }
 
         // Get section and build interpreter
-        interpreter = new RMGRI_BurningLegacy(getNameSection());
+        interpreter = new RMGRI_LegacyBurning(getNameSection());
 
         // Bind inputs - Furnace only has which item to smelt
         inputLinks.put(40, 0);
@@ -68,6 +68,6 @@ public class RMG_BurningLegacy extends RecipeEditorGUI {
         return found != null ? found : -1;
     }
 
-    @NotNull final RMGRI_BurningLegacy interpreter;
+    @NotNull final RMGRI_LegacyBurning interpreter;
     @NotNull @Override public RMG_RecipeInterpreter getInterpreter() { return interpreter; }
 }
