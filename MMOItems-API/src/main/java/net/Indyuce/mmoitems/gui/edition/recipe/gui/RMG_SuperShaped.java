@@ -71,10 +71,10 @@ public class RMG_SuperShaped extends RecipeMakerGUI {
     @Override public int getButtonsRow() { return 0; }
 
     @Override
-    public void putRecipe(@NotNull Inventory target) {
+    public void putRecipe() {
 
         // Fill inputs
-        for (Integer s : inputLinks.keySet()) { target.setItem(s, getDisplay(isShowingInput(), inputLinks.get(s))); }
+        for (Integer s : inputLinks.keySet()) { inventory.setItem(s, getDisplay(isShowingInput(), inputLinks.get(s))); }
     }
 
     @Override

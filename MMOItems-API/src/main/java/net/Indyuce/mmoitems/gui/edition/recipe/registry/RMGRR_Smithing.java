@@ -33,7 +33,7 @@ public class RMGRR_Smithing implements RecipeRegistry {
     @NotNull @Override public ItemStack getDisplayListItem() { return displayListItem; }
 
     @Override public void openForPlayer(@NotNull EditionInventory inv, @NotNull String recipeName, Object... otherParams) {
-        new RMG_Smithing(inv.getPlayer(), inv.getEdited(), recipeName, this).open(inv.getPreviousPage());
+        new RMG_Smithing(inv.getPlayer(), inv.getEdited(), recipeName, this).open(inv);
     }
 
     @NotNull

@@ -59,9 +59,9 @@ public class RBA_HideFromBook extends RBA_BooleanButton {
         // Done
         return true; }
 
-    @NotNull final ItemStack booleanButton = RecipeMakerGUI.addLore(ItemFactory.of(Material.KNOWLEDGE_BOOK).name("\u00a7cHide from Crafting Book").lore(SilentNumbers.chop(
+    @NotNull final ItemStack booleanButton = ItemFactory.of(Material.KNOWLEDGE_BOOK).name("\u00a7cHide from Crafting Book").lore(SilentNumbers.chop(
             "Even if the crafting book is enabled, this recipe wont be automatically unlocked by players."
-            , 65, "\u00a77")).build(), SilentNumbers.toArrayList(""));
+            , 65, "\u00a77")).build();
 
     @NotNull @Override public ItemStack getBooleanButton() { return booleanButton; }
 

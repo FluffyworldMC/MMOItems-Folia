@@ -67,13 +67,13 @@ public class GuiListener implements Listener {
 				if (inventory instanceof ItemEdition) { new ItemBrowser(player, template.getType()).open(); }
 
 				// Open the RECIPE TYPE BROWSER stat thing
-				else if ((inventory instanceof RecipeListGUI)) { new RecipeBrowserGUI(player, template).open(((EditionInventory) inventory).getPreviousPage()); }
+				else if ((inventory instanceof RecipeListGUI)) { new RecipeBrowserGUI(player, template).open((EditionInventory) inventory); }
 
 				// Open the RECIPE LIST thing
-				else if ((inventory instanceof RecipeMakerGUI)) { new RecipeListGUI(player, template, ((RecipeMakerGUI) inventory).getRecipeRegistry()).open(((EditionInventory) inventory).getPreviousPage()); }
+				else if ((inventory instanceof RecipeMakerGUI)) { new RecipeListGUI(player, template, ((RecipeMakerGUI) inventory).getRecipeRegistry()).open((EditionInventory) inventory); }
 
 				// Just open the ITEM EDITION I guess
-				else { new ItemEdition(player, template).onPage(((EditionInventory) inventory).getPreviousPage()).open(); }
+				else { new ItemEdition(player, template).open((EditionInventory) inventory); }
 			}
 		}
 	}

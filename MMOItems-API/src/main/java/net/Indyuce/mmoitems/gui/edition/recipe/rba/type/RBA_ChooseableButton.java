@@ -91,7 +91,6 @@ public abstract class RBA_ChooseableButton extends RecipeButtonAction {
 
         // Build lore to add: Current value and definition
         ArrayList<String> addedDefinitions = new ArrayList<>();
-        addedDefinitions.add("");
         addedDefinitions.add("\u00a77Current Value:\u00a73 " + current);
         addedDefinitions.addAll(SilentNumbers.chop(getChooseableDefinition(current), 50, "  \u00a7b\u00a7o"));
         addedDefinitions.add("");

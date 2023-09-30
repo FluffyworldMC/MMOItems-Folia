@@ -64,9 +64,9 @@ public class RBA_InputOutput extends RecipeButtonAction {
      */
     @Override public void secondaryProcessInput(@NotNull String message, Object... info) throws IllegalArgumentException { }
 
-    @NotNull final ItemStack button = RecipeMakerGUI.addLore(ItemFactory.of(Material.CRAFTING_TABLE).name("\u00a7cSwitch to Output Mode").lore(SilentNumbers.chop(
+    @NotNull final ItemStack button = ItemFactory.of(Material.CRAFTING_TABLE).name("\u00a7cSwitch to Output Mode").lore(SilentNumbers.chop(
             "INPUT is the ingredients of the recipe, but (like milk buckets when crafting a cake) these ingredients may not be entirely consumed. In such cases, use the OUTPUT mode to specify what the ingredients will turn into."
-            , 63, "\u00a77")).build(), SilentNumbers.toArrayList(""));
+            , 63, "\u00a77")).build();
 
     @NotNull
     @Override

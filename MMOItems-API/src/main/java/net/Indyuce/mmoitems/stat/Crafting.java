@@ -40,7 +40,7 @@ public class Crafting extends ItemStat<RandomStatData<StatData>, StatData> {
 	@Override
 	public void whenClicked(@NotNull EditionInventory inv, @NotNull InventoryClickEvent event) {
 		if (event.getAction() == InventoryAction.PICKUP_ALL)
-			new RecipeBrowserGUI(inv.getPlayer(), inv.getEdited()).open(inv.getPage());
+			new RecipeBrowserGUI(inv.getPlayer(), inv.getEdited()).open(inv);
 
 		else if (event.getAction() == InventoryAction.PICKUP_HALF && inv.getEditedSection().contains("crafting")) {
 			inv.getEditedSection().set("crafting", null);

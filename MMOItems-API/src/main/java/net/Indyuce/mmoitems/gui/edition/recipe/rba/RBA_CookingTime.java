@@ -29,8 +29,8 @@ public class RBA_CookingTime extends RBA_DoubleButton {
     public static final double DEFAULT = 200;
     @Override public double getDefaultValue() { return DEFAULT; }
 
-    @NotNull final ItemStack doubleButton = RecipeMakerGUI.addLore(ItemFactory.of(Material.CLOCK).name("\u00a7cDuration").lore(SilentNumbers.chop(
-            "How long it takes this recipe to finish 'cooking' x)"
-            , 65, "\u00a77")).build(), SilentNumbers.toArrayList(""));
+    @NotNull final ItemStack doubleButton = ItemFactory.of(Material.CLOCK).name("\u00a7cDuration").lore(SilentNumbers.chop(
+            "How long it takes this recipe to finish cooking"
+            , 65, "\u00a77")).build();
     @NotNull @Override public ItemStack getDoubleButton() { return doubleButton; }
 }
