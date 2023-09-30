@@ -5,14 +5,13 @@ import io.lumine.mythic.lib.api.util.ItemFactory;
 import net.Indyuce.mmoitems.api.item.template.MMOItemTemplate;
 import net.Indyuce.mmoitems.api.util.message.FFPMMOItems;
 import net.Indyuce.mmoitems.gui.edition.EditionInventory;
-import net.Indyuce.mmoitems.gui.edition.recipe.gui.RecipeMakerGUI;
+import net.Indyuce.mmoitems.gui.edition.recipe.gui.RecipeEditorGUI;
 import net.Indyuce.mmoitems.gui.edition.recipe.registry.RecipeRegistry;
 import org.bukkit.Material;
 import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.entity.Player;
 import org.bukkit.event.inventory.InventoryAction;
 import org.bukkit.event.inventory.InventoryClickEvent;
-import org.bukkit.inventory.Inventory;
 import org.bukkit.inventory.ItemStack;
 import org.jetbrains.annotations.NotNull;
 
@@ -56,8 +55,8 @@ public class RecipeListGUI extends EditionInventory {
         listedItem = getRecipeRegistry().getDisplayListItem();
 
         // Obtain the crafting section
-        ConfigurationSection section = RecipeMakerGUI.getSection(getEditedSection(), "crafting");
-        ConfigurationSection type = RecipeMakerGUI.getSection(section, kind.getRecipeConfigPath());
+        ConfigurationSection section = RecipeEditorGUI.getSection(getEditedSection(), "crafting");
+        ConfigurationSection type = RecipeEditorGUI.getSection(section, kind.getRecipeConfigPath());
 
         // What is all the recipes within this kind?
         recipeNames.addAll(type.getKeys(false));
@@ -113,7 +112,7 @@ public class RecipeListGUI extends EditionInventory {
             if (p == recipeNames.size()) {
 
                 // Rename list item...
-                inventory.setItem(absolute, RecipeMakerGUI.rename(new ItemStack(Material.NETHER_STAR),   FFPMMOItems.get().getBodyFormat() + "Create new " + SilentNumbers.getItemName(getListedItem(), false)));
+                inventory.setItem(absolute, RecipeEditorGUI.rename(new ItemStack(Material.NETHER_STAR),   FFPMMOItems.get().getBodyFormat() + "Create new " + SilentNumbers.getItemName(getListedItem(), false)));
 
                 // If this slot is clicked, a new recipe will be created.
                 createSlot = absolute;
@@ -128,7 +127,7 @@ public class RecipeListGUI extends EditionInventory {
             } else {
 
                 // Display name
-                inventory.setItem(absolute, RecipeMakerGUI.rename(getListedItem().clone(),  FFPMMOItems.get().getBodyFormat() + "Edit " + FFPMMOItems.get().getInputFormat() + recipeNames.get(p)));
+                inventory.setItem(absolute, RecipeEditorGUI.rename(getListedItem().clone(),  FFPMMOItems.get().getBodyFormat() + "Edit " + FFPMMOItems.get().getInputFormat() + recipeNames.get(p)));
 
                 // Store
                 recipeMap.put(absolute, recipeNames.get(p));
@@ -222,8 +221,8 @@ public class RecipeListGUI extends EditionInventory {
             if (recipeName != null) {
 
                 // Delete that
-                ConfigurationSection section = RecipeMakerGUI.getSection(getEditedSection(), "crafting");
-                ConfigurationSection type = RecipeMakerGUI.getSection(section, getRecipeRegistry().getRecipeConfigPath());
+                ConfigurationSection section = RecipeEditorGUI.getSection(getEditedSection(), "crafting");
+                ConfigurationSection type = RecipeEditorGUI.getSection(section, getRecipeRegistry().getRecipeConfigPath());
                 recipeNames.remove(recipeName);
                 type.set(recipeName, null);
 

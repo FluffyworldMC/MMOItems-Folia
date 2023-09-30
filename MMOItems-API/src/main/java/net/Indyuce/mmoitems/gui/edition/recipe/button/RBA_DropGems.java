@@ -1,9 +1,9 @@
-package net.Indyuce.mmoitems.gui.edition.recipe.rba;
+package net.Indyuce.mmoitems.gui.edition.recipe.button;
 
 import io.lumine.mythic.lib.api.util.ui.SilentNumbers;
 import io.lumine.mythic.lib.api.util.ItemFactory;
-import net.Indyuce.mmoitems.gui.edition.recipe.rba.type.RBA_BooleanButton;
-import net.Indyuce.mmoitems.gui.edition.recipe.gui.RecipeMakerGUI;
+import net.Indyuce.mmoitems.gui.edition.recipe.button.type.RBA_BooleanButton;
+import net.Indyuce.mmoitems.gui.edition.recipe.gui.RecipeEditorGUI;
 import org.bukkit.Material;
 import org.bukkit.inventory.ItemStack;
 import org.jetbrains.annotations.NotNull;
@@ -21,7 +21,7 @@ public class RBA_DropGems extends RBA_BooleanButton {
      *
      * @param inv The edition inventory this is a button of
      */
-    public RBA_DropGems(@NotNull RecipeMakerGUI inv) { super(inv); }
+    public RBA_DropGems(@NotNull RecipeEditorGUI inv) { super(inv); }
 
     public static final String SMITH_GEMS = "drop-gems";
     @NotNull @Override public String getBooleanConfigPath() { return SMITH_GEMS; }

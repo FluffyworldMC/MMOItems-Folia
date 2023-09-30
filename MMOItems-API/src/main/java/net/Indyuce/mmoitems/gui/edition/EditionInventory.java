@@ -32,7 +32,8 @@ import java.util.Optional;
 
 public abstract class EditionInventory extends PluginInventory {
 
-    protected final Inventory inventory;
+    @Nullable
+    protected Inventory inventory;
 
     /**
      * Item template currently being edited. This field is not final as it is
@@ -81,8 +82,6 @@ public abstract class EditionInventory extends PluginInventory {
         player.getOpenInventory();
         if (player.getOpenInventory().getTopInventory().getHolder() instanceof EditionInventory)
             this.cachedItem = ((EditionInventory) player.getOpenInventory().getTopInventory().getHolder()).cachedItem;
-
-        inventory = Bukkit.createInventory(this, 54, getName());
     }
 
     @Override
@@ -93,10 +92,12 @@ public abstract class EditionInventory extends PluginInventory {
     public abstract void arrangeInventory();
 
     /**
-     * Refreshes the inventory but does not open it again
-     * for the player.
+     * Refreshes the inventory but does not open it again for the player.
+     * Has the same clientside effect as {@link #open()} but does not
+     * create & open the inventory again.
      */
     public void refreshInventory() {
+        Validate.notNull(inventory, "Inventory has never been opened");
         inventory.clear();
         // updateCachedItem();
         addEditionItems();
@@ -122,6 +123,7 @@ public abstract class EditionInventory extends PluginInventory {
      */
     @Override
     public void open() {
+        if (inventory == null) inventory = Bukkit.createInventory(this, 54, getName());
         addEditionItems();
         arrangeInventory();
         super.open();

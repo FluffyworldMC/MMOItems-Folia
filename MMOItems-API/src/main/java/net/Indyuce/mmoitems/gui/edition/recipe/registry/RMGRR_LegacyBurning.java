@@ -11,11 +11,11 @@ import net.Indyuce.mmoitems.api.recipe.workbench.ingredients.WorkbenchIngredient
 import net.Indyuce.mmoitems.api.util.message.FFPMMOItems;
 import net.Indyuce.mmoitems.gui.edition.EditionInventory;
 import net.Indyuce.mmoitems.gui.edition.recipe.gui.RMG_BurningLegacy;
-import net.Indyuce.mmoitems.gui.edition.recipe.gui.RecipeMakerGUI;
-import net.Indyuce.mmoitems.gui.edition.recipe.rba.RBA_AmountOutput;
-import net.Indyuce.mmoitems.gui.edition.recipe.rba.RBA_CookingTime;
-import net.Indyuce.mmoitems.gui.edition.recipe.rba.RBA_Experience;
-import net.Indyuce.mmoitems.gui.edition.recipe.rba.RBA_HideFromBook;
+import net.Indyuce.mmoitems.gui.edition.recipe.gui.RecipeEditorGUI;
+import net.Indyuce.mmoitems.gui.edition.recipe.button.RBA_AmountOutput;
+import net.Indyuce.mmoitems.gui.edition.recipe.button.RBA_CookingTime;
+import net.Indyuce.mmoitems.gui.edition.recipe.button.RBA_Experience;
+import net.Indyuce.mmoitems.gui.edition.recipe.button.RBA_HideFromBook;
 import net.Indyuce.mmoitems.gui.edition.recipe.registry.burninglegacy.BurningRecipeInformation;
 import net.Indyuce.mmoitems.manager.RecipeManager;
 import org.apache.commons.lang.Validate;
@@ -45,7 +45,7 @@ public abstract class RMGRR_LegacyBurning implements RecipeRegistry {
 
     @SuppressWarnings("NotNullFieldNotInitialized")
     @NotNull
-    private final ItemStack displayListItem = RecipeMakerGUI.rename(getLegacyBurningType().getItem(), FFPMMOItems.get().getExampleFormat() + capitalizeFirst(getRecipeConfigPath()) + " Recipe");
+    private final ItemStack displayListItem = RecipeEditorGUI.rename(getLegacyBurningType().getItem(), FFPMMOItems.get().getExampleFormat() + capitalizeFirst(getRecipeConfigPath()) + " Recipe");
 
     @NotNull
     @Override
@@ -66,7 +66,7 @@ public abstract class RMGRR_LegacyBurning implements RecipeRegistry {
         Validate.isTrue(namespace.getValue() != null);
 
         // Get correct section
-        ConfigurationSection recipeSection = RecipeMakerGUI.getSection(recipeTypeSection, recipeName);
+        ConfigurationSection recipeSection = RecipeEditorGUI.getSection(recipeTypeSection, recipeName);
 
         // Get ingredient
         String itemIngredient = recipeSection.getString("item");

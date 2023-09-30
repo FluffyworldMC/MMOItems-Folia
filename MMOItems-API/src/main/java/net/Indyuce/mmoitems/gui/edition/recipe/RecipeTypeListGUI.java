@@ -14,7 +14,6 @@ import org.bukkit.Material;
 import org.bukkit.entity.Player;
 import org.bukkit.event.inventory.InventoryAction;
 import org.bukkit.event.inventory.InventoryClickEvent;
-import org.bukkit.inventory.Inventory;
 import org.bukkit.inventory.ItemStack;
 import org.jetbrains.annotations.NotNull;
 
@@ -33,7 +32,7 @@ import java.util.Set;
  *
  * @author Gunging
  */
-public class RecipeBrowserGUI extends EditionInventory {
+public class RecipeTypeListGUI extends EditionInventory {
 
     // Item Stacks used in this inventory
     @NotNull private static final ItemStack NEXT_PAGE = ItemFactory.of(Material.ARROW).name(FFPMMOItems.get().getExampleFormat() + "Next Page").build();
@@ -48,7 +47,7 @@ public class RecipeBrowserGUI extends EditionInventory {
      * @param player Player that is editing recipes
      * @param template Template being edited
      */
-    public RecipeBrowserGUI(@NotNull Player player, @NotNull MMOItemTemplate template) {
+    public RecipeTypeListGUI(@NotNull Player player, @NotNull MMOItemTemplate template) {
         super(player, template);
 
         // Start with defaults

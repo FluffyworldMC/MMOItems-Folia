@@ -1,10 +1,10 @@
-package net.Indyuce.mmoitems.gui.edition.recipe.rba;
+package net.Indyuce.mmoitems.gui.edition.recipe.button;
 
 import io.lumine.mythic.lib.api.util.ui.QuickNumberRange;
 import io.lumine.mythic.lib.api.util.ui.SilentNumbers;
 import io.lumine.mythic.lib.api.util.ItemFactory;
-import net.Indyuce.mmoitems.gui.edition.recipe.rba.type.RBA_DoubleButton;
-import net.Indyuce.mmoitems.gui.edition.recipe.gui.RecipeMakerGUI;
+import net.Indyuce.mmoitems.gui.edition.recipe.button.type.RBA_DoubleButton;
+import net.Indyuce.mmoitems.gui.edition.recipe.gui.RecipeEditorGUI;
 import org.bukkit.Material;
 import org.bukkit.inventory.ItemStack;
 import org.jetbrains.annotations.NotNull;
@@ -22,7 +22,7 @@ public class RBA_Experience extends RBA_DoubleButton {
      *
      * @param inv The edition inventory this is a button of
      */
-    public RBA_Experience(@NotNull RecipeMakerGUI inv) { super(inv); }
+    public RBA_Experience(@NotNull RecipeEditorGUI inv) { super(inv); }
 
     public static final String FURNACE_EXPERIENCE = "exp";
     @NotNull @Override public String getDoubleConfigPath() { return FURNACE_EXPERIENCE; }
