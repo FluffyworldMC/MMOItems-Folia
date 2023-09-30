@@ -65,6 +65,7 @@ public class MMOUtils {
     /**
      * @return The skull texture URL from a given player head
      */
+    @Deprecated
     public static String getSkullTextureURL(ItemStack item) {
         try {
             ItemMeta meta = item.getItemMeta();
