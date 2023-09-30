@@ -25,7 +25,7 @@ import java.util.*;
 public class LoreBuilder {
     private final List<String> lore = new ArrayList<>();
     private final List<String> end = new ArrayList<>();
-    private final TooltipTexture tooltip = TooltipTexture.TEST;
+    private final TooltipTexture tooltip = null;
     private final Map<String, String> placeholders = new HashMap<>();
 
     private boolean built;
