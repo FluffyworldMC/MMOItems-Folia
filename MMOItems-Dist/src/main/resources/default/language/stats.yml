@@ -30,10 +30,14 @@ physical-damage: '&3 &7■ Physical Damage: &f<plus>{value}%'
 projectile-damage: '&3 &7■ Projectile Damage: &f<plus>{value}%'
 faction-damage-undead: '&3 &7■ Undead Faction Damage: &f<plus>{value}%'
 
-# Abilities
-ability-format: '&a>&8| &7{trigger} &8|&e|&8| &7&l{ability}'
-ability-modifier: ' &3>&8|&7 {modifier}&8: &f{value}'
-ability-splitter: '&8'
+# Abilities (changed in MI 6.9.5)
+ability:
+  general-format: "&f䀐 &7{trigger} &8|&e|&8| &7&l{ability}\n"
+  modifier-foreach: "&7{modifier}&8: &f{value}"
+  modifier-splitter: " &8&l|&7 "
+  ability-splitter:
+    enabled: true
+    format: ''
 
 # Armor Stats
 block-power: '&3 &7■ Block Power: &f<plus>{value}%'
@@ -78,8 +82,8 @@ additional-experience-smithing: '&7■ Additional Smithing Experience: &f<plus>{
 additional-experience-woodcutting: '&7■ Additional Woodcutting Experience: &f<plus>{value}%'
 
 # Extra Options
-perm-effect: '&3 &7■ Permanent &f{effect}'
-command: '&3 &7■ Command: &f{format} &3 &7(&f{cooldown}&3 &7s)'
+perm-effects: '&3 &7■ Permanent &f{effect}'
+commands: '&3 &7■ Command: &f{format} &3 &7(&f{cooldown}&3 &7s)'
 item-cooldown: '&3 &7■ &f{value}&3 &7s Cooldown'
 arrow-potion-effects: '&3 &7■ Arrow Effect: &f{effect}'
 
@@ -89,7 +93,7 @@ restore-food: '&3 &7■ Restores &f{value} &7Food'
 restore-saturation: '&3 &7■ Restores &f{value} &7Saturation'
 restore-mana: '&3 &7■ Restores &f{value} &7Mana'
 restore-stamina: '&3 &7■ Restores &f{value} &7Stamina'
-effect: '&3 &7■ Grants &f{effect} &7for &f{duration} &7s'
+effects: '&3 &7■ Grants &f{effect} &7for &f{duration} &7s'
 repair: '&3 &7■ Repair: &f{value}'
 repair-percent: '&3 &7■ Repair: &f{value}%'
 can-identify: '&3 &7■ Can identify items.'
@@ -99,10 +103,9 @@ success-rate: '&3 &7■ Success Rate: &a&l{value}%'
 max-consume: '&3 &7■ &f{value} &7Uses Left'
 
 # Gem Stones
-empty-gem-socket: '&a◆ Empty {name} Gem Socket'
-filled-gem-socket: '&a◆ {name}'
-when-applied: '&aWhen Applied:'
-gem-stone-lore: '&8&l[&2&l*&8&l] &aDrag onto an item &7to apply!'
+gem-sockets:
+  empty-gem-socket: '&a◆ Empty {name} Gem Socket'
+  filled-gem-socket: '&a◆ {name}'
 
 # Soulbound
 soulbinding-chance: '&3 &7■ Has a &a{value}% &7chance to bind your item.'
@@ -113,10 +116,9 @@ soulbound-level: '&3 &7■ Level &e{value} &7Soulbound'
 autosmelt: '&3 &7■ &fAutosmelt'
 bouncing-crack: '&3 &7■ &fBouncing Crack'
 pickaxe-power: '&3 &7■ &fPickaxe Power: &a{value}'
-durability: '&7Durability: {current} / {max}'
+item-damage: '&7Durability: {current} / {max}'
 
 # General
-item-type: '&c{type}'
 tier: '&3 &7Tier: {value}'
 required-class: '&3 &7{value} Item'
 required-level: '&eRequires Lvl {value}'
@@ -140,12 +142,13 @@ profession-smelting: '&eSmelting Level: &c{value}'
 profession-smithing: '&eSmithing Level: &c{value}'
 profession-woodcutting: '&eWoodcutting Level: &c{value}'
 
-# Elemental Stat Format
-elemental-damage: '{color}{icon}&7 {value} {element} Damage'
-elemental-damage-percent: '{color}{icon}&7 +{value}% {element} Damage'
-elemental-defense: '{color}{icon}&7 {value} {element} Defense'
-elemental-defense-percent: '{color}{icon}&7 +{value}% {element} Defense'
-elemental-weakness: '{color}{icon}&7 {value}% {element} Weakness'
+# Elemental Stat Formats
+element:
+  damage: '{color}{icon}&7 {value} {element} Damage'
+  damage-percent: '{color}{icon}&7 +{value}% {element} Damage'
+  defense: '{color}{icon}&7 {value} {element} Defense'
+  defense-percent: '{color}{icon}&7 +{value}% {element} Defense'
+  weakness: '{color}{icon}&7 {value}% {element} Weakness'
 
 # Custom stats
 custom-myluck: '&3 &7■ Luck: &f<plus>{value}'

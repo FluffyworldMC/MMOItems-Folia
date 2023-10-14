@@ -16,6 +16,10 @@ public enum Message {
     ITEM_ON_COOLDOWN("This item is on cooldown! Please wait #left# second#s#.", "item-cooldown"),
     NOT_ENOUGH_PERMS_COMMAND("You don't have enough permissions."),
 
+    // Item lore tags
+    GEM_STONE_TAG("&8&l[&2&l*&8&l] &aDrag onto an item &7to apply!"),
+    ITEM_TYPE_TAG("&c{type}"),
+
     // Item restrictions
     NOT_ENOUGH_LEVELS("You don't have enough levels to use this item!", "cant-use-item"),
     SOULBOUND_RESTRICTION("This item is linked to another player, you can't use it!", "cant-use-item"),

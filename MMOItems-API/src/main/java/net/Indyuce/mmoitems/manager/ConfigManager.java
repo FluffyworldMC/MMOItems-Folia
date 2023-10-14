@@ -35,7 +35,7 @@ import java.util.logging.Level;
 public class ConfigManager implements Reloadable {
 
     // cached config files
-    private ConfigFile loreFormat, stats, dynLore;
+    private ConfigFile loreFormat, dynLore;
 
     // Language
     private final Map<TriggerType, String> triggerTypeNames = new HashMap<>();
@@ -43,7 +43,6 @@ public class ConfigManager implements Reloadable {
 
     // Cached config options
     public boolean replaceMushroomDrops, worldGenEnabled, upgradeRequirementsCheck, keepSoulboundOnDeath, rerollOnItemUpdate, opStatsEnabled, disableRemovedItems;
-    public String abilitySplitter;
     public double soulboundBaseDamage, soulboundPerLvlDamage, levelSpread;
     public NumericStatFormula defaultItemCapacity;
     public ReforgeOptions revisionOptions, gemRevisionOptions, phatLootsOptions;
@@ -124,6 +123,11 @@ public class ConfigManager implements Reloadable {
         }
         messages.save();
 
+        // LEGACY CODE
+        final ConfigurationSection statsConfig = new ConfigFile("stats").getConfig();
+        if (statsConfig.contains("gem-stone-lore")) Message.GEM_STONE_TAG.setCurrent(statsConfig.getString("gem-stone-lore"));
+        if (statsConfig.contains("item-type")) Message.ITEM_TYPE_TAG.setCurrent(statsConfig.getString("item-type"));
+
         // Potion effects
         final LanguageFile potionEffects = new LanguageFile("potion-effects");
         for (PotionEffectType effect : PotionEffectType.values())
@@ -154,7 +158,7 @@ public class ConfigManager implements Reloadable {
         MMOItems.plugin.reloadConfig();
 
         loreFormat = new ConfigFile("/language", "lore-format");
-        stats = new ConfigFile("/language", "stats");
+
         dynLore = new ConfigFile("/language", "dynamic-lore");
 
         loadTranslations();
@@ -166,7 +170,6 @@ public class ConfigManager implements Reloadable {
         replaceMushroomDrops = MMOItems.plugin.getConfig().getBoolean("custom-blocks.replace-mushroom-drops");
         worldGenEnabled = MMOItems.plugin.getConfig().getBoolean("custom-blocks.enable-world-gen");
 
-        abilitySplitter = getStatFormat("ability-splitter");
         soulboundBaseDamage = MMOItems.plugin.getConfig().getDouble("soulbound.damage.base");
         soulboundPerLvlDamage = MMOItems.plugin.getConfig().getDouble("soulbound.damage.per-lvl");
         upgradeRequirementsCheck = MMOItems.plugin.getConfig().getBoolean("item-upgrade-requirements-check");
@@ -209,15 +212,20 @@ public class ConfigManager implements Reloadable {
 
     /**
      * @return Can this block material be broken by tool mechanics
-     *         like 'Bouncing Crack'
+     * like 'Bouncing Crack'
      */
-    public boolean isBlacklisted(Material material) {
+    public boolean isBlacklisted(@NotNull Material material) {
         return MMOItems.plugin.getConfig().getStringList("block-blacklist").contains(material.name());
     }
 
+    /**
+     * @deprecated Will be removed in the future.
+     */
     @NotNull
+    @Deprecated
     public String getStatFormat(String path) {
-        String found = stats.getConfig().getString(path);
+        final ConfigurationSection config = new ConfigFile("/language", "stats").getConfig();
+        final String found = config.getString(path);
         return found == null ? "<TranslationNotFound:" + path + ">" : found;
     }
 

@@ -39,8 +39,8 @@ public abstract class RequiredLevelStat extends DoubleStat implements ItemRestri
     public void whenApplied(@NotNull ItemStackBuilder item, @NotNull DoubleData data) {
 
         // Lore Management
-        int lvl = (int) ((DoubleData) data).getValue();
-        String format = MMOItems.plugin.getLanguage().getStatFormat(getPath()).replace("{value}", String.valueOf(lvl));
+        int lvl = (int)  data.getValue();
+        String format = getGeneralStatFormat().replace("{value}", String.valueOf(lvl));
         item.getLore().insert(getPath(), format);
 
         // Insert NBT
