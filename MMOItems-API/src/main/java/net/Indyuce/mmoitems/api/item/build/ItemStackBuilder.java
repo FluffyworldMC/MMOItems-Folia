@@ -202,11 +202,11 @@ public class ItemStackBuilder {
                         "ItemStackBuilder", builtMMOItem.getId(), stat.getId(), exception.getMessage());
             }
 
-        // Display gem stone lore hint thing
+        // Display gem stone lore tag
         if (builtMMOItem.getType() == Type.GEM_STONE)
             lore.insert("gem-stone-lore", Message.GEM_STONE_TAG.getUpdated());
 
-        // Display item type
+        // Display item type tag
         lore.insert("item-type", Message.ITEM_TYPE_TAG.getUpdated().replace("{type}",
                 builtMMOItem.getStats().contains(ItemStats.DISPLAYED_TYPE) ? builtMMOItem.getData(ItemStats.DISPLAYED_TYPE)
                         .toString() : builtMMOItem.getType().getName()));

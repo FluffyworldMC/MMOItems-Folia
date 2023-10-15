@@ -122,7 +122,7 @@ public class MMOItems extends JavaPlugin {
 
         statManager.load();
         typeManager.reload();
-        templateManager.preloadTemplates();
+        templateManager.preloadObjects();
 
         PluginUtils.isDependencyPresent("MMOCore", u -> new MMOCoreMMOLoader());
         PluginUtils.isDependencyPresent("mcMMO", u -> statManager.register(McMMOHook.disableMcMMORepair));
@@ -169,7 +169,7 @@ public class MMOItems extends JavaPlugin {
         tierManager = new TierManager();
         setManager = new SetManager();
         upgradeManager = new UpgradeManager();
-        templateManager.postloadTemplates();
+        templateManager.postloadObjects();
 
         dropTableManager = new DropTableManager();
         worldGenManager = new WorldGenManager();

@@ -33,11 +33,11 @@ public class LoreBuilder {
     @Deprecated
     public LoreBuilder(@NotNull Collection<String> format) {
         lore.addAll(format);
-        // TODO load tooltip
     }
 
     public LoreBuilder(@NotNull MMOItem mmoitem) {
         lore.addAll(MMOItems.plugin.getFormats().getFormat(mmoitem));
+
         // TODO load tooltip
     }
 

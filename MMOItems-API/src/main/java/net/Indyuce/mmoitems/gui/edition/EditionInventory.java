@@ -55,10 +55,10 @@ public abstract class EditionInventory extends PluginInventory {
      * base item data
      *
      * @deprecated Not being used atm, the item editor only lets the user
-     *         edit the base item data
+     * edit the base item data.
      */
     @Deprecated
-    private TemplateModifier editedModifier;
+    private TemplateModifier editedModifier = null;
 
     private ItemStack cachedItem;
     private int previousPage;
@@ -137,9 +137,9 @@ public abstract class EditionInventory extends PluginInventory {
 
     /**
      * @return The currently edited configuration section. It depends on if the
-     *         player is editing the base item data or editing a modifier. This
-     *         config section contains item data (either the 'base' config
-     *         section or the 'stats' section for modifiers).
+     * player is editing the base item data or editing a modifier. This
+     * config section contains item data (either the 'base' config
+     * section or the 'stats' section for modifiers).
      */
     public ConfigurationSection getEditedSection() {
         ConfigurationSection config = configFile.getConfig().getConfigurationSection(template.getId());
@@ -178,7 +178,7 @@ public abstract class EditionInventory extends PluginInventory {
          * pretty much useless since the heaviest step is to regenerate the item
          */
         template = MMOItems.plugin.getTemplates().getTemplate(template.getType(), template.getId());
-        editedModifier = editedModifier != null ? template.getModifier(editedModifier.getId()) : null;
+        //editedModifier = editedModifier != null ? template.getModifier(editedModifier.getId()) : null;
 
         /*
          * The instant task brings the Bukkit event call from the
