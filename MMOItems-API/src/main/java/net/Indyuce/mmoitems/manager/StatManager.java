@@ -58,13 +58,13 @@ public class StatManager {
     public void reload(boolean cleanFirst) {
 
         // Clean fictive numeric stats before
-        if (cleanFirst) numeric.removeIf(stat -> stat instanceof FictiveNumericStat);
+        if (cleanFirst) {
+            numeric.removeIf(stat -> stat instanceof FictiveNumericStat);
+            loadCustom(); // Already loaded on plugin startup
+        }
 
         // Register elemental stats
         loadElements();
-
-        // Register custom stats
-        loadCustom();
 
         // Load stat translation objects
         final ConfigurationSection statOptions = new ConfigFile("/language", "stats").getConfig();
