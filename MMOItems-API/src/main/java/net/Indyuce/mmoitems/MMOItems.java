@@ -138,9 +138,10 @@ public class MMOItems extends JavaPlugin {
     public void onEnable() {
         new SpigotPlugin(39267, this).checkForUpdate();
         new MMOItemsMetrics();
-        MMOItemUIFilter.register();
 
+        MMOItemUIFilter.register();
         RecipeTypeListGUI.registerNativeRecipes();
+
         skillManager.initialize(false);
 
         final int configVersion = getConfig().contains("config-version", true) ? getConfig().getInt("config-version") : -1;

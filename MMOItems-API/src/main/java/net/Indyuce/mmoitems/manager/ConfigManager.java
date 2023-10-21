@@ -47,6 +47,7 @@ public class ConfigManager implements Reloadable {
     public NumericStatFormula defaultItemCapacity;
     public ReforgeOptions revisionOptions, gemRevisionOptions, phatLootsOptions;
     public final List<String> opStats = new ArrayList<>();
+    public String itemTypeLoreTag, gemStoneLoreTag;
 
     public ConfigManager() {
         mkdir("layouts");
@@ -123,10 +124,10 @@ public class ConfigManager implements Reloadable {
         }
         messages.save();
 
-        // LEGACY CODE
-        final ConfigurationSection statsConfig = new ConfigFile("stats").getConfig();
-        if (statsConfig.contains("gem-stone-lore")) Message.GEM_STONE_TAG.setCurrent(statsConfig.getString("gem-stone-lore"));
-        if (statsConfig.contains("item-type")) Message.ITEM_TYPE_TAG.setCurrent(statsConfig.getString("item-type"));
+        // Special lore tags that do not fit any stat.
+        final ConfigurationSection statsConfig = new ConfigFile("/language", "stats").getConfig();
+        itemTypeLoreTag = statsConfig.getString("item-type", "");
+        gemStoneLoreTag = statsConfig.getString("gem-stone-lore", "");
 
         // Potion effects
         final LanguageFile potionEffects = new LanguageFile("potion-effects");
@@ -212,7 +213,7 @@ public class ConfigManager implements Reloadable {
 
     /**
      * @return Can this block material be broken by tool mechanics
-     * like 'Bouncing Crack'
+     *         like 'Bouncing Crack'
      */
     public boolean isBlacklisted(@NotNull Material material) {
         return MMOItems.plugin.getConfig().getStringList("block-blacklist").contains(material.name());

@@ -204,10 +204,10 @@ public class ItemStackBuilder {
 
         // Display gem stone lore tag
         if (builtMMOItem.getType() == Type.GEM_STONE)
-            lore.insert("gem-stone-lore", Message.GEM_STONE_TAG.getUpdated());
+            lore.insert("gem-stone-lore", MMOItems.plugin.getLanguage().gemStoneLoreTag);
 
         // Display item type tag
-        lore.insert("item-type", Message.ITEM_TYPE_TAG.getUpdated().replace("{type}",
+        lore.insert("item-type", MMOItems.plugin.getLanguage().itemTypeLoreTag.replace("{type}",
                 builtMMOItem.getStats().contains(ItemStats.DISPLAYED_TYPE) ? builtMMOItem.getData(ItemStats.DISPLAYED_TYPE)
                         .toString() : builtMMOItem.getType().getName()));
 

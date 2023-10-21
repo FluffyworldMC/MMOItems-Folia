@@ -32,7 +32,7 @@ faction-damage-undead: '&3 &7■ Undead Faction Damage: &f<plus>{value}%'
 
 # Abilities (changed in MI 6.9.5)
 ability:
-  general-format: "&f䀐 &7{trigger} &8|&e|&8| &7&l{ability}\n"
+  general-format: "&8| &7{trigger} &8|&e|&8| &7&l{ability}\n"
   modifier-foreach: "&7{modifier}&8: &f{value}"
   modifier-splitter: " &8&l|&7 "
   ability-splitter:
@@ -103,9 +103,10 @@ success-rate: '&3 &7■ Success Rate: &a&l{value}%'
 max-consume: '&3 &7■ &f{value} &7Uses Left'
 
 # Gem Stones
+gem-stone-lore: '&8&l[&2&l*&8&l] &aDrag onto an item &7to apply!'
 gem-sockets:
-  empty-gem-socket: '&a◆ Empty {name} Gem Socket'
-  filled-gem-socket: '&a◆ {name}'
+  empty: '&a◆ Empty {name} Gem Socket'
+  filled: '&a◆ {name}'
 
 # Soulbound
 soulbinding-chance: '&3 &7■ Has a &a{value}% &7chance to bind your item.'
@@ -119,6 +120,7 @@ pickaxe-power: '&3 &7■ &fPickaxe Power: &a{value}'
 item-damage: '&7Durability: {current} / {max}'
 
 # General
+item-type: '&c{type}'
 tier: '&3 &7Tier: {value}'
 required-class: '&3 &7{value} Item'
 required-level: '&eRequires Lvl {value}'
