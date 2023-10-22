@@ -34,9 +34,9 @@ public class LoreBuilder {
     public LoreBuilder(@NotNull Collection<String> format) {
         lore.addAll(format);
     }
-
+/*
     @Deprecated
-    public static final TooltipTexture TEST = new TooltipTexture(new ConfigFile("tooltips").getConfig().getConfigurationSection("test"));
+    public static final TooltipTexture TEST = new TooltipTexture(new ConfigFile("tooltips").getConfig().getConfigurationSection("test"));*/
 
     public LoreBuilder(@NotNull MMOItem mmoitem) {
         lore.addAll(MMOItems.plugin.getFormats().getFormat(mmoitem));
