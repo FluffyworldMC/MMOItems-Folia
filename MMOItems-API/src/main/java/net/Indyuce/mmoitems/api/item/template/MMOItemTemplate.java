@@ -10,6 +10,7 @@ import net.Indyuce.mmoitems.api.item.ItemReference;
 import net.Indyuce.mmoitems.api.item.build.MMOItemBuilder;
 import net.Indyuce.mmoitems.api.player.PlayerData;
 import net.Indyuce.mmoitems.api.player.RPGPlayer;
+import net.Indyuce.mmoitems.api.util.NumericStatFormula;
 import net.Indyuce.mmoitems.api.util.message.FFPMMOItems;
 import net.Indyuce.mmoitems.stat.data.random.RandomStatData;
 import net.Indyuce.mmoitems.stat.type.ItemStat;
@@ -33,6 +34,9 @@ public class MMOItemTemplate extends PostLoadObject implements ItemReference {
      * Base item data
      */
     private final Map<ItemStat, RandomStatData> base = new HashMap<>();
+
+    @Nullable
+    private NumericStatFormula modifierCapacity;
 
     @Nullable
     private ModifierGroup modifierGroup;
@@ -75,11 +79,21 @@ public class MMOItemTemplate extends PostLoadObject implements ItemReference {
         FriendlyFeedbackProvider ffp = new FriendlyFeedbackProvider(FFPMMOItems.get());
         ffp.activatePrefix(true, getType().getId() + " " + getId());
 
-        if (config.contains("option"))
+        // Extra options
+        if (config.contains("option")) {
+            if (config.contains("option.capacity", true))
+                try {
+                    modifierCapacity = new NumericStatFormula(config.getConfigurationSection("option.capacity"));
+                } catch (RuntimeException exception) {
+                    ffp.log(FriendlyFeedbackCategory.ERROR, "Could not load modifier capacity: {0}", exception.getMessage());
+                }
+
             for (TemplateOption option : TemplateOption.values())
                 if (config.getBoolean("option." + option.name().toLowerCase().replace("_", "-")))
                     options.add(option);
+        }
 
+        // Read modifiers
         try {
             modifierGroup = config.contains("modifiers") ? new ModifierGroup(id, config) : null;
             if (modifierGroup != null) modifierGroup.getPostLoadAction().performAction();
@@ -87,6 +101,7 @@ public class MMOItemTemplate extends PostLoadObject implements ItemReference {
             ffp.log(FriendlyFeedbackCategory.ERROR, "Could not load modifier group: {0}", exception.getMessage());
         }
 
+        // Read base item data
         Validate.notNull(config.getConfigurationSection("base"), FriendlyFeedbackProvider.quickForConsole(FFPMMOItems.get(), "Could not find base item data"));
         for (String key : config.getConfigurationSection("base").getKeys(false))
             try {
@@ -120,6 +135,15 @@ public class MMOItemTemplate extends PostLoadObject implements ItemReference {
 
     public boolean hasModifierGroup() {
         return modifierGroup != null;
+    }
+
+    @Nullable
+    public NumericStatFormula getModifierCapacity() {
+        return modifierCapacity;
+    }
+
+    public boolean hasModifierCapacity() {
+        return modifierCapacity != null;
     }
 
     @NotNull
@@ -228,6 +252,9 @@ public class MMOItemTemplate extends PostLoadObject implements ItemReference {
         return new MMOItemBuilder(this, itemLevel, itemTier);
     }
 
+    /**
+     * Used for simple boolean template options
+     */
     public enum TemplateOption {
 
         /**
@@ -254,8 +281,8 @@ public class MMOItemTemplate extends PostLoadObject implements ItemReference {
 
     /**
      * @return Attempts to get the crafted amount registered in the Stat.
-     * <p></p>
-     * Default is <b>1</b> obviously.
+     *         <p></p>
+     *         Default is <b>1</b> obviously.
      * @deprecated Don't use this method, the Crafted Amount Stat will be deleted in the near future.
      */
     @Deprecated

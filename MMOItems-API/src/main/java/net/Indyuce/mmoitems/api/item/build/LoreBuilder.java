@@ -4,7 +4,6 @@ import com.google.common.collect.Lists;
 import io.lumine.mythic.lib.MythicLib;
 import net.Indyuce.mmoitems.MMOItems;
 import net.Indyuce.mmoitems.api.item.mmoitem.MMOItem;
-import net.Indyuce.mmoitems.util.TooltipTexture;
 import org.apache.commons.lang.StringUtils;
 import org.apache.commons.lang.Validate;
 import org.jetbrains.annotations.NotNull;

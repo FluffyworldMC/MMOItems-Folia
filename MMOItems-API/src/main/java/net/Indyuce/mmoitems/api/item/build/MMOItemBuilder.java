@@ -64,8 +64,9 @@ public class MMOItemBuilder {
                 : null;
 
         // Capacity is not final as it keeps lowering as modifiers are selected
-        capacity = (tier != null && tier.hasCapacity() ? tier.getModifierCapacity()
-                : MMOItems.plugin.getLanguage().defaultItemCapacity).calculate(level);
+        capacity = (template.hasModifierCapacity() ? template.getModifierCapacity() :
+                tier != null && tier.hasCapacity() ? tier.getModifierCapacity() :
+                        MMOItems.plugin.getLanguage().defaultItemCapacity).calculate(level);
         mmoitem = new MMOItem(template.getType(), template.getId());
 
         // Apply base item data
@@ -205,7 +206,7 @@ public class MMOItemBuilder {
     /**
      * @param template The template to list modifiers from
      * @return A sorted (or unsorted depending on the template options) list of
-     * modifiers that can be later rolled and applied to the builder
+     *         modifiers that can be later rolled and applied to the builder
      */
     @NotNull
     @Deprecated
