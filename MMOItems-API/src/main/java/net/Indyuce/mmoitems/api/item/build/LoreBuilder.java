@@ -210,11 +210,12 @@ public class LoreBuilder {
         }
 
         // Apply tooltip bottom
-        if (tooltip != null)
+        if (tooltip != null) {
             lore.add(tooltip.getBottom() + effectiveSuffix);
 
-        // Apply tooltip lore header
-        if (tooltip.getLoreHeader() != null) lore.addAll(0, tooltip.getLoreHeader());
+            // Apply tooltip lore header
+            if (tooltip.getLoreHeader() != null) lore.addAll(0, tooltip.getLoreHeader());
+        }
 
         lore.addAll(end);
         return lore;
