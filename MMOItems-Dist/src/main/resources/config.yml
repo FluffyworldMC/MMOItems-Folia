@@ -91,7 +91,7 @@ item-upgrading:
     # Whether to display in Item Name or Lore
     # Disable if item renaming is available to players.
     # If set to 'false', remember to include
-    # %upgrade_level% in your item lore.
+    # {upgrade_level} in your item lore.
     display-in-name: true
 
     # Whether or not to display which
