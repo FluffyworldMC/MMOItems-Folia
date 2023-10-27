@@ -184,7 +184,6 @@ public class MMOItems extends JavaPlugin {
         stationRecipeManager.reload();
 
         // This ones are not implementing Reloadable
-        NumericStatFormula.reload();
         MMOItemReforger.reload();
 
         Bukkit.getPluginManager().registerEvents(entityManager, this);

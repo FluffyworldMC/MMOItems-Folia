@@ -1,6 +1,5 @@
 package net.Indyuce.mmoitems.api.util;
 
-import net.Indyuce.mmoitems.MMOItems;
 import net.Indyuce.mmoitems.api.item.build.MMOItemBuilder;
 import net.Indyuce.mmoitems.stat.data.DoubleData;
 import net.Indyuce.mmoitems.stat.data.random.RandomStatData;
@@ -218,14 +217,14 @@ public class NumericStatFormula implements RandomStatData<DoubleData>, Updatable
         return max;
     }
 
-    public static boolean RELATIVE_SPREAD;
+    public static boolean RELATIVE_SPREAD = false;
 
     /**
      * Applies the formula for a given input x.
      *
-     * @param levelScalingFactor When choosing the mean of the distribution,
-     *                           the formula is <code>base + (scale*level)</code>.
-     *                           This is the <code>level</code>
+     * @param scaleFactor When choosing the mean of the distribution,
+     *                    the formula is <code>base + (scale*level)</code>.
+     *                    This is the <code>level</code>
      * @return <b>Legacy formula: ???</b><br>
      *         Let A = {base} + {scale} * lvl, then the returned value is a
      *         random value taken in respect to a gaussian distribution
@@ -237,10 +236,17 @@ public class NumericStatFormula implements RandomStatData<DoubleData>, Updatable
      *         The 'spread' is the standard deviation of the distribution. <br>
      *         'Max Spread' constrains the result of this operation at <code>{mean}±{max spread}</code>
      */
-    public double calculate(double levelScalingFactor) {
+    public double calculate(double scaleFactor) {
 
         // Calculate yes
-        return calculate(levelScalingFactor, uniform ? RANDOM.nextDouble() : RANDOM.nextGaussian());
+        return calculate(scaleFactor, FormulaInputType.RANDOM);
+    }
+
+    public double calculate(double scaleFactor, @NotNull FormulaInputType type) {
+        return calculate(scaleFactor,
+                type == FormulaInputType.RANDOM ? (uniform ? RANDOM.nextDouble() : RANDOM.nextGaussian()) :
+                        type == FormulaInputType.UPPER_BOUND ? (uniform ? 1 : 2.5) :
+                                type == FormulaInputType.LOWER_BOUND ? (uniform ? 0 : -2.5) : Double.NaN);
     }
 
     /**
@@ -252,10 +258,13 @@ public class NumericStatFormula implements RandomStatData<DoubleData>, Updatable
      */
     public double calculate(double scaleFactor, double random) {
 
-        double value;
         if (uniform) {
-            value = min + (max - min) * random;
-        } else {
+            // Spread, max-spread and base are ignored
+            return scaleFactor * scale + min + (max - min) * random;
+        }
+
+        // Gausian
+        else {
 
             // The mean, the center of the distribution
             final double actualBase = base + (scale * scaleFactor);
@@ -267,12 +276,29 @@ public class NumericStatFormula implements RandomStatData<DoubleData>, Updatable
              */
             final double spreadCoef = Math.min(Math.max(random * spread, -maxSpread), maxSpread);
 
-            value = RELATIVE_SPREAD ? actualBase * (1 + spreadCoef) : actualBase + spreadCoef;
+            double value = RELATIVE_SPREAD ? actualBase * (1 + spreadCoef) : actualBase + spreadCoef;
             if (hasMin) value = Math.max(min, value);
             if (hasMax) value = Math.min(max, value);
+            return value;
         }
+    }
 
-        return value;
+    public static enum FormulaInputType {
+
+        /**
+         * Upper bound of gaussian/uniform formula
+         */
+        UPPER_BOUND,
+
+        /**
+         * Lower bound of gaussian/uniform formula
+         */
+        LOWER_BOUND,
+
+        /**
+         * Random value, for stat value generation
+         */
+        RANDOM;
     }
 
     @Override
@@ -327,10 +353,6 @@ public class NumericStatFormula implements RandomStatData<DoubleData>, Updatable
 
         return "{Base=" + DECIMAL_FORMAT.format(base) + (scale != 0 ? ",Scale=" + DECIMAL_FORMAT.format(scale) : "") + (spread != 0 ? ",Spread=" + spread : "")
                 + (maxSpread != 0 ? ",Max=" + maxSpread : "") + "}";
-    }
-
-    public static void reload() {
-        RELATIVE_SPREAD = !MMOItems.plugin.getConfig().getBoolean("additive-spread-formula", false);
     }
 
     @NotNull

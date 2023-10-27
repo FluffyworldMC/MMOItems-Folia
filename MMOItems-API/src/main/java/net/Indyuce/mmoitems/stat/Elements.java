@@ -21,6 +21,7 @@ import net.Indyuce.mmoitems.stat.type.Previewable;
 import net.Indyuce.mmoitems.util.ElementStatType;
 import net.Indyuce.mmoitems.util.Pair;
 import org.apache.commons.lang.Validate;
+import org.bukkit.Bukkit;
 import org.bukkit.ChatColor;
 import org.bukkit.Material;
 import org.bukkit.configuration.ConfigurationSection;
@@ -126,6 +127,14 @@ public class Elements extends ItemStat<RandomElementListData, ElementListData> i
         return "elemental-damage";
     }
 
+    @NotNull
+    private String formatForLore(Element element, ElementStatType statType) {
+        return statFormat.get(statType)
+                .replace("{color}", element.getColor())
+                .replace("{icon}", element.getLoreIcon())
+                .replace("{element}", element.getName());
+    }
+
     @Override
     public void whenApplied(@NotNull ItemStackBuilder item, @NotNull ElementListData data) {
 
@@ -133,10 +142,7 @@ public class Elements extends ItemStat<RandomElementListData, ElementListData> i
 
         // Write Lore
         for (Pair<Element, ElementStatType> pair : data.getKeys()) {
-            final String format = statFormat.get(pair.getValue())
-                    .replace("{color}", pair.getKey().getColor())
-                    .replace("{icon}", pair.getKey().getLoreIcon())
-                    .replace("{element}", pair.getKey().getName());
+            final String format = formatForLore(pair.getKey(), pair.getValue());
             final double value = data.getStat(pair.getKey(), pair.getValue());
             lore.add(DoubleStat.formatPath("ELEMENTAL_STAT", format, true, value));
         }
@@ -216,26 +222,17 @@ public class Elements extends ItemStat<RandomElementListData, ElementListData> i
                 NumericStatFormula nsf = templateData.getStat(element, statType);
 
                 // Get Value
-                double techMinimum = nsf.calculate(0, -2.5);
-                double techMaximum = nsf.calculate(0, 2.5);
+                final double techMinimum = nsf.calculate(0, NumericStatFormula.FormulaInputType.LOWER_BOUND);
+                final double techMaximum = nsf.calculate(0, NumericStatFormula.FormulaInputType.UPPER_BOUND);
 
                 // Display if not ZERO
                 if (techMinimum != 0 || techMaximum != 0) {
-
-                    // Get path
-                    String builtRange;
-                    if (SilentNumbers.round(techMinimum, 2) == SilentNumbers.round(techMaximum, 2)) {
-                        builtRange = DoubleStat.formatPath(statType.getConcatenatedTagPath(element), statFormat.get(statType), true, techMinimum);
-                    } else {
-                        builtRange = DoubleStat.formatPath(statType.getConcatenatedTagPath(element), statFormat.get(statType), true, techMinimum, techMaximum);
-                    }
-
-                    // Just display normally
+                    final String builtRange = DoubleStat.formatPath(statType.getConcatenatedTagPath(element), formatForLore(element, statType), true, techMinimum, techMaximum);
                     elementLore.add(builtRange);
                 }
             }
 
-        if (!elementLore.isEmpty()) item.getLore().insert(getPath(), elementLore);
+        if (!elementLore.isEmpty()) item.getLore().insert("elements", elementLore);
 
         // Add tags
         item.addItemTag(getAppliedNBT(currentData));

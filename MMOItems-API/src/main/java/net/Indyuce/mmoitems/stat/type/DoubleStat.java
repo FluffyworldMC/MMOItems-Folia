@@ -125,7 +125,7 @@ public class DoubleStat extends ItemStat<NumericStatFormula, DoubleData> impleme
         if (value != 0 || upgradeShift != 0) {
             String loreInsert = formatPath(getId(), getGeneralStatFormat(), moreIsBetter, value * multiplyWhenDisplaying());
             if (upgradeShift != 0)
-                loreInsert += UpgradeTemplate.getUpgradeChangeSuffix(plus(upgradeShift * multiplyWhenDisplaying()) + (MythicLib.plugin.getMMOConfig().decimals.format(upgradeShift * multiplyWhenDisplaying())), !isGood(upgradeShift * multiplyWhenDisplaying()));
+                loreInsert += UpgradeTemplate.getUpgradeChangeSuffix(plus(true, upgradeShift * multiplyWhenDisplaying()) + (MythicLib.plugin.getMMOConfig().decimals.format(upgradeShift * multiplyWhenDisplaying())), !isGood(upgradeShift * multiplyWhenDisplaying()));
             item.getLore().insert(getPath(), loreInsert);
         }
 
@@ -140,38 +140,62 @@ public class DoubleStat extends ItemStat<NumericStatFormula, DoubleData> impleme
         }
     }
 
-    @NotNull
     @Deprecated
     public static String formatPath(@NotNull String format, boolean moreIsBetter, double value) {
         return formatPath("ATTACK_DAMAGE", format, moreIsBetter, value);
     }
 
-    @NotNull
-    public static String formatPath(@NotNull String stat, @NotNull String format, boolean moreIsBetter, double value) {
-        final String valueFormatted = StatManager.format(stat, value);
-        final String colorPrefix = getColorPrefix(value < 0 && moreIsBetter);
-        return format
-                .replace("<plus>{value}", colorPrefix + (value > 0 ? "+" : "") + valueFormatted) // Replace conditional pluses with +value
-                .replace("{value}", colorPrefix + valueFormatted) // Replace loose pounds with the value
-                .replace("<plus>", (value > 0 ? "+" : "")); // Replace loose <plus>es
-    }
-
-    @NotNull
     @Deprecated
     public static String formatPath(@NotNull String format, boolean moreIsBetter, double min, double max) {
         return formatPath("ATTACK_DAMAGE", format, moreIsBetter, min, max);
     }
 
     @NotNull
+    public static String formatPath(@NotNull String stat, @NotNull String format, boolean moreIsBetter, double value) {
+        return formatPath(stat, format, moreIsBetter, true, value);
+    }
+
+    @NotNull
+    public static String formatPath(@NotNull String stat, @NotNull String format, boolean moreIsBetter, boolean displayPlus, double value) {
+        final String valueFormatted = StatManager.format(stat, value);
+        final String colorPrefix = getColorPrefix(value < 0 && moreIsBetter);
+        return format
+                .replace("{value}", colorPrefix + valueFormatted) // Replace loose pounds with the value
+                .replace("<plus>", colorPrefix + plus(displayPlus, value)); // Replace loose <plus>es
+    }
+
+    @NotNull
     public static String formatPath(@NotNull String stat, @NotNull String format, boolean moreIsBetter, double min, double max) {
-        final String minFormatted = StatManager.format(stat, min), maxFormatted = StatManager.format(stat, max);
+        return formatPath(stat, format, moreIsBetter, true, min, max);
+    }
+
+    @NotNull
+    public static String formatPath(@NotNull String stat, @NotNull String format, boolean moreIsBetter, boolean displayPlus, double min, double max) {
+
+        // For stat preview
+        if (SilentNumbers.round(min, 2) == SilentNumbers.round(max, 2))
+            return formatPath(stat, format, moreIsBetter, displayPlus, min);
+
+        final String minFormatted = plus(displayPlus, min) + StatManager.format(stat, min), maxFormatted = (displayPlus && min < 0 && max > 0 ? "+" : "") + StatManager.format(stat, max);
         final String minPrefix = getColorPrefix(min < 0 && moreIsBetter), maxPrefix = getColorPrefix(max < 0 && moreIsBetter);
         return format
-                .replace("<plus>", "")
+                .replace("<plus>", "") // Override plus
                 .replace("{value}",
-                        minPrefix + (min > 0 ? "+" : "") + minFormatted
+                        minPrefix + minFormatted
                                 + MMOItems.plugin.getConfig().getString("stats-displaying.range-dash", "⎓") +
-                                maxPrefix + (min < 0 && max > 0 ? "+" : "") + maxFormatted);
+                                maxPrefix + maxFormatted);
+    }
+
+    @NotNull
+    private static String getColorPrefix(boolean isNegative) {
+
+        // Get the base
+        return MMOItems.plugin.getConfig().getString("stats-displaying.color-" + (isNegative ? "negative" : "positive"), "");
+    }
+
+    @NotNull
+    private static String plus(boolean displayPlus, double amount) {
+        return displayPlus && amount > 0 ? "+" : "";
     }
 
     @Override
@@ -181,8 +205,8 @@ public class DoubleStat extends ItemStat<NumericStatFormula, DoubleData> impleme
 
         // Get Value
         //SPRD//MMOItems.log("\u00a7c༺\u00a77 Calulating deviations of \u00a7b" + item.getMMOItem().getType().toString() + " " + item.getMMOItem().getId() + "\u00a77's \u00a7e" + getId());
-        double techMinimum = templateData.calculate(0, -2.5);
-        double techMaximum = templateData.calculate(0, 2.5);
+        double techMinimum = templateData.calculate(0, NumericStatFormula.FormulaInputType.LOWER_BOUND);
+        double techMaximum = templateData.calculate(0, NumericStatFormula.FormulaInputType.UPPER_BOUND);
 
         // Cancel if it its NEGATIVE and this doesn't support negative stats.
         if (techMaximum < 0 && !handleNegativeStats()) {
@@ -196,32 +220,9 @@ public class DoubleStat extends ItemStat<NumericStatFormula, DoubleData> impleme
 
         // Display if not ZERO
         if (techMinimum != 0 || techMaximum != 0) {
-
-            String builtRange;
-            if (SilentNumbers.round(techMinimum, 2) == SilentNumbers.round(techMaximum, 2)) {
-                builtRange = formatPath(getId(), getGeneralStatFormat(), moreIsBetter(), techMaximum * multiplyWhenDisplaying());
-
-            } else {
-                builtRange = formatPath(getId(), getGeneralStatFormat(), moreIsBetter(), techMinimum * multiplyWhenDisplaying(), techMaximum * multiplyWhenDisplaying());
-            }
-
-            // Just display normally
+            final String builtRange = formatPath(getId(), getGeneralStatFormat(), moreIsBetter(), techMinimum * multiplyWhenDisplaying(), techMaximum * multiplyWhenDisplaying());
             item.getLore().insert(getPath(), builtRange);
         }
-    }
-
-    @NotNull
-    public static String getColorPrefix(boolean isNegative) {
-
-        // Get the base
-        return Objects.requireNonNull(MMOItems.plugin.getConfig().getString("stats-displaying.color-" + (isNegative ? "negative" : "positive"), ""));
-    }
-
-    @NotNull
-    String plus(double amount) {
-        if (amount >= 0) {
-            return "+";
-        } else return "";
     }
 
     /**

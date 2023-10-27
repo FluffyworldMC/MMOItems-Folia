@@ -180,6 +180,8 @@ public class ConfigManager implements Reloadable {
         levelSpread = MMOItems.plugin.getConfig().getDouble("item-level-spread");
         disableRemovedItems = MMOItems.plugin.getConfig().getBoolean("disable-removed-items");
 
+        NumericStatFormula.RELATIVE_SPREAD = !MMOItems.plugin.getConfig().getBoolean("additive-spread-formula", false);
+
         opStatsEnabled = MMOItems.plugin.getConfig().getBoolean("op-item-stats.enabled");
         opStats.clear();
         for (String key : MMOItems.plugin.getConfig().getStringList("op-item-stats.stats"))

@@ -187,7 +187,7 @@ public abstract class ItemStat<R extends RandomStatData<S>, S extends StatData> 
     /**
      * @return The stat ID
      * @deprecated Use getId() instead. Type is no longer an util since they can
-     * now be registered from external plugins
+     *         now be registered from external plugins
      */
     @Deprecated
     @NotNull
@@ -205,8 +205,8 @@ public abstract class ItemStat<R extends RandomStatData<S>, S extends StatData> 
 
     /**
      * @return The NBT path used by the stat to save data in an item's NBTTags.
-     * The format is 'MMOITEMS_' followed by the stat name in capital
-     * letters only using _
+     *         The format is 'MMOITEMS_' followed by the stat name in capital
+     *         letters only using _
      */
     @NotNull
     public String getNBTPath() {
@@ -248,6 +248,10 @@ public abstract class ItemStat<R extends RandomStatData<S>, S extends StatData> 
         enabled = false;
     }
 
+    /**
+     * @deprecated See {@link DoubleStat#formatPath(String, String, boolean, boolean, double, double)}
+     */
+    @Deprecated
     public String formatNumericStat(double value, String... replace) {
         String format = getGeneralStatFormat().replace("<plus>", value > 0 ? "+" : "");
         for (int j = 0; j < replace.length; j += 2)
