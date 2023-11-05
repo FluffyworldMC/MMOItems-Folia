@@ -11,9 +11,7 @@ import io.lumine.mythic.lib.api.item.SupportedNBTTagValues;
 import io.lumine.mythic.lib.skill.trigger.TriggerType;
 import net.Indyuce.mmoitems.MMOItems;
 import net.Indyuce.mmoitems.api.Type;
-import net.Indyuce.mmoitems.stat.data.type.StatData;
 import org.apache.commons.codec.binary.Base64;
-import org.apache.commons.lang.Validate;
 import org.bukkit.*;
 import org.bukkit.attribute.Attribute;
 import org.bukkit.entity.Entity;
@@ -39,6 +37,11 @@ public class MMOUtils {
 
     public static boolean isColorable(@NotNull Particle particle) {
         return particle.getDataType() == Particle.DustOptions.class;
+    }
+
+    public static boolean isSoulboundTo(@NotNull NBTItem item, @NotNull Player player) {
+        final @Nullable String foundNbt = item.getString("MMOITEMS_SOULBOUND");
+        return foundNbt != null && foundNbt.contains(player.getUniqueId().toString());
     }
 
     /**
