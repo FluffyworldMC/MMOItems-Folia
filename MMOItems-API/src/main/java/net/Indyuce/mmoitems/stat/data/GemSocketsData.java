@@ -126,7 +126,7 @@ public class GemSocketsData implements StatData, Mergeable<GemSocketsData>, Rand
     }
 
     @Override
-    public void merge(GemSocketsData data) {
+    public void mergeWith(GemSocketsData data) {
 
         // Combine both actual gems, and empty slots
         emptySlots.addAll(data.emptySlots);
@@ -134,7 +134,7 @@ public class GemSocketsData implements StatData, Mergeable<GemSocketsData>, Rand
     }
 
     @Override
-    public GemSocketsData cloneData() {
+    public GemSocketsData clone() {
 
         // Clone empty slots
         GemSocketsData ret = new GemSocketsData(new ArrayList<>(emptySlots));

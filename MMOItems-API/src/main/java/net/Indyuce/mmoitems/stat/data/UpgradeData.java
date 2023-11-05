@@ -18,7 +18,7 @@ import org.jetbrains.annotations.Nullable;
  * <p> • Chance of successful upgrade
  * </p> • May it get destroyed if unsucessful upgrade?
  */
-public class UpgradeData implements StatData, RandomStatData<UpgradeData>, Cloneable {
+public class UpgradeData implements StatData, RandomStatData<UpgradeData> {
 
 	/**
 	 * @return The String a consumable must match to Upgrade this Item
@@ -149,6 +149,11 @@ public class UpgradeData implements StatData, RandomStatData<UpgradeData>, Clone
 		return reference == null || data.reference == null || reference.isEmpty() || data.reference.isEmpty() || reference.equals(data.reference);
 	}
 
+	@Override
+	public boolean isEmpty() {
+		return false;
+	}
+
 	/**
 	 *  Upgrade this MMOItem by 1 Level
 	 */
@@ -197,7 +202,6 @@ public class UpgradeData implements StatData, RandomStatData<UpgradeData>, Clone
 
 	@Override
 	public UpgradeData clone() {
-		try { super.clone(); } catch (CloneNotSupportedException ignored) { }
-
-		return new UpgradeData(reference, template, workbench, destroy, max, min, success); }
+		return new UpgradeData(reference, template, workbench, destroy, max, min, success);
+	}
 }
