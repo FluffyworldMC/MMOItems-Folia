@@ -4,6 +4,7 @@ import com.google.common.collect.ImmutableMap;
 import com.mojang.authlib.GameProfile;
 import com.mojang.authlib.properties.Property;
 import io.lumine.mythic.lib.MythicLib;
+import io.lumine.mythic.lib.UtilityMethods;
 import io.lumine.mythic.lib.api.item.ItemTag;
 import io.lumine.mythic.lib.api.item.NBTItem;
 import io.lumine.mythic.lib.api.item.SupportedNBTTagValues;
@@ -104,24 +105,7 @@ public class MMOUtils {
     /**
      * Source: https://gist.github.com/Mystiflow/c42f45bac9916c84e381155f72a96d84
      */
-    private static final Map<ChatColor, Color> COLOR_MAPPINGS = ImmutableMap.<ChatColor, Color>builder()
-            .put(ChatColor.BLACK, Color.fromRGB(0, 0, 0))
-            .put(ChatColor.DARK_BLUE, Color.fromRGB(0, 0, 170))
-            .put(ChatColor.DARK_GREEN, Color.fromRGB(0, 170, 0))
-            .put(ChatColor.DARK_AQUA, Color.fromRGB(0, 170, 170))
-            .put(ChatColor.DARK_RED, Color.fromRGB(170, 0, 0))
-            .put(ChatColor.DARK_PURPLE, Color.fromRGB(170, 0, 170))
-            .put(ChatColor.GOLD, Color.fromRGB(255, 170, 0))
-            .put(ChatColor.GRAY, Color.fromRGB(170, 170, 170))
-            .put(ChatColor.DARK_GRAY, Color.fromRGB(85, 85, 85))
-            .put(ChatColor.BLUE, Color.fromRGB(85, 85, 255))
-            .put(ChatColor.GREEN, Color.fromRGB(85, 255, 85))
-            .put(ChatColor.AQUA, Color.fromRGB(85, 255, 255))
-            .put(ChatColor.RED, Color.fromRGB(255, 85, 85))
-            .put(ChatColor.LIGHT_PURPLE, Color.fromRGB(255, 85, 255))
-            .put(ChatColor.YELLOW, Color.fromRGB(255, 255, 85))
-            .put(ChatColor.WHITE, Color.fromRGB(255, 255, 255))
-            .build();
+    private static final Map<ChatColor, Color> COLOR_MAPPINGS = ImmutableMap.<ChatColor, Color>builder().put(ChatColor.BLACK, Color.fromRGB(0, 0, 0)).put(ChatColor.DARK_BLUE, Color.fromRGB(0, 0, 170)).put(ChatColor.DARK_GREEN, Color.fromRGB(0, 170, 0)).put(ChatColor.DARK_AQUA, Color.fromRGB(0, 170, 170)).put(ChatColor.DARK_RED, Color.fromRGB(170, 0, 0)).put(ChatColor.DARK_PURPLE, Color.fromRGB(170, 0, 170)).put(ChatColor.GOLD, Color.fromRGB(255, 170, 0)).put(ChatColor.GRAY, Color.fromRGB(170, 170, 170)).put(ChatColor.DARK_GRAY, Color.fromRGB(85, 85, 85)).put(ChatColor.BLUE, Color.fromRGB(85, 85, 255)).put(ChatColor.GREEN, Color.fromRGB(85, 255, 85)).put(ChatColor.AQUA, Color.fromRGB(85, 255, 255)).put(ChatColor.RED, Color.fromRGB(255, 85, 85)).put(ChatColor.LIGHT_PURPLE, Color.fromRGB(255, 85, 255)).put(ChatColor.YELLOW, Color.fromRGB(255, 255, 85)).put(ChatColor.WHITE, Color.fromRGB(255, 255, 255)).build();
 
     @NotNull
     public static Color toRGB(ChatColor color) {
@@ -130,12 +114,10 @@ public class MMOUtils {
 
     public static int getPickaxePower(Player player) {
         final ItemStack item = player.getInventory().getItemInMainHand();
-        if (item == null || item.getType() == Material.AIR)
-            return 0;
+        if (item == null || item.getType() == Material.AIR) return 0;
 
         final NBTItem nbt = NBTItem.get(item);
-        if (nbt.hasTag("MMOITEMS_PICKAXE_POWER"))
-            return nbt.getInteger("MMOITEMS_PICKAXE_POWER");
+        if (nbt.hasTag("MMOITEMS_PICKAXE_POWER")) return nbt.getInteger("MMOITEMS_PICKAXE_POWER");
 
         switch (item.getType().name()) {
             case "WOODEN_PICKAXE":
@@ -163,9 +145,9 @@ public class MMOUtils {
      * @throws IllegalArgumentException If this does not match any trigger type
      */
     @NotNull
+    @Deprecated
     public static TriggerType backwardsCompatibleTriggerType(@NotNull String name) throws IllegalArgumentException {
-        if (name == null)
-            throw new IllegalArgumentException("Trigger cannot be null");
+        if (name == null) throw new IllegalArgumentException("Trigger cannot be null");
 
         switch (name) {
             case "ON_HIT":
@@ -184,8 +166,7 @@ public class MMOUtils {
      * @return If the given item is the desired MMOItem
      */
     public static boolean isMMOItem(@Nullable ItemStack item, @NotNull String type, @NotNull String id) {
-        if (item == null)
-            return false;
+        if (item == null) return false;
 
         // Make it into an NBT Item
         NBTItem asNBT = NBTItem.get(item);
@@ -194,12 +175,10 @@ public class MMOUtils {
         String itemID = getID(asNBT);
 
         // Not a MMOItem
-        if (itemID == null)
-            return false;
+        if (itemID == null) return false;
 
         // ID matches?
-        if (!itemID.equals(id))
-            return false;
+        if (!itemID.equals(id)) return false;
 
         // If the type matches too, we are set.
         return asNBT.getType().equals(type);
@@ -211,8 +190,7 @@ public class MMOUtils {
      */
     @Nullable
     public static Type getType(@Nullable NBTItem nbtItem) {
-        if (nbtItem == null || !nbtItem.hasType())
-            return null;
+        if (nbtItem == null || !nbtItem.hasType()) return null;
 
         // Try that one instead
         return MMOItems.plugin.getTypes().get(nbtItem.getType());
@@ -224,18 +202,16 @@ public class MMOUtils {
      */
     @Nullable
     public static String getID(@Nullable NBTItem nbtItem) {
-        if (nbtItem == null || !nbtItem.hasType())
-            return null;
+        if (nbtItem == null || !nbtItem.hasType()) return null;
 
         ItemTag type = ItemTag.getTagAtPath("MMOITEMS_ITEM_ID", nbtItem, SupportedNBTTagValues.STRING);
-        if (type == null)
-            return null;
+        if (type == null) return null;
 
         return (String) type.getValue();
     }
 
     /**
-     * * Returns either the normalized vector, or null vector if input is null
+     * Returns either the normalized vector, or null vector if input is null
      * vector which cannot be normalized.
      *
      * @param vector Vector which can be of length 0
@@ -266,8 +242,7 @@ public class MMOUtils {
      */
     @Nullable
     public static UUID UUIDFromString(@org.jetbrains.annotations.Nullable String anything) {
-        if (anything == null)
-            return null;
+        if (anything == null) return null;
 
         // Correct Format?
         if (anything.matches("[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}"))
@@ -290,8 +265,7 @@ public class MMOUtils {
          */
         if (event.getDamager() instanceof Projectile) {
             Projectile proj = (Projectile) event.getDamager();
-            if (proj.getShooter() instanceof LivingEntity)
-                return (LivingEntity) proj.getShooter();
+            if (proj.getShooter() instanceof LivingEntity) return (LivingEntity) proj.getShooter();
         }
 
         return null;
@@ -316,28 +290,12 @@ public class MMOUtils {
         if (item == null) {
             return "null";
         }
-        return (item.hasItemMeta() && item.getItemMeta().hasDisplayName()) ?
-                item.getItemMeta().getDisplayName() :
-                caseOnWords(item.getType().name().toLowerCase().replace("_", " "));
+        return (item.hasItemMeta() && item.getItemMeta().hasDisplayName()) ? item.getItemMeta().getDisplayName() : caseOnWords(item.getType().name().toLowerCase().replace("_", " "));
     }
 
-    /**
-     * Super useful to display enum names like DIAMOND_SWORD in chat
-     *
-     * @param s String with lower cases and spaces only
-     * @return Same string with capital letters at the beginning of each word.
-     */
+    @Deprecated
     public static String caseOnWords(String s) {
-        StringBuilder builder = new StringBuilder(s);
-        boolean isLastSpace = true;
-        for (int i = 0; i < builder.length(); i++) {
-            char ch = builder.charAt(i);
-            if (isLastSpace && ch >= 'a' && ch <= 'z') {
-                builder.setCharAt(i, (char) (ch + ('A' - 'a')));
-                isLastSpace = false;
-            } else isLastSpace = ch == ' ';
-        }
-        return builder.toString();
+        return UtilityMethods.caseOnWords(s);
     }
 
     /**

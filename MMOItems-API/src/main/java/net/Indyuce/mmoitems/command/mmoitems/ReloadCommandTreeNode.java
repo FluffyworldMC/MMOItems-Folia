@@ -62,7 +62,7 @@ public class ReloadCommandTreeNode extends CommandTreeNode {
         MMOItems.plugin.getWorldGen().reload();
         MMOItems.plugin.getCustomBlocks().reload();
         MMOItems.plugin.getLayouts().reload();
-        MMOItems.plugin.getFormats().reload();
+        MMOItems.plugin.getLore().reload();
         MMOItems.plugin.getTemplates().reload();
         MMOItems.plugin.getStats().reload(true);
         sender.sendMessage(MMOItems.plugin.getPrefix() + MMOItems.plugin.getName() + " "

@@ -6,10 +6,10 @@ import io.lumine.mythic.lib.damage.AttackMetadata;
 import io.lumine.mythic.lib.damage.DamageType;
 import io.lumine.mythic.lib.version.VersionSound;
 import net.Indyuce.mmoitems.MMOItems;
-import net.Indyuce.mmoitems.util.MMOUtils;
 import net.Indyuce.mmoitems.api.interaction.weapon.Weapon;
 import net.Indyuce.mmoitems.api.player.PlayerData;
 import net.Indyuce.mmoitems.api.player.PlayerData.CooldownType;
+import net.Indyuce.mmoitems.util.MMOUtils;
 import org.bukkit.Location;
 import org.bukkit.Particle;
 import org.bukkit.Sound;
@@ -141,7 +141,7 @@ public enum TypeSet {
     private TypeSet(SetAttackHandler attackHandler) {
         this.attackHandler = attackHandler;
 
-        this.name = MMOUtils.caseOnWords(name().toLowerCase());
+        this.name = UtilityMethods.caseOnWords(name().toLowerCase());
     }
 
     public boolean hasAttackEffect() {

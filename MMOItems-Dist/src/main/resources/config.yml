@@ -48,6 +48,10 @@ item-level-spread: 2
 # where left clicking a
 fix-left-click-interact: false
 
+# An item with no tier will use this tier name
+# as its default tier name.
+default-tier-name: 'Common'
+
 # When an item is generated with no tier,
 # this is the capacity formula it will use.
 default-item-capacity:

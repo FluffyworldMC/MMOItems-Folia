@@ -16,21 +16,19 @@ import net.Indyuce.mmoitems.stat.data.type.StatData;
 import net.Indyuce.mmoitems.stat.type.ItemStat;
 import net.Indyuce.mmoitems.stat.type.NameData;
 import net.Indyuce.mmoitems.stat.type.StatHistory;
-import org.apache.commons.lang.Validate;
+import net.Indyuce.mmoitems.util.Buildable;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.*;
 
-public class MMOItemBuilder {
+public class MMOItemBuilder extends Buildable<MMOItem> {
     private final MMOItemTemplate template;
     private final MMOItem mmoitem;
     private final int level;
     private final ItemTier tier;
 
     private double capacity;
-
-    boolean built = false;
 
     /**
      * Name modifiers, prefixes or suffixes, with priorities. They are saved
@@ -72,10 +70,10 @@ public class MMOItemBuilder {
         // Apply base item data
         template.getBaseItemData().forEach((stat, random) -> applyData(stat, random.randomize(this)));
 
-        if (tier != null)
-            mmoitem.setData(ItemStats.TIER, new StringData(tier.getId()));
-        if (level > 0)
-            mmoitem.setData(ItemStats.ITEM_LEVEL, new DoubleData(level));
+        if (tier != null) mmoitem.setData(ItemStats.TIER, new StringData(tier.getId()));
+        if (level > 0) mmoitem.setData(ItemStats.ITEM_LEVEL, new DoubleData(level));
+        if (tier != null && tier.getTooltip() != null && !mmoitem.hasData(ItemStats.TOOLTIP))
+            mmoitem.setData(ItemStats.TOOLTIP, new StringData(tier.getTooltip().getId()));
 
         // Apply modifiers from the parent node
         if (!forDisplay && template.hasModifierGroup()) template.getModifierGroup().collect(this);
@@ -114,11 +112,8 @@ public class MMOItemBuilder {
      *
      * @return Built MMOItem instance
      */
-    @NotNull
-    public MMOItem build() {
-        Validate.isTrue(!built, "MMOItem already built");
-        built = true;
-
+    @Override
+    protected MMOItem whenBuilt() {
         if (!nameModifiers.isEmpty()) {
 
             // Get name data
