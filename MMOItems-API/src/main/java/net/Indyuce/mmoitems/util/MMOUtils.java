@@ -1,8 +1,6 @@
 package net.Indyuce.mmoitems.util;
 
 import com.google.common.collect.ImmutableMap;
-import com.mojang.authlib.GameProfile;
-import com.mojang.authlib.properties.Property;
 import io.lumine.mythic.lib.MythicLib;
 import io.lumine.mythic.lib.UtilityMethods;
 import io.lumine.mythic.lib.api.item.ItemTag;
@@ -11,7 +9,6 @@ import io.lumine.mythic.lib.api.item.SupportedNBTTagValues;
 import io.lumine.mythic.lib.skill.trigger.TriggerType;
 import net.Indyuce.mmoitems.MMOItems;
 import net.Indyuce.mmoitems.api.Type;
-import org.apache.commons.codec.binary.Base64;
 import org.bukkit.*;
 import org.bukkit.attribute.Attribute;
 import org.bukkit.entity.Entity;
@@ -20,13 +17,11 @@ import org.bukkit.entity.Player;
 import org.bukkit.entity.Projectile;
 import org.bukkit.event.entity.EntityDamageByEntityEvent;
 import org.bukkit.inventory.ItemStack;
-import org.bukkit.inventory.meta.ItemMeta;
 import org.bukkit.potion.PotionEffectType;
 import org.bukkit.util.Vector;
 import org.jetbrains.annotations.NotNull;
 
 import javax.annotation.Nullable;
-import java.lang.reflect.Field;
 import java.util.*;
 
 @SuppressWarnings("unused")
@@ -66,23 +61,6 @@ public class MMOUtils {
     @NotNull
     public static String requireNonEmptyElse(@Nullable String str, @NotNull String fallback) {
         return isNonEmpty(str) ? str : Objects.requireNonNull(fallback);
-    }
-
-    /**
-     * @return The skull texture URL from a given player head
-     */
-    @Deprecated
-    public static String getSkullTextureURL(ItemStack item) {
-        try {
-            ItemMeta meta = item.getItemMeta();
-            Field profileField = meta.getClass().getDeclaredField("profile");
-            profileField.setAccessible(true);
-            Collection<Property> properties = ((GameProfile) profileField.get(item.getItemMeta())).getProperties().get("textures");
-            Property property = properties.toArray(new Property[0])[0];
-            return new String(Base64.decodeBase64(property.getValue())).replace("{textures:{SKIN:{url:\"", "").replace("\"}}}", "");
-        } catch (Exception e) {
-            return "";
-        }
     }
 
     private static final String UNIVERSAL_REFERENCE = "all";
