@@ -181,12 +181,6 @@ custom-blocks:
     # custom blocks, as the mushroom blocks can BREAK everything.
     replace-mushroom-drops: true
 
-# Use this option if your chat management plugin is having
-# conflicts with the MMOItems chat input feature. This will
-# bring up an anvil GUI which you can input text in instead
-# of using the chat.
-anvil-text-input: false
-
 # When set to true, players CANNOT upgrade an item if the
 # specs (level, profession requirements) the item WOULD
 # have if it were upgraded are too high for the player.
