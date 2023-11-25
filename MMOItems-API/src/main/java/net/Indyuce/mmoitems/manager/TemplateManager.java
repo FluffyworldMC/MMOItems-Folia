@@ -346,7 +346,6 @@ public class TemplateManager implements Reloadable {
      * be refreshed afterwards.
      */
     public void reload() {
-        System.out.println("RELOADING TEMPLATE MANAGER");
         templates.clear();
         modifierNodes.clear();
 
