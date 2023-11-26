@@ -112,13 +112,12 @@ public class UpgradingEdition extends EditionInventory {
 			ItemStack referenceItem = new ItemStack(Material.PAPER);
 			ItemMeta referenceItemMeta = referenceItem.getItemMeta();
 			referenceItemMeta.setDisplayName(ChatColor.GREEN + "Upgrade Reference");
-			List<String> referenceItemLore = new ArrayList<>();
-			referenceItemLore.add(ChatColor.GRAY + "This option dictates what consumables can");
-			referenceItemLore.add(ChatColor.GRAY + "upgrade your item. " + ChatColor.AQUA + "The consumable upgrade");
-			referenceItemLore.add(ChatColor.AQUA + "reference must match your item's reference" + ChatColor.GRAY + ",");
-			referenceItemLore.add(ChatColor.GRAY + "otherwise it can't upgrade it. Leave this blank");
-			referenceItemLore.add(ChatColor.GRAY + "so any consumable can upgrade this item.");
-			referenceItemLore.add("");
+            List<String> referenceItemLore = new ArrayList<>();
+            referenceItemLore.add(ChatColor.GRAY + "This option dictates what consumables can");
+            referenceItemLore.add(ChatColor.GRAY + "upgrade your item. " + ChatColor.AQUA + "The upgrade reference");
+            referenceItemLore.add(ChatColor.AQUA + "of your consumable must match the reference");
+            referenceItemLore.add(ChatColor.AQUA + "of the target item" + ChatColor.GRAY + ", otherwise it can't upgrade it.");
+            referenceItemLore.add("");
 			referenceItemLore
 					.add(ChatColor.GRAY + "Current Value: " + (reference == null ? ChatColor.RED + "No reference" : ChatColor.GOLD + reference));
 			referenceItemLore.add("");
