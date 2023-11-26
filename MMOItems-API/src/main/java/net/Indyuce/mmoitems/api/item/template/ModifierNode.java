@@ -1,5 +1,6 @@
 package net.Indyuce.mmoitems.api.item.template;
 
+import io.lumine.mythic.lib.util.PreloadedObject;
 import net.Indyuce.mmoitems.MMOItems;
 import net.Indyuce.mmoitems.api.item.build.MMOItemBuilder;
 import org.apache.commons.lang.Validate;
@@ -17,7 +18,7 @@ import java.util.UUID;
  *
  * @author jules
  */
-public abstract class ModifierNode {
+public abstract class ModifierNode implements PreloadedObject {
     private final String id;
     private final double chance, weight;
 
