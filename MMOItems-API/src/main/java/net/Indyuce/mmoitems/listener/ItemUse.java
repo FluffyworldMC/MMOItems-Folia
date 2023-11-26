@@ -129,7 +129,7 @@ public class ItemUse implements Listener {
                 return;
             }
 
-            if (!weapon.handleTargetedAttack(event.getAttack(), event.getEntity())) {
+            if (!weapon.handleTargetedAttack(event.getAttack(), event.getAttacker(), event.getEntity())) {
                 event.setCancelled(true);
                 return;
             }
