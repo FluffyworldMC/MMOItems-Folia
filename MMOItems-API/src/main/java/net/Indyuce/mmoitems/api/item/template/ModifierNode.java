@@ -59,9 +59,6 @@ public abstract class ModifierNode implements PreloadedObject {
         // Load from configuration section
         else if (configObject instanceof ConfigurationSection) {
             final ConfigurationSection config = (ConfigurationSection) configObject;
-            this.chance = config.getDouble("chance", 1);
-            this.weight = config.getDouble("weight");
-
             ModifierNode referenceNode = null;
             try {
                 referenceNode = findReferenceNode(id);
@@ -69,6 +66,10 @@ public abstract class ModifierNode implements PreloadedObject {
                 // Do nothing
             }
             this.referenceNode = referenceNode;
+
+            this.chance = config.getDouble("chance", referenceNode != null ? referenceNode.getChance() : 1);
+            this.weight = config.getDouble("weight", referenceNode != null ? referenceNode.getWeight() : 0);
+
             this.nameModifier = config.contains("suffix") ? new NameModifier(NameModifier.ModifierType.SUFFIX, config.get("suffix"))
                     : config.contains("prefix") ? new NameModifier(NameModifier.ModifierType.PREFIX, config.get("prefix"))
                     : referenceNode != null ? referenceNode.nameModifier : null;
