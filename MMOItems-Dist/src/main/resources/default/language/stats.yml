@@ -118,7 +118,7 @@ soulbound-level: '&3 &7■ Level &e{value} &7Soulbound'
 autosmelt: '&3 &7■ &fAutosmelt'
 bouncing-crack: '&3 &7■ &fBouncing Crack'
 pickaxe-power: '&3 &7■ &fPickaxe Power: &a{value}'
-item-damage: '&7Durability: {current} / {max}'
+durability: '&7Durability: {current} / {max}'
 
 # General
 item-type: '&c{type}'
