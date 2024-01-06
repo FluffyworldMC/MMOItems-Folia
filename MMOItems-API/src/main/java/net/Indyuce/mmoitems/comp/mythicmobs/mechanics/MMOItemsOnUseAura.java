@@ -31,7 +31,7 @@ import java.util.Optional;
  *
  * @author Gunging
  */
-public class MMOItemsOnShootAura extends Aura implements ITargetedEntitySkill {
+public class MMOItemsOnUseAura extends Aura implements ITargetedEntitySkill {
     @NotNull
     PlaceholderString skillName;
     @NotNull
@@ -44,7 +44,7 @@ public class MMOItemsOnShootAura extends Aura implements ITargetedEntitySkill {
     @NotNull
     final ArrayList<UseItemTypes> auraWeapons = new ArrayList<>();
 
-    public MMOItemsOnShootAura(SkillExecutor manager, File file, String line, MythicLineConfig mlc) {
+    public MMOItemsOnUseAura(SkillExecutor manager, File file, String line, MythicLineConfig mlc) {
         super(manager, file, line, mlc);
 
         skillName = mlc.getPlaceholderString(new String[]{"skill", "s", "ondamagedskill", "ondamaged", "od", "onhitskill", "onhit", "oh", "meta", "m", "mechanics", "$", "()"}, "skill not found");
@@ -109,7 +109,7 @@ public class MMOItemsOnShootAura extends Aura implements ITargetedEntitySkill {
             caster = new GenericCaster(target);
         }
 
-        new MMOItemsOnShootAura.Tracker(caster, data, target);
+        new MMOItemsOnUseAura.Tracker(caster, data, target);
         return SkillResult.SUCCESS;
     }
 
@@ -169,7 +169,7 @@ public class MMOItemsOnShootAura extends Aura implements ITargetedEntitySkill {
                 }
 
             }));
-            this.executeAuraSkill(MMOItemsOnShootAura.this.onStartSkill, this.skillMetadata);
+            this.executeAuraSkill(MMOItemsOnUseAura.this.onStartSkill, this.skillMetadata);
         }
     }
 
