@@ -3,12 +3,17 @@ package net.Indyuce.mmoitems.api;
 import io.lumine.mythic.lib.MythicLib;
 import io.lumine.mythic.lib.UtilityMethods;
 import io.lumine.mythic.lib.api.item.NBTItem;
+import io.lumine.mythic.lib.player.cooldown.CooldownObject;
 import io.lumine.mythic.lib.player.modifier.ModifierSource;
+import io.lumine.mythic.lib.skill.SimpleSkill;
+import io.lumine.mythic.lib.skill.Skill;
+import io.lumine.mythic.lib.skill.trigger.TriggerType;
 import net.Indyuce.mmoitems.MMOItems;
 import net.Indyuce.mmoitems.api.item.util.identify.UnidentifiedItem;
 import net.Indyuce.mmoitems.manager.TypeManager;
 import net.Indyuce.mmoitems.stat.type.ItemStat;
 import org.apache.commons.lang.Validate;
+import org.apache.maven.model.ConfigurationContainer;
 import org.bukkit.Material;
 import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.inventory.ItemStack;
@@ -20,47 +25,46 @@ import java.util.List;
 import java.util.Objects;
 
 @SuppressWarnings("unused")
-public class Type {
+public class Type implements CooldownObject {
 
     // Slashing
-    public static final Type SWORD = new Type(TypeSet.SLASHING, "SWORD", true, ModifierSource.MELEE_WEAPON);
+    public static final Type SWORD = new Type("SWORD", true, ModifierSource.MELEE_WEAPON);
 
     // Piercing
-    public static final Type DAGGER = new Type(TypeSet.PIERCING, "DAGGER", true, ModifierSource.MELEE_WEAPON);
-    public static final Type SPEAR = new Type(TypeSet.PIERCING, "SPEAR", true, ModifierSource.MELEE_WEAPON);
+    public static final Type DAGGER = new Type("DAGGER", true, ModifierSource.MELEE_WEAPON);
+    public static final Type SPEAR = new Type("SPEAR", true, ModifierSource.MELEE_WEAPON);
 
     // Blunt
-    public static final Type HAMMER = new Type(TypeSet.BLUNT, "HAMMER", true, ModifierSource.MELEE_WEAPON);
-    public static final Type GAUNTLET = new Type(TypeSet.BLUNT, "GAUNTLET", true, ModifierSource.MELEE_WEAPON);
+    public static final Type HAMMER = new Type("HAMMER", true, ModifierSource.MELEE_WEAPON);
+    public static final Type GAUNTLET = new Type("GAUNTLET", true, ModifierSource.MELEE_WEAPON);
 
     // Range
-    public static final Type WHIP = new Type(TypeSet.RANGE, "WHIP", true, ModifierSource.RANGED_WEAPON);
-    public static final Type STAFF = new Type(TypeSet.RANGE, "STAFF", true, ModifierSource.RANGED_WEAPON);
-    public static final Type BOW = new Type(TypeSet.RANGE, "BOW", true, ModifierSource.RANGED_WEAPON);
-    public static final Type CROSSBOW = new Type(TypeSet.RANGE, "CROSSBOW", false, ModifierSource.RANGED_WEAPON);
-    public static final Type MUSKET = new Type(TypeSet.RANGE, "MUSKET", true, ModifierSource.RANGED_WEAPON);
-    public static final Type LUTE = new Type(TypeSet.RANGE, "LUTE", true, ModifierSource.RANGED_WEAPON);
+    public static final Type WHIP = new Type("WHIP", true, ModifierSource.RANGED_WEAPON);
+    public static final Type STAFF = new Type("STAFF", true, ModifierSource.RANGED_WEAPON);
+    public static final Type BOW = new Type("BOW", true, ModifierSource.RANGED_WEAPON);
+    public static final Type CROSSBOW = new Type("CROSSBOW", false, ModifierSource.RANGED_WEAPON);
+    public static final Type MUSKET = new Type("MUSKET", true, ModifierSource.RANGED_WEAPON);
+    public static final Type LUTE = new Type("LUTE", true, ModifierSource.RANGED_WEAPON);
 
     // Hand Accessories
-    public static final Type CATALYST = new Type(TypeSet.CATALYST, "CATALYST", false, ModifierSource.HAND_ITEM);
-    public static final Type OFF_CATALYST = new Type(TypeSet.CATALYST, "OFF_CATALYST", false, ModifierSource.OFFHAND_ITEM);
-    public static final Type MAIN_CATALYST = new Type(TypeSet.CATALYST, "MAIN_CATALYST", false, ModifierSource.MAINHAND_ITEM);
+    public static final Type CATALYST = new Type("CATALYST", false, ModifierSource.HAND_ITEM);
+    public static final Type OFF_CATALYST = new Type("OFF_CATALYST", false, ModifierSource.OFFHAND_ITEM);
+    public static final Type MAIN_CATALYST = new Type("MAIN_CATALYST", false, ModifierSource.MAINHAND_ITEM);
 
     // Any
-    public static final Type ORNAMENT = new Type(TypeSet.EXTRA, "ORNAMENT", false, ModifierSource.VOID);
+    public static final Type ORNAMENT = new Type("ORNAMENT", false, ModifierSource.VOID);
 
     // Extra
-    public static final Type ARMOR = new Type(TypeSet.EXTRA, "ARMOR", false, ModifierSource.ARMOR);
-    public static final Type TOOL = new Type(TypeSet.EXTRA, "TOOL", false, ModifierSource.MELEE_WEAPON);
-    public static final Type CONSUMABLE = new Type(TypeSet.EXTRA, "CONSUMABLE", false, ModifierSource.MAINHAND_ITEM);
-    public static final Type MISCELLANEOUS = new Type(TypeSet.EXTRA, "MISCELLANEOUS", false, ModifierSource.MAINHAND_ITEM);
-    public static final Type GEM_STONE = new Type(TypeSet.EXTRA, "GEM_STONE", false, ModifierSource.VOID);
-    public static final Type SKIN = new Type(TypeSet.EXTRA, "SKIN", false, ModifierSource.VOID);
-    public static final Type ACCESSORY = new Type(TypeSet.EXTRA, "ACCESSORY", false, ModifierSource.ACCESSORY);
-    public static final Type BLOCK = new Type(TypeSet.EXTRA, "BLOCK", false, ModifierSource.VOID);
+    public static final Type ARMOR = new Type("ARMOR", false, ModifierSource.ARMOR);
+    public static final Type TOOL = new Type("TOOL", false, ModifierSource.MELEE_WEAPON);
+    public static final Type CONSUMABLE = new Type("CONSUMABLE", false, ModifierSource.MAINHAND_ITEM);
+    public static final Type MISCELLANEOUS = new Type("MISCELLANEOUS", false, ModifierSource.MAINHAND_ITEM);
+    public static final Type GEM_STONE = new Type("GEM_STONE", false, ModifierSource.VOID);
+    public static final Type SKIN = new Type("SKIN", false, ModifierSource.VOID);
+    public static final Type ACCESSORY = new Type("ACCESSORY", false, ModifierSource.ACCESSORY);
+    public static final Type BLOCK = new Type("BLOCK", false, ModifierSource.VOID);
 
     private final String id;
-    private final TypeSet set;
     private final ModifierSource modifierSource;
     private final boolean weapon;
 
@@ -68,6 +72,9 @@ public class Type {
 
     @Nullable
     private String loreFormat;
+
+    @NotNull
+    private String attackCooldownKey;
 
     /**
      * Used to display the item in the item explorer and in the item recipes
@@ -77,12 +84,18 @@ public class Type {
     private ItemStack item;
 
     /**
-     * Any type can have a subtype which basically dictates what the item type
-     * does.
+     * The parent item type determines:
+     * - the item options compatible with this new item type
+     * - if this item type is a weapon or not
+     * - the lore format
      */
     private Type parent;
 
     private UnidentifiedItem unidentifiedTemplate;
+
+    private Skill onLeftClick, onRightClick, onAttack, onEntityInteract;
+
+    private boolean meleeAttacks;
 
     /**
      * List of stats which can be applied onto an item which has this type. This
@@ -92,11 +105,10 @@ public class Type {
 
     @Deprecated
     public Type(TypeSet set, String id, boolean weapon, ModifierSource modSource, boolean fourGUIMode) {
-        this(set, id, weapon, modSource);
+        this(id, weapon, modSource);
     }
 
-    public Type(TypeSet set, String id, boolean weapon, ModifierSource modSource) {
-        this.set = set;
+    public Type(String id, boolean weapon, ModifierSource modSource) {
         this.id = id.toUpperCase().replace("-", "_").replace(" ", "_");
         this.modifierSource = modSource;
         this.weapon = weapon;
@@ -108,7 +120,6 @@ public class Type {
 
         parent = manager.get(config.getString("parent", "").toUpperCase().replace("-", "_").replace(" ", "_"));
 
-        set = (parent != null ? parent.set : TypeSet.EXTRA);
         weapon = (parent != null && parent.weapon);
         modifierSource = (parent != null ? parent.modifierSource : ModifierSource.OTHER);
         this.loreFormat = config.getString("LoreFormat", (parent != null ? parent.loreFormat : null));
@@ -123,7 +134,18 @@ public class Type {
         (unidentifiedTemplate = new UnidentifiedItem(this)).update(config.getConfigurationSection("unident-item"));
 
         // Getting overridden?
-        loreFormat = config.getString("LoreFormat", (parent != null ? parent.loreFormat : loreFormat));
+        loreFormat = config.getString("LoreFormat", parent != null ? parent.loreFormat : null);
+
+        attackCooldownKey = config.getString("attack-cooldown-key", "default");
+
+        meleeAttacks = !config.getBoolean("cancel-melee-attacks");
+    }
+
+    public void postload(ConfigurationSection config) {
+        onLeftClick = config.contains("on-left-click") ? new SimpleSkill(TriggerType.CAST, MythicLib.plugin.getSkills().loadSkillHandler(config.get("on-left-click"))) : null;
+        onRightClick = config.contains("on-right-click") ? new SimpleSkill(MythicLib.plugin.getSkills().loadSkillHandler(config.get("on-right-click"))) : null;
+        onAttack = config.contains("on-attack") ? new SimpleSkill(MythicLib.plugin.getSkills().loadSkillHandler(config.get("on-attack"))) : null;
+        onEntityInteract = config.contains("on-entity-interact") ? new SimpleSkill(MythicLib.plugin.getSkills().loadSkillHandler(config.get("on-entity-interact"))) : null;
     }
 
     /**
@@ -144,24 +166,50 @@ public class Type {
         return id;
     }
 
-    public TypeSet getItemSet() {
-        return set;
-    }
-
     public boolean isWeapon() {
         return weapon;
+    }
+
+    public boolean hasMeleeAttacks() {
+        return meleeAttacks;
     }
 
     public String getName() {
         return name;
     }
 
+    @NotNull
     public ModifierSource getModifierSource() {
         return modifierSource;
     }
 
     public ItemStack getItem() {
         return item.clone();
+    }
+
+    @Nullable
+    public Skill onLeftClick() {
+        return onLeftClick;
+    }
+
+    @Override
+    public String getCooldownPath() {
+        return "mmoitems_weapons:" + attackCooldownKey;
+    }
+
+    @Nullable
+    public Skill onRightClick() {
+        return onRightClick;
+    }
+
+    @Nullable
+    public Skill onAttack() {
+        return onAttack;
+    }
+
+    @Nullable
+    public Skill onEntityInteract() {
+        return onEntityInteract;
     }
 
     /**
@@ -211,11 +259,6 @@ public class Type {
      */
     public boolean corresponds(Type type) {
         return getSupertype().equals(type);
-    }
-
-    @Deprecated
-    public boolean corresponds(TypeSet set) {
-        return getSupertype().getItemSet() == set;
     }
 
     /**

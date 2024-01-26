@@ -1,35 +1,23 @@
 package net.Indyuce.mmoitems.api;
 
 import io.lumine.mythic.lib.UtilityMethods;
-import io.lumine.mythic.lib.comp.interaction.InteractionType;
 import io.lumine.mythic.lib.damage.AttackMetadata;
-import io.lumine.mythic.lib.damage.DamageType;
 import io.lumine.mythic.lib.player.PlayerMetadata;
-import io.lumine.mythic.lib.version.VersionSound;
-import net.Indyuce.mmoitems.MMOItems;
 import net.Indyuce.mmoitems.api.interaction.weapon.Weapon;
 import net.Indyuce.mmoitems.api.player.PlayerData;
-import net.Indyuce.mmoitems.api.player.PlayerData.CooldownType;
-import net.Indyuce.mmoitems.util.MMOUtils;
-import org.bukkit.Location;
-import org.bukkit.Particle;
-import org.bukkit.Sound;
-import org.bukkit.entity.Entity;
 import org.bukkit.entity.LivingEntity;
-import org.bukkit.potion.PotionEffect;
-import org.bukkit.potion.PotionEffectType;
 import org.jetbrains.annotations.NotNull;
 
-import java.util.Random;
-
+@Deprecated
 public enum TypeSet {
 
     /**
      * Slashing weapons deal damage in a cone behind the player's initial
      * target, which makes it a deadly AoE weapon for warriors
      */
+    @Deprecated
     SLASHING((attack, attacker, attackerData, target, weapon) -> {
-        if (!MMOItems.plugin.getConfig().getBoolean("item-ability.slashing.enabled")
+        /*if (!MMOItems.plugin.getConfig().getBoolean("item-ability.slashing.enabled")
                 || attackerData.isOnCooldown(CooldownType.SET_TYPE_ATTACK))
             return;
 
@@ -46,7 +34,7 @@ public enum TypeSet {
                     && attacker.getPlayer().getEyeLocation().getDirection()
                     .angle(entity.getLocation().subtract(attacker.getPlayer().getLocation()).toVector()) < Math.PI / 3
                     && UtilityMethods.canTarget(attacker.getPlayer(), entity, InteractionType.OFFENSE_ACTION) && !entity.equals(target))
-                attacker.attack((LivingEntity) entity, attack.getDamage().getDamage() * .4, DamageType.WEAPON, DamageType.PHYSICAL);
+                attacker.attack((LivingEntity) entity, attack.getDamage().getDamage() * .4, DamageType.WEAPON, DamageType.PHYSICAL);*/
     }),
 
     /**
@@ -55,8 +43,9 @@ public enum TypeSet {
      * increased which makes it a perfect 'double or nothing' weapon for
      * assassins
      */
+    @Deprecated
     PIERCING((attack, attacker, attackerData, target, weapon) -> {
-        if (!MMOItems.plugin.getConfig().getBoolean("item-ability.piercing.enabled")
+      /*  if (!MMOItems.plugin.getConfig().getBoolean("item-ability.piercing.enabled")
                 || attackerData.isOnCooldown(CooldownType.SET_TYPE_ATTACK))
             return;
 
@@ -73,15 +62,16 @@ public enum TypeSet {
                     && attacker.getPlayer().getEyeLocation().getDirection()
                     .angle(entity.getLocation().toVector().subtract(attacker.getPlayer().getLocation().toVector())) < Math.PI / 12
                     && UtilityMethods.canTarget(attacker.getPlayer(), entity, InteractionType.OFFENSE_ACTION))
-                attacker.attack((LivingEntity) entity, attack.getDamage().getDamage() * .6, DamageType.WEAPON, DamageType.PHYSICAL);
+                attacker.attack((LivingEntity) entity, attack.getDamage().getDamage() * .6, DamageType.WEAPON, DamageType.PHYSICAL);*/
     }),
 
     /**
      * Blunt weapons are like 1.9 sweep attacks. They damage
      * all enemies nearby and apply a slight knockback
      */
+    @Deprecated
     BLUNT((attack, attacker, attackerData, target, weapon) -> {
-        final Random random = new Random();
+       /* final Random random = new Random();
         float pitchRange = 0.7f + random.nextFloat() * (0.9f - 0.7f);
 
         final double bluntPower;
@@ -113,7 +103,7 @@ public enum TypeSet {
             Location loc = target.getLocation();
             loc.setYaw((float) (loc.getYaw() + 2 * (random.nextDouble() - .5) * 90));
             loc.setPitch((float) (loc.getPitch() + 2 * (random.nextDouble() - .5) * 30));
-        }
+        }*/
     }),
 
     /**
@@ -121,17 +111,20 @@ public enum TypeSet {
      * the middle of the battle-field, these weapons allow him to take some
      * distance and still deal some good damage
      */
+    @Deprecated
     RANGE,
 
     /**
      * Hand/Mainhand/Offhand catalysts
      */
+    @Deprecated
     CATALYST,
 
     /**
      * Any other item type, like armor, consumables, etc. They all have their
      * very specific passive depending on their item type
      */
+    @Deprecated
     EXTRA;
 
     private final SetAttackHandler attackHandler;

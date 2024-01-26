@@ -13,6 +13,7 @@ import net.Indyuce.mmoitems.stat.type.StringStat;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
+/*
 
 public class StaffSpiritStat extends StringStat {
     public StaffSpiritStat() {
@@ -92,3 +93,4 @@ public class StaffSpiritStat extends StringStat {
         }
     }
 }
+*/

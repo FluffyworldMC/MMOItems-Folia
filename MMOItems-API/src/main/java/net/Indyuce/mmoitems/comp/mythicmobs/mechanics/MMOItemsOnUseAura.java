@@ -12,7 +12,6 @@ import io.lumine.mythic.core.skills.auras.Aura;
 import io.lumine.mythic.bukkit.utils.Events;
 import net.Indyuce.mmoitems.MMOItems;
 import net.Indyuce.mmoitems.api.event.item.SpecialWeaponAttackEvent;
-import net.Indyuce.mmoitems.api.interaction.weapon.Gauntlet;
 import net.Indyuce.mmoitems.api.interaction.weapon.untargeted.*;
 import org.bukkit.scheduler.BukkitRunnable;
 import org.jetbrains.annotations.NotNull;
@@ -224,11 +223,12 @@ public class MMOItemsOnUseAura extends Aura implements ITargetedEntitySkill {
 
     enum UseItemTypes {
         CROSSBOW(Crossbow.class),
-        GAUNTLET(Gauntlet.class),
+       // GAUNTLET(Gauntlet.class),
         LUTE(Lute.class),
         MUSKET(Musket.class),
         STAFF(Staff.class),
-        WHIP(Whip.class);
+       // WHIP(Whip.class);
+        ;
 
         /**
          * @return Class to use InstanceOf and identify a weapon.

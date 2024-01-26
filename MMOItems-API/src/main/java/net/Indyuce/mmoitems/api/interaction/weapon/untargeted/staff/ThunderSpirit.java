@@ -16,7 +16,9 @@ import org.bukkit.entity.Entity;
 import org.bukkit.entity.LivingEntity;
 import org.bukkit.scheduler.BukkitRunnable;
 import org.bukkit.util.Vector;
+/*
 
+@Deprecated
 public class ThunderSpirit implements StaffAttackHandler {
 
     @Override
@@ -55,3 +57,4 @@ public class ThunderSpirit implements StaffAttackHandler {
         }.runTaskTimer(MMOItems.plugin, 0, 1);
     }
 }
+*/

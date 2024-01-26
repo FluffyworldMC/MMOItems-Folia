@@ -154,7 +154,7 @@ public class ItemStats {
             CUSTOM_SOUNDS = new CustomSounds(),
             ELEMENTS = new Elements(),
             COMMANDS = new Commands(),
-            STAFF_SPIRIT = new StaffSpiritStat(),
+         //   STAFF_SPIRIT = new StaffSpiritStat(),
             LUTE_ATTACK_SOUND = new LuteAttackSoundStat(),
             LUTE_ATTACK_EFFECT = new LuteAttackEffectStat(),
             NOTE_WEIGHT = new DoubleStat("NOTE_WEIGHT", VersionMaterial.MUSIC_DISC_MALL.toMaterial(), "Note Weight", new String[]{"Defines how the projectile cast", "by your lute tilts downwards."}, new String[]{"lute"}),

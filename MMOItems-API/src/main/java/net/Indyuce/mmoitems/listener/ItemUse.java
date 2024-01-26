@@ -7,18 +7,18 @@ import io.lumine.mythic.lib.api.item.NBTItem;
 import io.lumine.mythic.lib.api.player.EquipmentSlot;
 import io.lumine.mythic.lib.comp.interaction.InteractionType;
 import io.lumine.mythic.lib.damage.MeleeAttackMetadata;
+import io.lumine.mythic.lib.skill.Skill;
+import io.lumine.mythic.lib.skill.trigger.TriggerMetadata;
+import io.lumine.mythic.lib.skill.trigger.TriggerType;
 import net.Indyuce.mmoitems.MMOItems;
 import net.Indyuce.mmoitems.api.Type;
-import net.Indyuce.mmoitems.api.TypeSet;
 import net.Indyuce.mmoitems.api.event.item.SpecialWeaponAttackEvent;
 import net.Indyuce.mmoitems.api.interaction.*;
 import net.Indyuce.mmoitems.api.interaction.projectile.ProjectileData;
-import net.Indyuce.mmoitems.api.interaction.weapon.Gauntlet;
 import net.Indyuce.mmoitems.api.interaction.weapon.Weapon;
-import net.Indyuce.mmoitems.api.interaction.weapon.untargeted.Staff;
-import net.Indyuce.mmoitems.api.interaction.weapon.untargeted.UntargetedWeapon;
 import net.Indyuce.mmoitems.api.player.PlayerData;
 import net.Indyuce.mmoitems.api.util.message.Message;
+import net.Indyuce.mmoitems.manager.EntityManager;
 import org.bukkit.Bukkit;
 import org.bukkit.ChatColor;
 import org.bukkit.GameMode;
@@ -31,6 +31,7 @@ import org.bukkit.event.Event;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
+import org.bukkit.event.block.Action;
 import org.bukkit.event.block.BlockBreakEvent;
 import org.bukkit.event.entity.EntityShootBowEvent;
 import org.bukkit.event.inventory.InventoryAction;
@@ -49,8 +50,7 @@ public class ItemUse implements Listener {
             return;
 
         NBTItem item = MythicLib.plugin.getVersion().getWrapper().getNBTItem(event.getItem());
-        if (!item.hasType())
-            return;
+        if (!item.hasType()) return;
 
         /*
          * Some consumables must be fully eaten through the vanilla eating
@@ -58,8 +58,7 @@ public class ItemUse implements Listener {
          */
         final Player player = event.getPlayer();
         final UseItem useItem = UseItem.getItem(player, item, item.getType());
-        if (useItem instanceof Consumable && ((Consumable) useItem).hasVanillaEating())
-            return;
+        if (useItem instanceof Consumable && ((Consumable) useItem).hasVanillaEating()) return;
 
         // (BUG FIX) Cancel the event to prevent things like shield blocking
         if (!useItem.checkItemRequirements()) {
@@ -68,12 +67,11 @@ public class ItemUse implements Listener {
         }
 
         // Commands & consummables
-        if (event.getAction().name().contains("RIGHT_CLICK")) {
+        final boolean rightClick = event.getAction() == Action.RIGHT_CLICK_AIR || event.getAction() == Action.RIGHT_CLICK_BLOCK;
+        if (rightClick) {
             if (useItem.getPlayerData().getMMOPlayerData().getCooldownMap().isOnCooldown(useItem.getMMOItem())) {
                 final double cd = useItem.getPlayerData().getMMOPlayerData().getCooldownMap().getCooldown(useItem.getMMOItem());
-                Message.ITEM_ON_COOLDOWN
-                        .format(ChatColor.RED, "#left#", MythicLib.plugin.getMMOConfig().decimal.format(cd), "#s#", cd >= 2 ? "s" : "")
-                        .send(player);
+                Message.ITEM_ON_COOLDOWN.format(ChatColor.RED, "#left#", MythicLib.plugin.getMMOConfig().decimal.format(cd), "#s#", cd >= 2 ? "s" : "").send(player);
                 event.setUseItemInHand(Event.Result.DENY);
                 return;
             }
@@ -81,8 +79,7 @@ public class ItemUse implements Listener {
             if (useItem instanceof Consumable) {
                 event.setUseItemInHand(Event.Result.DENY);
                 Consumable.ConsumableConsumeResult result = ((Consumable) useItem).useOnPlayer(event.getHand(), false);
-                if (result == Consumable.ConsumableConsumeResult.CANCEL)
-                    return;
+                if (result == Consumable.ConsumableConsumeResult.CANCEL) return;
 
                 else if (result == Consumable.ConsumableConsumeResult.CONSUME)
                     event.getItem().setAmount(event.getItem().getAmount() - 1);
@@ -92,48 +89,42 @@ public class ItemUse implements Listener {
             useItem.executeCommands();
         }
 
-        // Target free weapon attack
-        if (useItem instanceof UntargetedWeapon) {
-            UntargetedWeapon weapon = (UntargetedWeapon) useItem;
-            if (weapon.getWeaponType().corresponds(event.getAction()))
-                weapon.handleTargetFreeAttack(EquipmentSlot.fromBukkit(event.getHand()));
-        }
+        // Target-free weapon effects
+        if (useItem instanceof Weapon)
+            ((Weapon) useItem).handleUntargetedAttack(rightClick, EquipmentSlot.fromBukkit(event.getHand()));
     }
 
     @EventHandler(ignoreCancelled = true)
     public void meleeAttacks(PlayerAttackEvent event) {
 
-        // Checks if it's a melee attack
-        if (!(event.getAttack() instanceof MeleeAttackMetadata))
+        // Make sure it's a melee attack
+        if (!(event.getAttack() instanceof MeleeAttackMetadata)) return;
+
+        final Player player = event.getPlayer();
+        final PlayerData playerData = PlayerData.get(player);
+        final ItemStack weaponUsed = player.getInventory().getItem(((MeleeAttackMetadata) event.getAttack()).getHand().toBukkit());
+        final NBTItem item = MythicLib.plugin.getVersion().getWrapper().getNBTItem(weaponUsed);
+        if (!item.hasType()) return;
+
+        final Type itemType = Type.get(item.getType());
+        if (itemType == Type.BLOCK) return;
+
+        // Prevent melee attacks with non-melee weapons
+        if (!itemType.hasMeleeAttacks()) {
+            event.setCancelled(true);
             return;
-
-        /*
-         * Must apply attack conditions before apply any effects. the event must
-         * be cancelled before anything is applied
-         */
-        Player player = event.getPlayer();
-        PlayerData playerData = PlayerData.get(player);
-        ItemStack weaponUsed = player.getInventory().getItem(((MeleeAttackMetadata) event.getAttack()).getHand().toBukkit());
-        NBTItem item = MythicLib.plugin.getVersion().getWrapper().getNBTItem(weaponUsed);
-
-        if (item.hasType() && Type.get(item.getType()) != Type.BLOCK) {
-            Weapon weapon = new Weapon(playerData, item);
-
-            if (weapon.getMMOItem().getType().getItemSet() == TypeSet.RANGE) {
-                event.setCancelled(true);
-                return;
-            }
-
-            if (!weapon.checkItemRequirements()) {
-                event.setCancelled(true);
-                return;
-            }
-
-            if (!weapon.handleTargetedAttack(event.getAttack(), event.getAttacker(), event.getEntity())) {
-                event.setCancelled(true);
-                return;
-            }
         }
+
+        // Check item requirements
+        final Weapon weapon = new Weapon(playerData, item);
+        if (!weapon.checkItemRequirements()) {
+            event.setCancelled(true);
+            return;
+        }
+
+        // Apply melee attack
+        if (!weapon.handleTargetedAttack(event.getAttack(), event.getAttacker(), event.getEntity()))
+            event.setCancelled(true);
     }
 
     @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true)
@@ -142,12 +133,10 @@ public class ItemUse implements Listener {
 
         final Player player = event.getPlayer();
         final Block block = event.getBlock();
-        if (player.getGameMode() == GameMode.CREATIVE)
-            return;
+        if (player.getGameMode() == GameMode.CREATIVE) return;
 
         NBTItem item = MythicLib.plugin.getVersion().getWrapper().getNBTItem(player.getInventory().getItemInMainHand());
-        if (!item.hasType())
-            return;
+        if (!item.hasType()) return;
 
         Tool tool = new Tool(player, item);
         if (!tool.checkItemRequirements()) {
@@ -155,42 +144,31 @@ public class ItemUse implements Listener {
             return;
         }
 
-        if (tool.miningEffects(block))
-            event.setCancelled(true);
+        if (tool.miningEffects(block)) event.setCancelled(true);
     }
 
     @EventHandler
     public void rightClickWeaponInteractions(PlayerInteractEntityEvent event) {
         Player player = event.getPlayer();
-        if (!(event.getRightClicked() instanceof LivingEntity))
-            return;
+        if (!(event.getRightClicked() instanceof LivingEntity)) return;
 
         NBTItem item = MythicLib.plugin.getVersion().getWrapper().getNBTItem(player.getInventory().getItemInMainHand());
-        if (!item.hasType())
-            return;
+        if (!item.hasType()) return;
 
         LivingEntity target = (LivingEntity) event.getRightClicked();
-        if (!UtilityMethods.canTarget(player, target, InteractionType.OFFENSE_ACTION))
-            return;
+        if (!UtilityMethods.canTarget(player, target, InteractionType.OFFENSE_ACTION)) return;
 
-        UseItem weapon = UseItem.getItem(player, item, item.getType());
-        if (!weapon.checkItemRequirements())
-            return;
+        // Check for usability
+        final UseItem usableItem = UseItem.getItem(player, item, item.getType());
+        if (!usableItem.checkItemRequirements()) return;
 
-        // Special staff attack
-        if (weapon instanceof Staff) {
-            SpecialWeaponAttackEvent attackEvent = new SpecialWeaponAttackEvent(weapon.getPlayerData(), (Weapon) weapon, target);
-            Bukkit.getPluginManager().callEvent(attackEvent);
-            if (!attackEvent.isCancelled())
-                ((Staff) weapon).specialAttack(target);
-        }
-
-        // Special gauntlet attack
-        if (weapon instanceof Gauntlet) {
-            SpecialWeaponAttackEvent attackEvent = new SpecialWeaponAttackEvent(weapon.getPlayerData(), (Weapon) weapon, target);
-            Bukkit.getPluginManager().callEvent(attackEvent);
-            if (!attackEvent.isCancelled())
-                ((Gauntlet) weapon).specialAttack(target);
+        // Apply type-specific entity interactions
+        final Skill onEntityInteract = usableItem.getMMOItem().getType().onEntityInteract();
+        if (onEntityInteract != null) {
+            SpecialWeaponAttackEvent called = new SpecialWeaponAttackEvent(usableItem.getPlayerData(), (Weapon) usableItem, target);
+            Bukkit.getPluginManager().callEvent(called);
+            if (!called.isCancelled())
+                onEntityInteract.cast(new TriggerMetadata(usableItem.getPlayerData().getMMOPlayerData(), TriggerType.API));
         }
     }
 
@@ -198,49 +176,40 @@ public class ItemUse implements Listener {
     @EventHandler
     public void gemStonesAndItemStacks(InventoryClickEvent event) {
         Player player = (Player) event.getWhoClicked();
-        if (event.getAction() != InventoryAction.SWAP_WITH_CURSOR)
-            return;
+        if (event.getAction() != InventoryAction.SWAP_WITH_CURSOR) return;
 
         NBTItem item = MythicLib.plugin.getVersion().getWrapper().getNBTItem(event.getCursor());
-        if (!item.hasType())
-            return;
+        if (!item.hasType()) return;
 
         UseItem useItem = UseItem.getItem(player, item, item.getType());
-        if (!useItem.checkItemRequirements())
-            return;
+        if (!useItem.checkItemRequirements()) return;
 
         if (useItem instanceof ItemSkin) {
             NBTItem picked = MythicLib.plugin.getVersion().getWrapper().getNBTItem(event.getCurrentItem());
-            if (!picked.hasType())
-                return;
+            if (!picked.hasType()) return;
 
             ItemSkin.ApplyResult result = ((ItemSkin) useItem).applyOntoItem(picked, Type.get(picked.getType()));
-            if (result.getType() == ItemSkin.ResultType.NONE)
-                return;
+            if (result.getType() == ItemSkin.ResultType.NONE) return;
 
             event.setCancelled(true);
             item.getItem().setAmount(item.getItem().getAmount() - 1);
 
-            if (result.getType() == ItemSkin.ResultType.FAILURE)
-                return;
+            if (result.getType() == ItemSkin.ResultType.FAILURE) return;
 
             event.setCurrentItem(result.getResult());
         }
 
         if (useItem instanceof GemStone) {
             NBTItem picked = MythicLib.plugin.getVersion().getWrapper().getNBTItem(event.getCurrentItem());
-            if (!picked.hasType())
-                return;
+            if (!picked.hasType()) return;
 
             GemStone.ApplyResult result = ((GemStone) useItem).applyOntoItem(picked, Type.get(picked.getType()));
-            if (result.getType() == GemStone.ResultType.NONE)
-                return;
+            if (result.getType() == GemStone.ResultType.NONE) return;
 
             event.setCancelled(true);
             item.getItem().setAmount(item.getItem().getAmount() - 1);
 
-            if (result.getType() == GemStone.ResultType.FAILURE)
-                return;
+            if (result.getType() == GemStone.ResultType.FAILURE) return;
 
             event.setCurrentItem(result.getResult());
         }
@@ -253,17 +222,13 @@ public class ItemUse implements Listener {
     }
 
     /**
-     * This handler listens to ALL bow shootings, including both
-     * custom bows from MMOItems AND vanilla bows, since MMOItems needs to
-     * apply on-hit effects like crits, elemental damage... even if the
-     * player is using a vanilla bow.
-     * <p>
-     * Fixing commit 4aec1433
+     * This handler registers arrows from custom MMOItems bows
+     *
+     * @see {@link EntityManager#onHitEffects(PlayerAttackEvent)}
      */
     @EventHandler
     public void handleCustomBows(EntityShootBowEvent event) {
-        if (!(event.getProjectile() instanceof AbstractArrow) || !(event.getEntity() instanceof Player))
-            return;
+        if (!(event.getProjectile() instanceof AbstractArrow) || !(event.getEntity() instanceof Player)) return;
 
         final NBTItem item = NBTItem.get(event.getBow());
         final Type type = Type.get(item.getType());
@@ -284,8 +249,7 @@ public class ItemUse implements Listener {
 
             // Apply arrow velocity
             final double arrowVelocity = projData.getShooter().getStat("ARROW_VELOCITY");
-            if (arrowVelocity > 0)
-                arrow.setVelocity(arrow.getVelocity().multiply(arrowVelocity));
+            if (arrowVelocity > 0) arrow.setVelocity(arrow.getVelocity().multiply(arrowVelocity));
         }
     }
 
@@ -296,8 +260,7 @@ public class ItemUse implements Listener {
     @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true)
     public void handleVanillaEatenConsumables(PlayerItemConsumeEvent event) {
         NBTItem item = MythicLib.plugin.getVersion().getWrapper().getNBTItem(event.getItem());
-        if (!item.hasType())
-            return;
+        if (!item.hasType()) return;
 
         Player player = event.getPlayer();
         UseItem useItem = UseItem.getItem(player, item, item.getType());
@@ -310,9 +273,7 @@ public class ItemUse implements Listener {
 
             if (useItem.getPlayerData().getMMOPlayerData().getCooldownMap().isOnCooldown(useItem.getMMOItem())) {
                 final double cd = useItem.getPlayerData().getMMOPlayerData().getCooldownMap().getCooldown(useItem.getMMOItem());
-                Message.ITEM_ON_COOLDOWN
-                        .format(ChatColor.RED, "#left#", MythicLib.plugin.getMMOConfig().decimal.format(cd), "#s#", cd >= 2 ? "s" : "")
-                        .send(player);
+                Message.ITEM_ON_COOLDOWN.format(ChatColor.RED, "#left#", MythicLib.plugin.getMMOConfig().decimal.format(cd), "#s#", cd >= 2 ? "s" : "").send(player);
                 event.setCancelled(true);
                 return;
             }
@@ -326,8 +287,7 @@ public class ItemUse implements Listener {
             }
 
             // Item is not consumed but its effects are applied anyways
-            if (result == Consumable.ConsumableConsumeResult.NOT_CONSUME)
-                event.setCancelled(true);
+            if (result == Consumable.ConsumableConsumeResult.NOT_CONSUME) event.setCancelled(true);
 
             useItem.getPlayerData().getMMOPlayerData().getCooldownMap().applyCooldown(useItem.getMMOItem(), useItem.getNBTItem().getStat("ITEM_COOLDOWN"));
             useItem.executeCommands();

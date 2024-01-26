@@ -7,6 +7,8 @@ import io.lumine.mythic.lib.skill.trigger.TriggerType;
 import io.lumine.mythic.lib.util.CustomProjectile;
 import net.Indyuce.mmoitems.MMOItems;
 import net.Indyuce.mmoitems.api.CustomSound;
+import net.Indyuce.mmoitems.api.interaction.weapon.Weapon;
+import net.Indyuce.mmoitems.api.player.PlayerData;
 import net.Indyuce.mmoitems.listener.CustomSoundListener;
 import org.bukkit.GameMode;
 import org.bukkit.Material;
@@ -15,15 +17,23 @@ import org.bukkit.entity.Arrow;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
 
-public class Crossbow extends UntargetedWeapon {
+@Deprecated
+public class Crossbow extends Weapon implements LegacyWeapon {
     private boolean consumesArrow;
 
+    @Deprecated
     public Crossbow(Player player, NBTItem item) {
-        super(player, item, UntargetedWeaponType.RIGHT_CLICK);
+        super(player, item);
+    }
+
+    public Crossbow(PlayerData player, NBTItem item) {
+        super(player, item);
     }
 
     @Override
-    public boolean canAttack(EquipmentSlot slot) {
+    public boolean canAttack(boolean rightClick, EquipmentSlot slot) {
+        if (!rightClick) return false;
+
         consumesArrow = !getNBTItem().getBoolean("MMOITEMS_DISABLE_ARROW_CONSUMPTION");
         return player.getGameMode() == GameMode.CREATIVE || !consumesArrow || getPlayer().getInventory().containsAtLeast(new ItemStack(Material.ARROW), 1);
     }

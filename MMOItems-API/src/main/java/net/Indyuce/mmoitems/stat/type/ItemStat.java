@@ -196,7 +196,7 @@ public abstract class ItemStat<R extends RandomStatData<S>, S extends StatData> 
     /**
      * @return The stat ID
      * @deprecated Use getId() instead. Type is no longer an util since they can
-     * now be registered from external plugins
+     *         now be registered from external plugins
      */
     @Deprecated
     @NotNull
@@ -214,8 +214,8 @@ public abstract class ItemStat<R extends RandomStatData<S>, S extends StatData> 
 
     /**
      * @return The NBT path used by the stat to save data in an item's NBTTags.
-     * The format is 'MMOITEMS_' followed by the stat name in capital
-     * letters only using _
+     *         The format is 'MMOITEMS_' followed by the stat name in capital
+     *         letters only using _
      */
     @NotNull
     public String getNBTPath() {
@@ -234,6 +234,7 @@ public abstract class ItemStat<R extends RandomStatData<S>, S extends StatData> 
         return lore;
     }
 
+    @NotNull
     public List<String> getCompatibleTypes() {
         return compatibleTypes;
     }
@@ -243,10 +244,13 @@ public abstract class ItemStat<R extends RandomStatData<S>, S extends StatData> 
      * @return If a certain item type is compatible with this item stat
      */
     public boolean isCompatible(Type type) {
-        String lower = type.getId().toLowerCase();
-        return type.isSubtype() ? isCompatible(type.getParent())
-                : !compatibleTypes.contains("!" + lower) && (compatibleTypes.contains("all") || compatibleTypes.contains(lower)
-                || compatibleTypes.contains(type.getItemSet().getName().toLowerCase()));
+
+        // Recursive call with root types
+        if (type.isSubtype()) return isCompatible(type.getParent());
+
+        // Root item types
+        final String lower = type.getId().toLowerCase();
+        return !compatibleTypes.contains("!" + lower) && (compatibleTypes.contains("all") || compatibleTypes.contains(lower));
     }
 
     public boolean hasValidMaterial(ItemStack item) {
