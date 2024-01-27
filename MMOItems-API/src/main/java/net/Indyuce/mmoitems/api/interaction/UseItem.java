@@ -7,7 +7,6 @@ import net.Indyuce.mmoitems.ItemStats;
 import net.Indyuce.mmoitems.MMOItems;
 import net.Indyuce.mmoitems.api.Type;
 import net.Indyuce.mmoitems.api.interaction.weapon.Weapon;
-import net.Indyuce.mmoitems.api.interaction.weapon.untargeted.Crossbow;
 import net.Indyuce.mmoitems.api.interaction.weapon.untargeted.Lute;
 import net.Indyuce.mmoitems.api.interaction.weapon.untargeted.Musket;
 import net.Indyuce.mmoitems.api.item.mmoitem.VolatileMMOItem;
@@ -129,7 +128,6 @@ public class UseItem {
         if (type.corresponds(Type.SKIN)) return new ItemSkin(playerData, item);
         if (type.corresponds(Type.GEM_STONE)) return new GemStone(playerData, item);
         if (type.corresponds(Type.MUSKET)) return new Musket(playerData, item);
-        if (type.corresponds(Type.CROSSBOW)) return new Crossbow(playerData, item);
         if (type.corresponds(Type.LUTE)) return new Lute(playerData, item);
 
         return type.isWeapon() ? new Weapon(playerData, item) : new UseItem(playerData, item);

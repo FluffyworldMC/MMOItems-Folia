@@ -42,7 +42,7 @@ public class Type implements CooldownObject {
     public static final Type WHIP = new Type("WHIP", true, ModifierSource.RANGED_WEAPON);
     public static final Type STAFF = new Type("STAFF", true, ModifierSource.RANGED_WEAPON);
     public static final Type BOW = new Type("BOW", true, ModifierSource.RANGED_WEAPON);
-    public static final Type CROSSBOW = new Type("CROSSBOW", false, ModifierSource.RANGED_WEAPON);
+    public static final Type CROSSBOW = new Type("CROSSBOW", true, ModifierSource.RANGED_WEAPON);
     public static final Type MUSKET = new Type("MUSKET", true, ModifierSource.RANGED_WEAPON);
     public static final Type LUTE = new Type("LUTE", true, ModifierSource.RANGED_WEAPON);
 
@@ -142,7 +142,7 @@ public class Type implements CooldownObject {
     }
 
     public void postload(ConfigurationSection config) {
-        onLeftClick = config.contains("on-left-click") ? new SimpleSkill(TriggerType.CAST, MythicLib.plugin.getSkills().loadSkillHandler(config.get("on-left-click"))) : null;
+        onLeftClick = config.contains("on-left-click") ? new SimpleSkill(MythicLib.plugin.getSkills().loadSkillHandler(config.get("on-left-click"))) : null;
         onRightClick = config.contains("on-right-click") ? new SimpleSkill(MythicLib.plugin.getSkills().loadSkillHandler(config.get("on-right-click"))) : null;
         onAttack = config.contains("on-attack") ? new SimpleSkill(MythicLib.plugin.getSkills().loadSkillHandler(config.get("on-attack"))) : null;
         onEntityInteract = config.contains("on-entity-interact") ? new SimpleSkill(MythicLib.plugin.getSkills().loadSkillHandler(config.get("on-entity-interact"))) : null;

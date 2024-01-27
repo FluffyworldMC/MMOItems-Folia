@@ -4,7 +4,7 @@ import io.lumine.mythic.lib.api.player.EquipmentSlot;
 import io.lumine.mythic.lib.player.PlayerMetadata;
 
 /**
- * These weapon types need to be adapted to
+ * These weapon types need to be adapted to raw YAML scripts.
  */
 @Deprecated
 public interface LegacyWeapon {

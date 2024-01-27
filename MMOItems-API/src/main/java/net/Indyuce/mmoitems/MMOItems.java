@@ -4,8 +4,8 @@ import io.lumine.mythic.lib.api.item.NBTItem;
 import io.lumine.mythic.lib.api.util.ui.FriendlyFeedbackMessage;
 import io.lumine.mythic.lib.api.util.ui.FriendlyFeedbackProvider;
 import io.lumine.mythic.lib.version.SpigotPlugin;
-import net.Indyuce.mmoitems.api.ItemTier;
 import net.Indyuce.mmoitems.api.DeathItemsHandler;
+import net.Indyuce.mmoitems.api.ItemTier;
 import net.Indyuce.mmoitems.api.Type;
 import net.Indyuce.mmoitems.api.crafting.MMOItemUIFilter;
 import net.Indyuce.mmoitems.api.item.mmoitem.MMOItem;
@@ -68,7 +68,6 @@ public class MMOItems extends JavaPlugin {
     private final LoreFormatManager loreManager = new LoreFormatManager();
     private final TemplateManager templateManager = new TemplateManager();
     private final SkillManager skillManager = new SkillManager();
-    private final EntityManager entityManager = new EntityManager();
     private final RecipeManager recipeManager = new RecipeManager();
     private final LayoutManager layoutManager = new LayoutManager();
     private final TypeManager typeManager = new TypeManager();
@@ -187,7 +186,6 @@ public class MMOItems extends JavaPlugin {
         // This ones are not implementing Reloadable
         MMOItemReforger.reload();
 
-        Bukkit.getPluginManager().registerEvents(entityManager, this);
         Bukkit.getPluginManager().registerEvents(dropTableManager, this);
 
         // Load Dist module
@@ -450,10 +448,6 @@ public class MMOItems extends JavaPlugin {
 
     public TierManager getTiers() {
         return tierManager;
-    }
-
-    public EntityManager getEntities() {
-        return entityManager;
     }
 
     public DropTableManager getDropTables() {

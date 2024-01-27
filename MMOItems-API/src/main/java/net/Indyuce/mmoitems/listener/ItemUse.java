@@ -7,18 +7,18 @@ import io.lumine.mythic.lib.api.item.NBTItem;
 import io.lumine.mythic.lib.api.player.EquipmentSlot;
 import io.lumine.mythic.lib.comp.interaction.InteractionType;
 import io.lumine.mythic.lib.damage.MeleeAttackMetadata;
+import io.lumine.mythic.lib.entity.ProjectileMetadata;
+import io.lumine.mythic.lib.entity.ProjectileType;
 import io.lumine.mythic.lib.skill.Skill;
 import io.lumine.mythic.lib.skill.trigger.TriggerMetadata;
 import io.lumine.mythic.lib.skill.trigger.TriggerType;
-import net.Indyuce.mmoitems.MMOItems;
 import net.Indyuce.mmoitems.api.Type;
 import net.Indyuce.mmoitems.api.event.item.SpecialWeaponAttackEvent;
 import net.Indyuce.mmoitems.api.interaction.*;
-import net.Indyuce.mmoitems.api.interaction.projectile.ProjectileData;
+import net.Indyuce.mmoitems.api.interaction.projectile.ArrowParticles;
 import net.Indyuce.mmoitems.api.interaction.weapon.Weapon;
 import net.Indyuce.mmoitems.api.player.PlayerData;
 import net.Indyuce.mmoitems.api.util.message.Message;
-import net.Indyuce.mmoitems.manager.EntityManager;
 import org.bukkit.Bukkit;
 import org.bukkit.ChatColor;
 import org.bukkit.GameMode;
@@ -223,8 +223,6 @@ public class ItemUse implements Listener {
 
     /**
      * This handler registers arrows from custom MMOItems bows
-     *
-     * @see {@link EntityManager#onHitEffects(PlayerAttackEvent)}
      */
     @EventHandler
     public void handleCustomBows(EntityShootBowEvent event) {
@@ -244,11 +242,16 @@ public class ItemUse implements Listener {
             // Have to get hand manually because 1.15 and below does not have event.getHand()
             final ItemStack itemInMainHand = playerData.getPlayer().getInventory().getItemInMainHand();
             final EquipmentSlot bowSlot = itemInMainHand.isSimilar(event.getBow()) ? EquipmentSlot.MAIN_HAND : EquipmentSlot.OFF_HAND;
-            final ProjectileData projData = MMOItems.plugin.getEntities().registerCustomProjectile(item, playerData.getStats().newTemporary(bowSlot), event.getProjectile(), event.getForce());
+            final ProjectileMetadata proj = ProjectileMetadata.create(playerData.getStats().newTemporary(bowSlot), ProjectileType.ARROW, event.getProjectile());
+            proj.setSourceItem(item);
+            proj.setCustomDamage(true);
+            proj.setDamageMultiplier(event.getForce());
+            if (item.hasTag("MMOITEMS_ARROW_PARTICLES"))
+                new ArrowParticles((AbstractArrow) event.getProjectile(), item);
             final AbstractArrow arrow = (AbstractArrow) event.getProjectile();
 
             // Apply arrow velocity
-            final double arrowVelocity = projData.getShooter().getStat("ARROW_VELOCITY");
+            final double arrowVelocity = proj.getShooter().getStat("ARROW_VELOCITY");
             if (arrowVelocity > 0) arrow.setVelocity(arrow.getVelocity().multiply(arrowVelocity));
         }
     }

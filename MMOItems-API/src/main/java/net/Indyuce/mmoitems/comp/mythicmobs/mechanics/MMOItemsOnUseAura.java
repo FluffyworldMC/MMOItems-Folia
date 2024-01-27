@@ -222,11 +222,11 @@ public class MMOItemsOnUseAura extends Aura implements ITargetedEntitySkill {
     }
 
     enum UseItemTypes {
-        CROSSBOW(Crossbow.class),
+      //  CROSSBOW(Crossbow.class),
        // GAUNTLET(Gauntlet.class),
         LUTE(Lute.class),
         MUSKET(Musket.class),
-        STAFF(Staff.class),
+     //   STAFF(Staff.class),
        // WHIP(Whip.class);
         ;
 
