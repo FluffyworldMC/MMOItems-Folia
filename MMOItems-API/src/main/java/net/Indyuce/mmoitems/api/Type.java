@@ -5,15 +5,12 @@ import io.lumine.mythic.lib.UtilityMethods;
 import io.lumine.mythic.lib.api.item.NBTItem;
 import io.lumine.mythic.lib.player.cooldown.CooldownObject;
 import io.lumine.mythic.lib.player.modifier.ModifierSource;
-import io.lumine.mythic.lib.skill.SimpleSkill;
-import io.lumine.mythic.lib.skill.Skill;
-import io.lumine.mythic.lib.skill.trigger.TriggerType;
+import io.lumine.mythic.lib.skill.handler.SkillHandler;
 import net.Indyuce.mmoitems.MMOItems;
 import net.Indyuce.mmoitems.api.item.util.identify.UnidentifiedItem;
 import net.Indyuce.mmoitems.manager.TypeManager;
 import net.Indyuce.mmoitems.stat.type.ItemStat;
 import org.apache.commons.lang.Validate;
-import org.apache.maven.model.ConfigurationContainer;
 import org.bukkit.Material;
 import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.inventory.ItemStack;
@@ -87,13 +84,14 @@ public class Type implements CooldownObject {
      * The parent item type determines:
      * - the item options compatible with this new item type
      * - if this item type is a weapon or not
+     * - types of modifiers an item of this type would give
      * - the lore format
      */
     private Type parent;
 
     private UnidentifiedItem unidentifiedTemplate;
 
-    private Skill onLeftClick, onRightClick, onAttack, onEntityInteract;
+    private SkillHandler onLeftClick, onRightClick, onAttack, onEntityInteract;
 
     private boolean meleeAttacks;
 
@@ -102,11 +100,6 @@ public class Type implements CooldownObject {
      * improves performance when generating an item by a significant amount.
      */
     private final List<ItemStat> available = new ArrayList<>();
-
-    @Deprecated
-    public Type(TypeSet set, String id, boolean weapon, ModifierSource modSource, boolean fourGUIMode) {
-        this(id, weapon, modSource);
-    }
 
     public Type(String id, boolean weapon, ModifierSource modSource) {
         this.id = id.toUpperCase().replace("-", "_").replace(" ", "_");
@@ -138,19 +131,19 @@ public class Type implements CooldownObject {
 
         attackCooldownKey = config.getString("attack-cooldown-key", "default");
 
-        meleeAttacks = !config.getBoolean("cancel-melee-attacks");
+        meleeAttacks = !config.getBoolean("disable-melee-attacks");
     }
 
     public void postload(ConfigurationSection config) {
-        onLeftClick = config.contains("on-left-click") ? new SimpleSkill(MythicLib.plugin.getSkills().loadSkillHandler(config.get("on-left-click"))) : null;
-        onRightClick = config.contains("on-right-click") ? new SimpleSkill(MythicLib.plugin.getSkills().loadSkillHandler(config.get("on-right-click"))) : null;
-        onAttack = config.contains("on-attack") ? new SimpleSkill(MythicLib.plugin.getSkills().loadSkillHandler(config.get("on-attack"))) : null;
-        onEntityInteract = config.contains("on-entity-interact") ? new SimpleSkill(MythicLib.plugin.getSkills().loadSkillHandler(config.get("on-entity-interact"))) : null;
+        onLeftClick = config.contains("on-left-click") ? MythicLib.plugin.getSkills().loadSkillHandler(config.get("on-left-click")) : null;
+        onRightClick = config.contains("on-right-click") ? MythicLib.plugin.getSkills().loadSkillHandler(config.get("on-right-click")) : null;
+        onAttack = config.contains("on-attack") ? MythicLib.plugin.getSkills().loadSkillHandler(config.get("on-attack")) : null;
+        onEntityInteract = config.contains("on-entity-interact") ? MythicLib.plugin.getSkills().loadSkillHandler(config.get("on-entity-interact")) : null;
     }
 
     /**
      * @deprecated Type is no longer an enum so that external plugins
-     *         can register their own types. Use getId() instead
+     * can register their own types. Use getId() instead
      */
     @Deprecated
     public String name() {
@@ -188,7 +181,7 @@ public class Type implements CooldownObject {
     }
 
     @Nullable
-    public Skill onLeftClick() {
+    public SkillHandler onLeftClick() {
         return onLeftClick;
     }
 
@@ -198,17 +191,17 @@ public class Type implements CooldownObject {
     }
 
     @Nullable
-    public Skill onRightClick() {
+    public SkillHandler onRightClick() {
         return onRightClick;
     }
 
     @Nullable
-    public Skill onAttack() {
+    public SkillHandler onAttack() {
         return onAttack;
     }
 
     @Nullable
-    public Skill onEntityInteract() {
+    public SkillHandler onEntityInteract() {
         return onEntityInteract;
     }
 
@@ -255,7 +248,7 @@ public class Type implements CooldownObject {
 
     /**
      * @return Either if the two types are the same,
-     *         or if this type is a subtype of the given type.
+     * or if this type is a subtype of the given type.
      */
     public boolean corresponds(Type type) {
         return getSupertype().equals(type);
@@ -263,8 +256,8 @@ public class Type implements CooldownObject {
 
     /**
      * @return The collection of all stats which can be applied onto this
-     *         specific item type. This list is cached when types are being
-     *         loaded and is a PRETTY GOOD performance improvement.
+     * specific item type. This list is cached when types are being
+     * loaded and is a PRETTY GOOD performance improvement.
      */
     public List<ItemStat> getAvailableStats() {
         return available;
@@ -272,7 +265,7 @@ public class Type implements CooldownObject {
 
     /**
      * @return Finds the /item config file corresponding to the item type and
-     *         loads it
+     * loads it
      */
     public ConfigFile getConfigFile() {
         return new ConfigFile("/item", getId().toLowerCase());

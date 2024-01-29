@@ -196,7 +196,7 @@ public abstract class ItemStat<R extends RandomStatData<S>, S extends StatData> 
     /**
      * @return The stat ID
      * @deprecated Use getId() instead. Type is no longer an util since they can
-     *         now be registered from external plugins
+     * now be registered from external plugins
      */
     @Deprecated
     @NotNull
@@ -214,8 +214,8 @@ public abstract class ItemStat<R extends RandomStatData<S>, S extends StatData> 
 
     /**
      * @return The NBT path used by the stat to save data in an item's NBTTags.
-     *         The format is 'MMOITEMS_' followed by the stat name in capital
-     *         letters only using _
+     * The format is 'MMOITEMS_' followed by the stat name in capital
+     * letters only using _
      */
     @NotNull
     public String getNBTPath() {
@@ -243,12 +243,15 @@ public abstract class ItemStat<R extends RandomStatData<S>, S extends StatData> 
      * @param type The item type to check
      * @return If a certain item type is compatible with this item stat
      */
-    public boolean isCompatible(Type type) {
+    public boolean isCompatible(@NotNull Type type) {
+
+        // Special rule for weapons
+        if (type.isWeapon() && compatibleTypes.contains("weapon")) return true;
 
         // Recursive call with root types
         if (type.isSubtype()) return isCompatible(type.getParent());
 
-        // Root item types
+        // Parent item types
         final String lower = type.getId().toLowerCase();
         return !compatibleTypes.contains("!" + lower) && (compatibleTypes.contains("all") || compatibleTypes.contains(lower));
     }

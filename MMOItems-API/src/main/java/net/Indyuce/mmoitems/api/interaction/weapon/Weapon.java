@@ -6,12 +6,14 @@ import io.lumine.mythic.lib.api.player.EquipmentSlot;
 import io.lumine.mythic.lib.comp.flags.CustomFlag;
 import io.lumine.mythic.lib.damage.AttackMetadata;
 import io.lumine.mythic.lib.player.PlayerMetadata;
+import io.lumine.mythic.lib.skill.SimpleSkill;
 import io.lumine.mythic.lib.skill.Skill;
 import io.lumine.mythic.lib.skill.SkillMetadata;
 import io.lumine.mythic.lib.skill.handler.SkillHandler;
 import io.lumine.mythic.lib.skill.result.SkillResult;
 import io.lumine.mythic.lib.skill.trigger.TriggerMetadata;
 import io.lumine.mythic.lib.skill.trigger.TriggerType;
+import net.Indyuce.mmoitems.ItemStats;
 import net.Indyuce.mmoitems.MMOItems;
 import net.Indyuce.mmoitems.api.Type;
 import net.Indyuce.mmoitems.api.event.item.UntargetedWeaponUseEvent;
@@ -123,11 +125,25 @@ public class Weapon extends UseItem {
         if (!checkAndApplyWeaponCosts()) return false;
 
         // Handle on-hit attack effects
-        final Skill onHitScript = mmoitem.getType().onAttack();
-        if (onHitScript != null && !getNBTItem().getBoolean("MMOITEMS_DISABLE_ATTACK_PASSIVE"))
-            onHitScript.cast(new TriggerMetadata(attacker, TriggerType.API, target, attackMeta));
+        final SkillHandler onHitSkill = mmoitem.getType().onAttack();
+        if (onHitSkill != null && !getNBTItem().getBoolean("MMOITEMS_DISABLE_ATTACK_PASSIVE"))
+            new SimpleSkill(onHitSkill).cast(new TriggerMetadata(attacker, TriggerType.API, target, attackMeta));
 
         return true;
+    }
+
+    @Nullable
+    private SkillHandler findClickSkill(boolean rightClick) {
+        final String skillId = getNBTItem().getString((rightClick ? ItemStats.RIGHT_CLICK_SCRIPT : ItemStats.LEFT_CLICK_SCRIPT).getNBTPath());
+        if (skillId == null || skillId.isEmpty()) {
+
+            // Find item type action
+            final Type itemType = mmoitem.getType();
+            return rightClick ? itemType.onRightClick() : itemType.onLeftClick();
+        }
+
+        // Override item type with custom action
+        return MythicLib.plugin.getSkills().getHandler(skillId);
     }
 
     /**
@@ -138,20 +154,18 @@ public class Weapon extends UseItem {
      * @param actionHand Slot being interacted with
      * @return Null if there are no attack detected
      * @implNote Since MI 6.7.3 this method handles custom durability, cooldown
-     *         checks and player stat snapshots.
+     * checks and player stat snapshots.
      */
     @Nullable
     public WeaponAttackResult handleUntargetedAttack(boolean rightClick, @NotNull EquipmentSlot actionHand) {
         if (this instanceof LegacyWeapon) return legacyHandleUntargetedAttack(rightClick, actionHand);
 
         // Check for item type attack effect
-        final Type itemType = mmoitem.getType();
-        final Skill attackEffect = rightClick ? itemType.onRightClick() : itemType.onLeftClick();
-        if (attackEffect == null) return WeaponAttackResult.NO_ATTACK;
+        final SkillHandler handler = findClickSkill(rightClick);
+        if (handler == null) return WeaponAttackResult.NO_ATTACK;
 
         // Check for attack effect conditions
-        final SkillHandler handler = attackEffect.getHandler();
-        final SkillMetadata meta = new TriggerMetadata(getPlayerData().getMMOPlayerData(), TriggerType.API).toSkillMetadata(attackEffect);
+        final SkillMetadata meta = new TriggerMetadata(getPlayerData().getMMOPlayerData(), TriggerType.API).toSkillMetadata(new SimpleSkill(handler));
         final SkillResult result = handler.getResult(meta);
         if (!result.isSuccessful(meta)) return WeaponAttackResult.NO_ATTACK;
 
