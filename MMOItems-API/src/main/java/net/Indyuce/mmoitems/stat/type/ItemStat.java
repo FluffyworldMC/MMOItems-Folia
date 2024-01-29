@@ -29,6 +29,9 @@ public abstract class ItemStat<R extends RandomStatData<S>, S extends StatData> 
     private final List<String> compatibleTypes;
     private final List<Material> compatibleMaterials;
 
+    @Nullable
+    private String[] aliases = {};
+
     /**
      * The stat can be enabled or not, depending on the server version to
      * prevent from displaying useless editable stats in the edition menu.
@@ -191,6 +194,25 @@ public abstract class ItemStat<R extends RandomStatData<S>, S extends StatData> 
     @NotNull
     public String getId() {
         return id;
+    }
+
+    /**
+     * Mainly for backwards compatibility. Aliases are basically
+     * other string identifiers that point to the same item stat.
+     * Useful when changing stat keys inside the item configs.
+     *
+     * Aliases have to follow the UPPER_CASE stat identifier format.
+     */
+    @Nullable
+    public String[] getAliases() {
+        return aliases;
+    }
+
+    /**
+     * @see #getAliases()
+     */
+    public void setAliases(String... aliases) {
+        this.aliases = aliases;
     }
 
     /**

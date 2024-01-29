@@ -191,6 +191,10 @@ public class StatManager {
 
         stats.put(stat.getId(), stat);
 
+        // Register aliases (does NOT support custom registries)
+        for (String alias : stat.getAliases())
+            stats.put(alias, stat);
+
         // Custom registries
         if (stat instanceof DoubleStat && !(stat instanceof GemStoneStat) && stat.isCompatible(Type.GEM_STONE))
             numeric.add((DoubleStat) stat);

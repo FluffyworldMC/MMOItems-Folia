@@ -93,6 +93,7 @@ GAUNTLET:
         - '{tier}&8- &7Item Tier: #prefix##tier#'
 
     on-attack: blunt_attack_effect
+    on-entity-interact: gauntlet_special_attack
 
 WHIP:
     display: LEAD
@@ -106,6 +107,10 @@ WHIP:
         - '{tier}&8Item Info:'
         - '{range}&8- &7Lvl Range: &e#range#'
         - '{tier}&8- &7Item Tier: #prefix##tier#'
+
+    disable-melee-attacks: true
+    on-left-click:
+
 
 STAFF:
     display: DIAMOND_HOE
@@ -123,6 +128,7 @@ STAFF:
     disable-melee-attacks: true
     on-left-click: staff_default
     attack-cooldown-key: "staff"
+    on-entity-interact: staff_special_attack # Special action when right-clicking entities
 
 BOW:
     display: BOW
@@ -570,6 +576,7 @@ WAND:
     disable-melee-attacks: true
     on-left-click: staff_default
     attack-cooldown-key: "staff"
+    on-entity-interact: staff_special_attack # Special action when right-clicking entities
 
 GREATBOW:
     display: BOW
