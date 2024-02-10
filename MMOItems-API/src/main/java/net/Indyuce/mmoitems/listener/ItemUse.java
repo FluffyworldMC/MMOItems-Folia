@@ -106,7 +106,7 @@ public class ItemUse implements Listener {
         final ItemStack weaponUsed = player.getInventory().getItem(((MeleeAttackMetadata) event.getAttack()).getHand().toBukkit());
         final NBTItem item = MythicLib.plugin.getVersion().getWrapper().getNBTItem(weaponUsed);
         final Type itemType = Type.get(item);
-        if (itemType == Type.BLOCK) return;
+        if (itemType == null || itemType == Type.BLOCK) return;
 
         // Prevent melee attacks with non-melee weapons
         if (!itemType.hasMeleeAttacks()) {
