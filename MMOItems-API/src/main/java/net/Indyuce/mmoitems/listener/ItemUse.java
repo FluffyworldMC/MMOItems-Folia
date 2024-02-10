@@ -10,7 +10,6 @@ import io.lumine.mythic.lib.damage.MeleeAttackMetadata;
 import io.lumine.mythic.lib.entity.ProjectileMetadata;
 import io.lumine.mythic.lib.entity.ProjectileType;
 import io.lumine.mythic.lib.skill.SimpleSkill;
-import io.lumine.mythic.lib.skill.Skill;
 import io.lumine.mythic.lib.skill.handler.SkillHandler;
 import io.lumine.mythic.lib.skill.trigger.TriggerMetadata;
 import io.lumine.mythic.lib.skill.trigger.TriggerType;
@@ -151,13 +150,13 @@ public class ItemUse implements Listener {
 
     @EventHandler
     public void rightClickWeaponInteractions(PlayerInteractEntityEvent event) {
-        Player player = event.getPlayer();
+        final Player player = event.getPlayer();
         if (!(event.getRightClicked() instanceof LivingEntity)) return;
 
-        NBTItem item = MythicLib.plugin.getVersion().getWrapper().getNBTItem(player.getInventory().getItemInMainHand());
+        final NBTItem item = MythicLib.plugin.getVersion().getWrapper().getNBTItem(player.getInventory().getItem(event.getHand()));
         if (!item.hasType()) return;
 
-        LivingEntity target = (LivingEntity) event.getRightClicked();
+        final LivingEntity target = (LivingEntity) event.getRightClicked();
         if (!UtilityMethods.canTarget(player, target, InteractionType.OFFENSE_ACTION)) return;
 
         // Check for usability

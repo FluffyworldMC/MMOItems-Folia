@@ -109,8 +109,8 @@ WHIP:
         - '{tier}&8- &7Item Tier: #prefix##tier#'
 
     disable-melee-attacks: true
-    on-left-click:
-
+    on-left-click: whip_attack_effect
+    on-attack: slashing_attack_effect
 
 STAFF:
     display: DIAMOND_HOE

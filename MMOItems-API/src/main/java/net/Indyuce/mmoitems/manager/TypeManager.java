@@ -34,13 +34,8 @@ public class TypeManager {
                 MMOItems.plugin.getLogger().log(Level.WARNING, "Couldn't register type called '" + field.getName() + "': " + exception.getMessage());
             }
 
-        /*
-         * Register all other types. Important: check if the map already
-         * contains the id, this way the DEFAULT types are not registered twice,
-         * and only custom types are registered with a parent.
-         */
+        // Load custom types
         DefaultFile.ITEM_TYPES.checkFile();
-
         FileConfiguration config = new ConfigFile("item-types").getConfig();
         for (String id : config.getKeys(false))
             if (!map.containsKey(id))
@@ -55,8 +50,9 @@ public class TypeManager {
 
             try {
                 ConfigurationSection section = config.getConfigurationSection(type.getId());
+                Validate.notNull(section, "Could not find config section for type '" + type.getId() + "'");
                 type.load(section);
-                if (clearBefore) type.postload(section);
+                if (clearBefore) type.getPostLoadAction().performAction();
             } catch (RuntimeException exception) {
                 MMOItems.plugin.getLogger().log(Level.WARNING, "Could not register type '" + type.getId() + "': " + exception.getMessage());
                 iterator.remove();
@@ -74,12 +70,11 @@ public class TypeManager {
     }
 
     public void postload() {
-        FileConfiguration config = new ConfigFile("item-types").getConfig();
         for (Type type : map.values())
             try {
-                type.postload(config.getConfigurationSection(type.getId()));
+                type.getPostLoadAction().performAction();
             } catch (RuntimeException exception) {
-                MMOItems.plugin.getLogger().log(Level.WARNING, "An error occured while loading type '" + type.getId() + "': " + exception.getMessage());
+                MMOItems.plugin.getLogger().log(Level.WARNING, "An error occured while post-loading type '" + type.getId() + "': " + exception.getMessage());
             }
     }
 

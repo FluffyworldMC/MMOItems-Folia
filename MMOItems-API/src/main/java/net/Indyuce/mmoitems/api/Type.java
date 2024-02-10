@@ -5,7 +5,10 @@ import io.lumine.mythic.lib.UtilityMethods;
 import io.lumine.mythic.lib.api.item.NBTItem;
 import io.lumine.mythic.lib.player.cooldown.CooldownObject;
 import io.lumine.mythic.lib.player.modifier.ModifierSource;
+import io.lumine.mythic.lib.script.Script;
 import io.lumine.mythic.lib.skill.handler.SkillHandler;
+import io.lumine.mythic.lib.util.PostLoadAction;
+import io.lumine.mythic.lib.util.PreloadedObject;
 import net.Indyuce.mmoitems.MMOItems;
 import net.Indyuce.mmoitems.api.item.util.identify.UnidentifiedItem;
 import net.Indyuce.mmoitems.manager.TypeManager;
@@ -22,7 +25,7 @@ import java.util.List;
 import java.util.Objects;
 
 @SuppressWarnings("unused")
-public class Type implements CooldownObject {
+public class Type implements CooldownObject, PreloadedObject {
 
     // Slashing
     public static final Type SWORD = new Type("SWORD", true, ModifierSource.MELEE_WEAPON);
@@ -93,6 +96,8 @@ public class Type implements CooldownObject {
 
     private SkillHandler onLeftClick, onRightClick, onAttack, onEntityInteract;
 
+    public Script ent;
+
     private boolean meleeAttacks;
 
     /**
@@ -101,44 +106,53 @@ public class Type implements CooldownObject {
      */
     private final List<ItemStat> available = new ArrayList<>();
 
-    public Type(String id, boolean weapon, ModifierSource modSource) {
-        this.id = id.toUpperCase().replace("-", "_").replace(" ", "_");
-        this.modifierSource = modSource;
-        this.weapon = weapon;
-        this.loreFormat = null;
-    }
-
-    public Type(@NotNull TypeManager manager, @NotNull ConfigurationSection config) {
-        id = config.getName().toUpperCase().replace("-", "_").replace(" ", "_");
-
-        parent = manager.get(config.getString("parent", "").toUpperCase().replace("-", "_").replace(" ", "_"));
-
-        weapon = (parent != null && parent.weapon);
-        modifierSource = (parent != null ? parent.modifierSource : ModifierSource.OTHER);
-        this.loreFormat = config.getString("LoreFormat", (parent != null ? parent.loreFormat : null));
-    }
-
-    public void load(ConfigurationSection config) {
-        Validate.notNull(config, "Could not find config for " + getId());
-
-        name = config.getString("name", name);
-        item = read(config.getString("display", item == null ? Material.STONE.toString() : item.getType().toString()));
-
-        (unidentifiedTemplate = new UnidentifiedItem(this)).update(config.getConfigurationSection("unident-item"));
-
-        // Getting overridden?
-        loreFormat = config.getString("LoreFormat", parent != null ? parent.loreFormat : null);
-
-        attackCooldownKey = config.getString("attack-cooldown-key", "default");
-
-        meleeAttacks = !config.getBoolean("disable-melee-attacks");
-    }
-
-    public void postload(ConfigurationSection config) {
+    private final PostLoadAction postLoadAction = new PostLoadAction(config -> {
         onLeftClick = config.contains("on-left-click") ? MythicLib.plugin.getSkills().loadSkillHandler(config.get("on-left-click")) : null;
         onRightClick = config.contains("on-right-click") ? MythicLib.plugin.getSkills().loadSkillHandler(config.get("on-right-click")) : null;
         onAttack = config.contains("on-attack") ? MythicLib.plugin.getSkills().loadSkillHandler(config.get("on-attack")) : null;
         onEntityInteract = config.contains("on-entity-interact") ? MythicLib.plugin.getSkills().loadSkillHandler(config.get("on-entity-interact")) : null;
+    });
+
+    /**
+     * Hard-coded type with given parameters
+     */
+    public Type(String id, boolean weapon, ModifierSource modSource) {
+        this.id = UtilityMethods.enumName(id);
+        this.modifierSource = modSource;
+        this.weapon = weapon;
+    }
+
+    /**
+     * Custom type
+     */
+    public Type(@NotNull TypeManager manager, @NotNull ConfigurationSection config) {
+        id = UtilityMethods.enumName(config.getName());
+        parent = manager.get(config.getString("parent", "").toUpperCase().replace("-", "_").replace(" ", "_"));
+        weapon = config.getBoolean("weapon", parent != null && parent.weapon);
+        modifierSource = config.contains("modifier-source") ? ModifierSource.valueOf(UtilityMethods.enumName(config.getString("modifier-source"))) : (parent != null ? parent.modifierSource : ModifierSource.OTHER);
+    }
+
+    public void load(@NotNull ConfigurationSection config) {
+        postLoadAction.cacheConfig(config);
+
+        name = config.getString("name", name);
+        item = read(config.getString("display", item == null ? Material.STONE.toString() : item.getType().toString()));
+        (unidentifiedTemplate = new UnidentifiedItem(this)).update(config.getConfigurationSection("unident-item"));
+        loreFormat = config.getString("LoreFormat", (parent != null ? parent.loreFormat : null));
+        attackCooldownKey = config.getString("attack-cooldown-key", "default");
+        meleeAttacks = !config.getBoolean("disable-melee-attacks");
+    }
+
+    @Deprecated
+    public void postload(ConfigurationSection config) {
+        postLoadAction.cacheConfig(config);
+        postLoadAction.performAction();
+    }
+
+    @NotNull
+    @Override
+    public PostLoadAction getPostLoadAction() {
+        return postLoadAction;
     }
 
     /**
