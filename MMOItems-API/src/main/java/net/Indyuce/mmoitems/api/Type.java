@@ -36,7 +36,7 @@ public class Type implements CooldownObject, PreloadedObject {
 
     // Blunt
     public static final Type HAMMER = new Type("HAMMER", true, ModifierSource.MELEE_WEAPON);
-    public static final Type GAUNTLET = new Type("GAUNTLET", true, ModifierSource.MELEE_WEAPON);
+    public static final Type GAUNTLET = new Type("IRON_SHOVEL", true, ModifierSource.MELEE_WEAPON);
 
     // Range
     public static final Type WHIP = new Type("WHIP", true, ModifierSource.RANGED_WEAPON);
@@ -106,7 +106,7 @@ public class Type implements CooldownObject, PreloadedObject {
      */
     private final List<ItemStat> available = new ArrayList<>();
 
-    private final PostLoadAction postLoadAction = new PostLoadAction(config -> {
+    private final PostLoadAction postLoadAction = new PostLoadAction(true, config -> {
         onLeftClick = config.contains("on-left-click") ? MythicLib.plugin.getSkills().loadSkillHandler(config.get("on-left-click")) : null;
         onRightClick = config.contains("on-right-click") ? MythicLib.plugin.getSkills().loadSkillHandler(config.get("on-right-click")) : null;
         onAttack = config.contains("on-attack") ? MythicLib.plugin.getSkills().loadSkillHandler(config.get("on-attack")) : null;
@@ -349,10 +349,12 @@ public class Type implements CooldownObject, PreloadedObject {
      */
     @Nullable
     public static Type get(@Nullable String id) {
-        if (id == null) return null;
+        return id == null ? null : MMOItems.plugin.getTypes().get(UtilityMethods.enumName(id));
+    }
 
-        String format = UtilityMethods.enumName(id);
-        return MMOItems.plugin.getTypes().has(format) ? MMOItems.plugin.getTypes().get(format) : null;
+    @Nullable
+    public static Type get(@NotNull NBTItem item) {
+        return get(item.getType());
     }
 
     /**

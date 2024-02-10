@@ -50,15 +50,16 @@ public class ItemUse implements Listener {
             // || event.getHand() != EquipmentSlot.HAND
             return;
 
-        NBTItem item = MythicLib.plugin.getVersion().getWrapper().getNBTItem(event.getItem());
-        if (!item.hasType()) return;
+        final NBTItem item = MythicLib.plugin.getVersion().getWrapper().getNBTItem(event.getItem());
+        final Type itemType = Type.get(item);
+        if (itemType == null) return;
 
         /*
          * Some consumables must be fully eaten through the vanilla eating
          * animation and are handled there {@link #handleVanillaEatenConsumables(PlayerItemConsumeEvent)}
          */
         final Player player = event.getPlayer();
-        final UseItem useItem = UseItem.getItem(player, item, item.getType());
+        final UseItem useItem = UseItem.getItem(player, item, itemType);
         if (useItem instanceof Consumable && ((Consumable) useItem).hasVanillaEating()) return;
 
         // (BUG FIX) Cancel the event to prevent things like shield blocking
@@ -95,19 +96,16 @@ public class ItemUse implements Listener {
             ((Weapon) useItem).handleUntargetedAttack(rightClick, EquipmentSlot.fromBukkit(event.getHand()));
     }
 
-    @EventHandler(ignoreCancelled = true)
+    @EventHandler(priority = EventPriority.LOW, ignoreCancelled = true)
     public void meleeAttacks(PlayerAttackEvent event) {
 
         // Make sure it's a melee attack
         if (!(event.getAttack() instanceof MeleeAttackMetadata)) return;
 
         final Player player = event.getPlayer();
-        final PlayerData playerData = PlayerData.get(player);
         final ItemStack weaponUsed = player.getInventory().getItem(((MeleeAttackMetadata) event.getAttack()).getHand().toBukkit());
         final NBTItem item = MythicLib.plugin.getVersion().getWrapper().getNBTItem(weaponUsed);
-        if (!item.hasType()) return;
-
-        final Type itemType = Type.get(item.getType());
+        final Type itemType = Type.get(item);
         if (itemType == Type.BLOCK) return;
 
         // Prevent melee attacks with non-melee weapons
@@ -117,6 +115,7 @@ public class ItemUse implements Listener {
         }
 
         // Check item requirements
+        final PlayerData playerData = PlayerData.get(player);
         final Weapon weapon = new Weapon(playerData, item);
         if (!weapon.checkItemRequirements()) {
             event.setCancelled(true);
@@ -154,13 +153,14 @@ public class ItemUse implements Listener {
         if (!(event.getRightClicked() instanceof LivingEntity)) return;
 
         final NBTItem item = MythicLib.plugin.getVersion().getWrapper().getNBTItem(player.getInventory().getItem(event.getHand()));
-        if (!item.hasType()) return;
+        final Type itemType = Type.get(item);
+        if (itemType == null) return;
 
         final LivingEntity target = (LivingEntity) event.getRightClicked();
         if (!UtilityMethods.canTarget(player, target, InteractionType.OFFENSE_ACTION)) return;
 
         // Check for usability
-        final UseItem usableItem = UseItem.getItem(player, item, item.getType());
+        final UseItem usableItem = UseItem.getItem(player, item, itemType);
         if (!usableItem.checkItemRequirements()) return;
 
         // Apply type-specific entity interactions
@@ -176,13 +176,14 @@ public class ItemUse implements Listener {
     // TODO: Rewrite this with a custom 'ApplyMMOItemEvent'?
     @EventHandler
     public void gemStonesAndItemStacks(InventoryClickEvent event) {
-        Player player = (Player) event.getWhoClicked();
+        final Player player = (Player) event.getWhoClicked();
         if (event.getAction() != InventoryAction.SWAP_WITH_CURSOR) return;
 
-        NBTItem item = MythicLib.plugin.getVersion().getWrapper().getNBTItem(event.getCursor());
-        if (!item.hasType()) return;
+        final NBTItem item = MythicLib.plugin.getVersion().getWrapper().getNBTItem(event.getCursor());
+        final Type type = Type.get(item);
+        if (type == null) return;
 
-        UseItem useItem = UseItem.getItem(player, item, item.getType());
+        final UseItem useItem = UseItem.getItem(player, item, type);
         if (!useItem.checkItemRequirements()) return;
 
         if (useItem instanceof ItemSkin) {
@@ -263,11 +264,12 @@ public class ItemUse implements Listener {
      */
     @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true)
     public void handleVanillaEatenConsumables(PlayerItemConsumeEvent event) {
-        NBTItem item = MythicLib.plugin.getVersion().getWrapper().getNBTItem(event.getItem());
-        if (!item.hasType()) return;
+        final NBTItem item = MythicLib.plugin.getVersion().getWrapper().getNBTItem(event.getItem());
+        final Type itemType = Type.get(item);
+        if (itemType == null) return;
 
         Player player = event.getPlayer();
-        UseItem useItem = UseItem.getItem(player, item, item.getType());
+        UseItem useItem = UseItem.getItem(player, item, itemType);
         if (!useItem.checkItemRequirements()) {
             event.setCancelled(true);
             return;

@@ -25,8 +25,6 @@ public class StatManager {
 
     /**
      * TODO refactor with stat categories
-     * <p>
-     * basically useless as of right now
      */
     @Deprecated
     private final Map<String, ItemStat<?, ?>> legacyAliases = new HashMap<>();

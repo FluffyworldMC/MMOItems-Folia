@@ -118,6 +118,7 @@ public class UseItem {
         } else Bukkit.dispatchCommand(player, parsed);
     }
 
+    @Deprecated
     public static UseItem getItem(Player player, NBTItem item, String type) {
         return getItem(player, item, Type.get(type));
     }
