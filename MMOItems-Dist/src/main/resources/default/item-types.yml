@@ -80,7 +80,7 @@ HAMMER:
     on-attack: blunt_attack_effect
 
 GAUNTLET:
-    display: IRON_HORSE_ARMOR
+    display: IRON_SHOVEL
     name: 'Gauntlet'
     unident-item:
         name: '&f#prefix#Unidentified Gauntlet'
@@ -109,7 +109,7 @@ WHIP:
         - '{tier}&8- &7Item Tier: #prefix##tier#'
 
     disable-melee-attacks: true
-    on-left-click: whip_attack_effect
+    on-left-click: whip_attack
     on-attack: slashing_attack_effect
 
 STAFF:

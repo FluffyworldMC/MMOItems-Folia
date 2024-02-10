@@ -12,7 +12,6 @@ import net.Indyuce.mmoitems.stat.data.StringData;
 import net.Indyuce.mmoitems.stat.type.StringStat;
 import org.bukkit.Material;
 import org.jetbrains.annotations.NotNull;
-import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
 
@@ -21,7 +20,7 @@ public class ActionLeftClick extends StringStat {
         super("ON_LEFT_CLICK", Material.COMMAND_BLOCK_MINECART, "Left Click Action", new String[]{"ID of skill ran when left clicking. When used,", "The item will naturally apply item costs like", "mana, stamina, cooldown. This option overrides the", "script provided by the item type."}, new String[]{"weapon"});
 
         // Staff spirit set as alias
-        setAliases(LEGACY_PATH);
+        setAliases(LEGACY_ID);
     }
 
     @Override
@@ -39,44 +38,25 @@ public class ActionLeftClick extends StringStat {
         // No lore insertion
     }
 
-    private static final String LEGACY_PATH = "STAFF_SPIRIT";
+    public static final String LEGACY_ID = "STAFF_SPIRIT";
+    public static final String LEGACY_PATH = "MMOITEMS_" + LEGACY_ID;
 
     // TODO refactor with stat categories
     @Override
     @Deprecated
     public void whenLoaded(@NotNull ReadMMOItem mmoitem) {
         ArrayList<ItemTag> relevantTags = new ArrayList<>();
+
         // New path
         if (mmoitem.getNBT().hasTag(getNBTPath()))
             relevantTags.add(ItemTag.getTagAtPath(getNBTPath(), mmoitem.getNBT(), SupportedNBTTagValues.STRING));
+
         // Legacy path
         if (mmoitem.getNBT().hasTag(LEGACY_PATH))
-            relevantTags.add(ItemTag.getTagAtPath(LEGACY_PATH, mmoitem.getNBT(), SupportedNBTTagValues.STRING));
+            relevantTags.add(new ItemTag(getNBTPath(), ItemTag.getTagAtPath(LEGACY_PATH, mmoitem.getNBT(), SupportedNBTTagValues.STRING).getValue()));
+
         StringData bakedData = getLoadedNBT(relevantTags);
         if (bakedData != null) mmoitem.setData(this, bakedData);
-    }
-
-    // TODO refactor with stat categories
-    @Nullable
-    @Override
-    @Deprecated
-    public StringData getLoadedNBT(@NotNull ArrayList<ItemTag> storedTags) {
-
-        // New path
-        ItemTag tg = ItemTag.getTagAtPath(getNBTPath(), storedTags);
-        if (tg != null) {
-            String value = (String) tg.getValue();
-            return new StringData(value);
-        }
-
-        // Legacy path
-        tg = ItemTag.getTagAtPath(LEGACY_PATH, storedTags);
-        if (tg != null) {
-            String value = (String) tg.getValue();
-            return new StringData(value);
-        }
-
-        return null;
     }
 }
 

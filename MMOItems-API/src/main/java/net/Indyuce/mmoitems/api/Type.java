@@ -36,7 +36,7 @@ public class Type implements CooldownObject, PreloadedObject {
 
     // Blunt
     public static final Type HAMMER = new Type("HAMMER", true, ModifierSource.MELEE_WEAPON);
-    public static final Type GAUNTLET = new Type("IRON_SHOVEL", true, ModifierSource.MELEE_WEAPON);
+    public static final Type GAUNTLET = new Type("GAUNTLET", true, ModifierSource.MELEE_WEAPON);
 
     // Range
     public static final Type WHIP = new Type("WHIP", true, ModifierSource.RANGED_WEAPON);
