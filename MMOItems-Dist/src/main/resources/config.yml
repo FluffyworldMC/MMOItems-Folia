@@ -65,7 +65,6 @@ default-item-capacity:
 default:
     attack-speed: 0.67
     range: 16
-    blunt-rating: 33
     recoil: 0.1
 
 # Restart server when changing this option
