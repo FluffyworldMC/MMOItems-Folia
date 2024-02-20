@@ -57,7 +57,7 @@ public class PlayerData extends SynchronizedDataHolder implements Closeable {
     private final Set<String> permissions = new HashSet<>();
 
     public PlayerData(@NotNull MMOPlayerData mmoData) {
-        super(mmoData);
+        super(MMOItems.plugin, mmoData);
 
         rpgPlayer = MMOItems.plugin.getMainRPG().getInfo(this);
         stats = new PlayerStats(this);
