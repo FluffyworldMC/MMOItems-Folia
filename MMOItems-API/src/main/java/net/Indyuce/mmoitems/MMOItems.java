@@ -264,7 +264,7 @@ public class MMOItems extends MMOPlugin {
             return;
 
         // Save player data
-        playerDataManager.saveAll(false);
+        playerDataManager.close();
 
         // Drop abandoned items
         DeathItemsHandler.getActive().forEach(info -> info.giveItems(true));
