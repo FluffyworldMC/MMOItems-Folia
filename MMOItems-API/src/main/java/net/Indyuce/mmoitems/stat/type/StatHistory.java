@@ -14,7 +14,6 @@ import net.Indyuce.mmoitems.api.util.message.FFPMMOItems;
 import net.Indyuce.mmoitems.stat.data.EnchantListData;
 import net.Indyuce.mmoitems.stat.data.GemSocketsData;
 import net.Indyuce.mmoitems.stat.data.GemstoneData;
-import net.Indyuce.mmoitems.stat.data.StringListData;
 import net.Indyuce.mmoitems.stat.data.type.Mergeable;
 import net.Indyuce.mmoitems.stat.data.type.StatData;
 import net.Indyuce.mmoitems.stat.data.type.UpgradeInfo;
@@ -43,10 +42,10 @@ public class StatHistory {
     private ArrayList<StatData> perExternalData = new ArrayList<>();
     private HashMap<UUID, StatData> perGemstoneData = new HashMap<>();
 
-    private StatHistory(@NotNull MMOItem ofItem, @NotNull ItemStat ofStat, @NotNull StatData ogData) {
-        itemStat = ofStat;
-        originalData = ogData;
-        parent = ofItem;
+    private StatHistory(@NotNull MMOItem parentItem, @NotNull ItemStat parentStat, @NotNull StatData parentData) {
+        itemStat = parentStat;
+        originalData = parentData;
+        parent = parentItem;
     }
 
     /**
@@ -78,36 +77,20 @@ public class StatHistory {
      * @return Sure there is a Stat History and all but, does it
      * actually have any information apart from the OG Data?
      */
-    public boolean isClear() {
+    public boolean isEmpty() {
 
         /*
          * Enchant list data is not clear even if redundant.
-         *
          * Its an important assumption in several methods
-         * like Enchants.separateEnchantments()
+         * like Enchants#separateEnchantments()
          */
-        if (getOriginalData() instanceof EnchantListData) {
-            if (((EnchantListData) getOriginalData()).getEnchants().size() != 0) {
-                //CLR//MMOItems.log("\u00a7a -+- \u00a77Found Enchantments, \u00a7cnot clear. \u00a78{\u00a77" + getItemStat().getId() + "\u00a78}");
-                return false;
-            }
-        }
-
-        // Any gemstones or external SH? Then its NOT CLEAR
-        if (getAllGemstones().size() > 0 || getExternalData().size() > 0 || getAllModifiers().size() > 0) {
-            //CLR//MMOItems.log("\u00a7a -+- \u00a77Found Gemstones / ESH, \u00a7cnot clear. \u00a78{\u00a77" + getItemStat().getId() + "\u00a78}");
+        if (getOriginalData() instanceof EnchantListData && ((EnchantListData) getOriginalData()).getEnchants().size() != 0)
             return false;
-        }
 
-        // Is it clear?
-        if (getOriginalData().isEmpty() && (!isUpgradeable() || getMMOItem().getUpgradeLevel() == 0)) {
-            //CLR//MMOItems.log("\u00a7a -+- \u00a77Original data is clear & unupgraded, \u00a7aclear. \u00A73(\u00a78Upgradeable? \u00a7b" + isUpgradeable() + "\u00a78, Upgrade Level:\u00a7b " + getMMOItem().getUpgradeLevel() + "\u00a73) \u00a78{\u00a77" + getItemStat().getId() + "\u00a78}");
-            return true;
-        }
+        // Any gemstones, external or modifier data?
+        if (getAllGemstones().size() > 0 || getExternalData().size() > 0 || getAllModifiers().size() > 0) return false;
 
-        // Exactly the same as the MMOItem? [This check should basically always be true though]
-        //CLR//if (getOriginalData().equals(getMMOItem().getData(getItemStat()))) { MMOItems.log("\u00a7a -+- \u00a77Original data has never been merged, \u00a7aclear. \u00a78{\u00a77" + getItemStat().getId() + "\u00a78}"); }
-        return getOriginalData().equals(getMMOItem().getData(getItemStat()));
+        return true;
     }
 
     public void setParent(@NotNull MMOItem parent) {
@@ -119,7 +102,8 @@ public class StatHistory {
      * Presumably from when it was first generated.
      */
     public void setOriginalData(@NotNull StatData s) {
-        originalData = Objects.requireNonNull(s, "Original data cannot be null");
+        Validate.notNull(s, "Original data cannot be null");
+        originalData = s;
     }
 
     /**
@@ -137,6 +121,8 @@ public class StatHistory {
      *             were rolled when the item was first created.
      */
     public void registerModifierBonus(@NotNull UUID of, @NotNull StatData data) {
+        Validate.notNull(of, "Modifier UUID cannot be null");
+        Validate.notNull(data, "Stat data cannot be null");
         perModifierBonus.put(of, data);
     }
 
@@ -199,6 +185,8 @@ public class StatHistory {
      * The value of this stat data will be <b><code>+5.5</code></b>
      */
     public void registerGemstoneData(@NotNull UUID of, @NotNull StatData data) {
+        Validate.notNull(of, "Gemstone ID cannot be null");
+        Validate.notNull(data, "Stat data cannot be null");
         perGemstoneData.put(of, data);
     }
 
@@ -224,20 +212,15 @@ public class StatHistory {
         return perExternalData;
     }
 
-    @Deprecated
-    public void consolidateEXSH() {
-        collapseExternalData();
-    }
-
     /**
-     * Collapses all external stat datas
-     * of unknown source into only one.
+     * Merges all external stat datas of unknown
+     * origin into one stat data instance.
      */
-    public void collapseExternalData() {
+    public void fuseExternalData() {
 
         // Create Clear
         StatData theEXSH = getItemStat().getClearStatData();
-        for (StatData ex : getExternalData()) if (ex != null) ((Mergeable) theEXSH).mergeWith(ex);
+        for (StatData ex : getExternalData()) ((Mergeable) theEXSH).mergeWith((Mergeable) ex);
 
         // Clear and Register
         getExternalData().clear();
@@ -253,6 +236,7 @@ public class StatHistory {
      * Well, I guess whatever plugin is putting them here may remove them by editing the list directly with <code>StatHistory.getExternalData()</code>
      */
     public void registerExternalData(@NotNull StatData data) {
+        Validate.notNull(data, "Stat data cannot be null");
         perExternalData.add(data);
     }
 
@@ -323,86 +307,33 @@ public class StatHistory {
             original = ((Mergeable) original).clone();
             //UPGRD//MMOItems.log("\u00a7a   +\u00a77 Found original data\u00a7f " + original);
         }
-        //LVL//MMOItems.log(" \u00a7d*\u00a77-\u00a7a-\u00a763? \u00a77Lvl: \u00a7b" + parentItem.getUpgradeLevel() + "\u00a7d-\u00a77-\u00a7a-\u00a7d-\u00a77-\u00a7a-");
 
-        // Create new
+        // Create and register new
         hist = new StatHistory(parentItem, stat, original);
-
-        //LVL//MMOItems.log(" \u00a7d*\u00a77-\u00a7a-\u00a764? \u00a77Lvl: \u00a7b" + parentItem.getUpgradeLevel() + "\u00a7d-\u00a77-\u00a7a-\u00a7d-\u00a77-\u00a7a-");
-        // Append to the item
         parentItem.setStatHistory(stat, hist);
-
-        //LVL//MMOItems.log(" \u00a7d*\u00a77-\u00a7a-\u00a765? \u00a77Lvl: \u00a7b" + parentItem.getUpgradeLevel() + "\u00a7d-\u00a77-\u00a7a-\u00a7d-\u00a77-\u00a7a-");
-
-        //LVL//MMOItems.log(" \u00a7d*\u00a77*\u00a7a*\u00a766? \u00a77Lvl: \u00a7b" + hist.getMMOItem().getUpgradeLevel() + "\u00a7d-\u00a77-\u00a7a-\u00a7d-\u00a77-\u00a7a-");
-        // Thats it
         return hist;
     }
 
     /**
      * Checks the item and makes sure that the UUIDs attributed to gemstones
-     * link to existing gem stones. Removes them if no such gemstone exists.
+     * link to existing gemstones. Removes them if no such gemstone exists.
      */
     public void purgeGemstones() {
 
-        // Which will get purged...
-        ArrayList<UUID> extraneous = new ArrayList<>();
+        // No socket history can be found => clear all gems
         GemSocketsData data = (GemSocketsData) getMMOItem().getData(ItemStats.GEM_SOCKETS);
         if (data == null) {
-            data = new GemSocketsData(new ArrayList<>());
+            perGemstoneData.clear();
+            return;
         }
 
-        // For each UUID
-        for (UUID gem : perGemstoneData.keySet()) {
-
-            // Check Gemstones
-            boolean success = false;
-            for (GemstoneData indiv : data.getGemstones()) {
-
-                // Not null
-                if (indiv != null) {
-
-                    // Equal in UUID
-                    if (gem.equals(indiv.getHistoricUUID())) {
-
-                        success = true;
-                        break;
-                    }
-                }
-            }
-
-            // No success?
-            if (!success) {
-
-                // No gemstone matched
-                extraneous.add(gem);
-            }
+        // Pb: intersecting between List and HashTable
+        HashMap<UUID, StatData> newPerGemstoneData = new HashMap<>();
+        for (GemstoneData gemData : data.getGemstones()) {
+            final StatData found = perGemstoneData.get(gemData.getHistoricUUID());
+            if (found != null) newPerGemstoneData.put(gemData.getHistoricUUID(), found);
         }
-
-        // Unregister
-        for (UUID ext : extraneous) {
-            //RECALCULATE//MMOItems.log("\u00a76 ||\u00a77 Purged Stone: \u00a7e" + ext.toString() + "\u00a78 (\u00a73" + getItemStat().getId() + "\u00a78)");
-
-            // Remove
-            removeGemData(ext);
-        }
-    }
-
-    /**
-     * @return If this stat changes when the MMOItem is upgraded.
-     */
-    public boolean isUpgradeable() {
-
-        // No upgrades no possible
-        if (!getMMOItem().hasUpgradeTemplate()) {
-            return false;
-        }
-
-        // Get Upgrade Info?
-        UpgradeInfo inf = getMMOItem().getUpgradeTemplate().getUpgradeInfo(getItemStat());
-
-        // No Upgrade Information? Looks like you're calculating as a normal merge stat
-        return inf != null;
+        perGemstoneData = newPerGemstoneData;
     }
 
     /**
@@ -417,69 +348,20 @@ public class StatHistory {
     }
 
     /**
-     * This recalculates final value of the stats of the item.
-     * <p></p>
-     * This will not apply the changes, it will just give you the final
-     * <code>StatData</code> that shall be applied (used when upgrading).
-     *
-     * @param withPurge Check if the gemstones UUIDs are valid.
-     *                  Leave <code>true</code> unless you know
-     *                  what you're doing.
-     */
-    @NotNull
-    public StatData recalculate(boolean withPurge, int level) {
-        //RECALCULATE//MMOItems.log("\u00a7d|||\u00a77 Recalculating \u00a7f" + getItemStat().getNBTPath() + "\u00a77, Purge? \u00a7e" + withPurge);
-
-        if (withPurge) {
-            purgeGemstones();
-        }
-
-        // If its upgradeable and not level ZERO, it must apply upgrades
-        //UPGRD//MMOItems.log("\u00a7d|\u00a79|\u00a76|\u00a77 Upgradeable Requirements: ");
-        //UPGRD//MMOItems.log("    \u00a76|\u00a77 Upgrade Level: \u00a7e" + level);
-        //UPGRD//MMOItems.log("    \u00a76|\u00a77 Upgradeable Stat: \u00a7e" + (getItemStat() instanceof Upgradable));
-        //UPGRD//MMOItems.log("    \u00a76|\u00a77 Template Exists: \u00a7e" + (getMMOItem().hasUpgradeTemplate()));
-        if ((level != 0) &&
-                (getItemStat() instanceof Upgradable) &&
-                (getMMOItem().hasUpgradeTemplate())) {
-
-            // Recalculate upgrading
-            return recalculateUpgradeable(level);
-        }
-
-        // Merge Normally
-        return recalculateMergeable();
-    }
-
-    /**
      * This recalculates values accounting only for gemstones and external data.
-     * <p></p>
      * In case someone was wondered the contribution of upgrading the item, just
-     * substract it from {@link #recalculate(int)}
+     * subtract it from {@link #recalculate(int)}.
      */
     @NotNull
     public StatData recalculateUnupgraded() {
-        return recalculateUnupgraded(true);
+        return recalculate(true, null);
     }
 
-    /**
-     * This recalculates values accounting only for gemstones and external data.
-     * <p></p>
-     * In case someone was wondered the contribution of upgrading the item, just
-     * substract it from {@link #recalculate(int)}
-     *
-     * @param withPurge Check if the gemstones UUIDs are valid.
-     *                  Leave <code>true</code> unless you know
-     *                  what you're doing.
-     */
-    @NotNull
-    public StatData recalculateUnupgraded(boolean withPurge) {
-        if (withPurge) {
-            purgeGemstones();
-        }
-
-        // Merge Normally
-        return recalculateMergeable();
+    private int findLevel(int upgradeLevel, UUID gemstoneId) {
+        for (GemstoneData gemstone : getMMOItem().getGemstones())
+            if (gemstone.getHistoricUUID().equals(gemstoneId))
+                return gemstone.isScaling() ? gemstone.getLevel() : upgradeLevel;
+        throw new IllegalArgumentException("Could not find level of gem " + gemstoneId);
     }
 
     /**
@@ -492,131 +374,39 @@ public class StatHistory {
      * </p>4: Sums Gem Stone Data (which should be scaled accordingly [Upgrades are entirely merged into their data])
      * <p>5: Sums external data (modifiers that are not linked to an ID, I suppose by external plugins).
      */
-    private StatData recalculateUpgradeable(int lvl) {
-        //RECALCULATE//MMOItems.log("\u00a76|||\u00a77 Calculating \u00a7f" + getItemStat().getNBTPath() + "\u00a77 as Upgradeable");
+    @NotNull
+    public StatData recalculate(boolean purgeFirst, @Nullable Integer upgradeLevel) {
+        if (purgeFirst) purgeGemstones();
 
-        // Get Upgrade Info?
-        UpgradeInfo inf = getMMOItem().getUpgradeTemplate().getUpgradeInfo(getItemStat());
-
-        // No Upgrade Information? Looks like you're calculating as a normal merge stat
-        if (inf == null) {
-            return recalculateMergeable();
-        }
+        final UpgradeInfo upgradeInfo = upgradeLevel != null &&
+                upgradeLevel != 0 &&
+                getItemStat() instanceof Upgradable ?
+                getMMOItem().getUpgradeTemplate().getUpgradeInfo(getItemStat()) : null;
 
         // Clone original
-        StatData ogCloned = ((Mergeable) originalData).clone();
-        //DBL//if (ogCloned instanceof DoubleData) MMOItems.log("\u00a76  >\u00a77 Original Base: \u00a7e" + ((DoubleData) ogCloned).getValue() + "\u00a78 {Original:\u00a77 " + ((DoubleData) getOriginalData()).getValue() + "\u00a78}");
+        Mergeable finalData = ((Mergeable) originalData).clone();
 
-        // Add Modifiers (who are affected by upgrades as if they was the base item data
-        for (UUID d : perModifierBonus.keySet()) {
-
-            //DBL//if (getModifiersBonus() instanceof DoubleData) MMOItems.log("\u00a76  >\u00a7c> \u00a77 Modifier Base: \u00a7e" + ((DoubleData) getModifiersBonus()).getValue());
-            // Just merge ig
-            ((Mergeable) ogCloned).mergeWith(((Mergeable) getModifiersBonus(d)).clone());
-        }
+        // Add modifiers (affected by upgrades as if they were base item data)
+        for (UUID modifierId : perModifierBonus.keySet()) finalData.mergeWith((Mergeable) getModifiersBonus(modifierId));
 
         // Level up
-        //RECALCULATE//MMOItems.log("\u00a76 ||\u00a77 Item Level: \u00a7e" + lvl);
-        StatData ret = ((Upgradable) getItemStat()).apply(ogCloned, inf, lvl);
-        //DBL//if (ret instanceof DoubleData) MMOItems.log("\u00a76  >\u00a77 Leveled Base: \u00a7e" + ((DoubleData) ret).getValue() + "\u00a78 {Original:\u00a77 " + ((DoubleData) getOriginalData()).getValue() + "\u00a78}");
+        if (upgradeInfo != null)
+            finalData = (Mergeable) ((Upgradable) getItemStat()).apply(finalData, upgradeInfo, upgradeLevel);
 
         // Add up gemstones
-        for (UUID d : perGemstoneData.keySet()) {
-
-            // Identify insertion level (When was the gemstone put into the item?
-            int level = 0;
-
-            // Whats this gemstone's upgrade level?
-            for (GemstoneData gData : getMMOItem().getGemStones()) {
-                if (gData == null) {
-                    continue;
-                }
-                //RECALCULATE//MMOItems.log("\u00a76 -\u00a7b-\u00a76-\u00a77 Gemstone " + gData.getName() + "\u00a77 " + gData.getHistoricUUID().toString());
-
-                // Find that one of matching UUID
-                if (gData.getHistoricUUID().equals(d)) {
-
-                    if (gData.isScaling()) {
-
-                        // Ok
-                        level = gData.getLevel();
-                        //RECALCULATE//MMOItems.log("\u00a76 -\u00a7b-\u00a76-\u00a7a- Found:\u00a77" + level);
-
-                    } else {
-
-                        // No scaling
-                        level = lvl;
-                        //RECALCULATE//MMOItems.log("\u00a76 -\u00a7b-\u00a76-\u00a7a- Found,\u00a77 Unscaling");
-                    }
-                }
+        for (UUID gemstoneId : perGemstoneData.keySet()) {
+            Mergeable gsData = (Mergeable) getGemstoneData(gemstoneId);
+            if (upgradeInfo != null) {
+                int levelDifference = upgradeLevel - findLevel(upgradeLevel, gemstoneId);
+                gsData = (Mergeable) ((Upgradable) getItemStat()).apply(gsData.clone(), upgradeInfo, levelDifference);
             }
-
-            // Calculate level difference
-            int gLevel = lvl - level;
-            //RECALCULATE//MMOItems.log("\u00a76 |\u00a7b|\u00a76>\u00a77 Gemstone Level: \u00a7e" + gLevel + "\u00a77 (Put at \u00a7b" + level + "\u00a77)");
-
-            //DBL//if (getGemstoneData(d) instanceof DoubleData) MMOItems.log("\u00a76  \u00a7b|>\u00a77 Gemstone Base: \u00a7e" + ((DoubleData) getGemstoneData(d)).getValue());
-            // Apply upgrades
-            //noinspection ConstantConditions
-            StatData gRet = ((Upgradable) getItemStat()).apply(((Mergeable) getGemstoneData(d)).clone(), inf, gLevel);
-            //DBL//if (gRet instanceof DoubleData) MMOItems.log("\u00a76  \u00a7b|>\u00a77 Leveled Base: \u00a7e" + ((DoubleData) gRet).getValue());
-
-            // Merge
-            ((Mergeable) ret).mergeWith(((Mergeable) gRet).clone());
+            finalData.mergeWith(gsData);
         }
 
-        // Add up externals (who dont suffer upgrades
-        for (StatData d : getExternalData()) {
+        // Add up externals (who don't suffer upgrades)
+        for (StatData externalData : getExternalData()) finalData.mergeWith((Mergeable) externalData);
 
-            //DBL//if (d instanceof DoubleData) MMOItems.log("\u00a76  >\u00a7c> \u00a77 Extraneous Base: \u00a7e" + ((DoubleData) d).getValue());
-            // Just merge ig
-            ((Mergeable) ret).mergeWith(((Mergeable) d).clone());
-        }
-
-        // Return result
-        //DBL//if (ret instanceof DoubleData) MMOItems.log("\u00a76:::\u00a77 Result: \u00a7e" + ((DoubleData) ret).getValue() + "\u00a78 {Original:\u00a77 " + ((DoubleData) getOriginalData()).getValue() + "\u00a78}");
-        return ret;
-    }
-
-    /**
-     * This recalculates final value of the stats of the item.
-     * <p></p>
-     * That is, it (in this order):
-     * <p>1: Starts out with a fresh (empty) data
-     * </p>2: Sums the original values
-     * </p>3: Sums Gem Stone Data (which should be scaled accordingly [Upgrades are entirely merged into their data])
-     * <p>4: Sums external data (modifiers that are not linked to an ID, I suppose by external plugins).
-     */
-    private StatData recalculateMergeable() {
-        //RECALCULATE//MMOItems.log("\u00a73|||\u00a77 Calculating \u00a7f" + getItemStat().getNBTPath() + "\u00a77 as Mergeable");
-
-        // Just clone bro
-        StatData ret = ((Mergeable) getOriginalData()).clone();
-
-        //DBL//if (ret instanceof DoubleData) MMOItems.log("\u00a73  > \u00a77 Original Base: \u00a7e" + ((DoubleData) ret).getValue());
-
-        // Add Modifiers
-        for (StatData d : perModifierBonus.values()) {
-            //DBL//if (getModifiersBonus() instanceof DoubleData) MMOItems.log("\u00a73  >\u00a7c> \u00a77 Modifier Base: \u00a7e" + ((DoubleData) getModifiersBonus()).getValue());
-            // Just merge ig
-            ((Mergeable) ret).mergeWith(((Mergeable) d).clone());
-        }
-
-        // Add up gemstones
-        for (StatData d : perGemstoneData.values()) {
-            //DBL//if (d instanceof DoubleData) MMOItems.log("\u00a73  >\u00a7b> \u00a77 Gemstone Base: \u00a7e" + ((DoubleData) d).getValue());
-            ((Mergeable) ret).mergeWith(((Mergeable) d).clone());
-        }
-
-        // Add up externals
-        for (StatData d : getExternalData()) {
-            //DBL//if (d instanceof DoubleData) MMOItems.log("\u00a73  >\u00a7c> \u00a77 Extraneous Base: \u00a7e" + ((DoubleData) d).getValue());
-            ((Mergeable) ret).mergeWith(((Mergeable) d).clone());
-        }
-
-        // Return result
-        //DBL//if (ret instanceof DoubleData) MMOItems.log("\u00a73:::\u00a77 Result: \u00a7b" + ((DoubleData) ret).getValue());
-        return ret;
+        return finalData;
     }
 
     /**
@@ -632,7 +422,7 @@ public class StatHistory {
         JsonObject object = new JsonObject();
 
         // To know the stat it was
-        object.addProperty(enc_Stat, getItemStat().getId());
+        object.addProperty(ENC_STAT, getItemStat().getId());
 
         /*
          * Save the original data. It is redundant to save if it is clear though.
@@ -646,7 +436,7 @@ public class StatHistory {
          * StatHistory of these items.
          */
         if (!getOriginalData().isEmpty() || getItemStat() == ItemStats.ENCHANTS) {
-            object.add(enc_OGS, ItemTag.compressTags(getItemStat().getAppliedNBT(getOriginalData())));
+            object.add(ENC_OGS, ItemTag.compressTags(getItemStat().getAppliedNBT(getOriginalData())));
         }
 
         // Kompress Arrays
@@ -671,7 +461,7 @@ public class StatHistory {
 
         // Include
         if (gemz.size() > 0) {
-            object.add(enc_GSS, gemz);
+            object.add(ENC_GSS, gemz);
         }
 
 
@@ -692,7 +482,7 @@ public class StatHistory {
 
         // Include
         if (externals.size() > 0) {
-            object.add(enc_EXS, externals);
+            object.add(ENC_EXS, externals);
         }
 
         // Kompress Arrays
@@ -717,7 +507,7 @@ public class StatHistory {
 
         // Include
         if (modz.size() > 0) {
-            object.add(enc_MOD, modz);
+            object.add(ENC_MOD, modz);
         }
 
 
@@ -756,22 +546,22 @@ public class StatHistory {
         JsonElement modEncode = null;
 
         // It has stat information right?
-        if (json.has(enc_Stat)) {
-            statEncode = json.get(enc_Stat);
+        if (json.has(ENC_STAT)) {
+            statEncode = json.get(ENC_STAT);
         } else {
             return null;
         }
-        if (json.has(enc_OGS)) {
-            ogStatsEncode = json.get(enc_OGS);
+        if (json.has(ENC_OGS)) {
+            ogStatsEncode = json.get(ENC_OGS);
         }
-        if (json.has(enc_GSS)) {
-            gemsEncode = json.get(enc_GSS);
+        if (json.has(ENC_GSS)) {
+            gemsEncode = json.get(ENC_GSS);
         }
-        if (json.has(enc_EXS)) {
-            extEncode = json.get(enc_EXS);
+        if (json.has(ENC_EXS)) {
+            extEncode = json.get(ENC_EXS);
         }
-        if (json.has(enc_MOD)) {
-            modEncode = json.get(enc_MOD);
+        if (json.has(ENC_MOD)) {
+            modEncode = json.get(ENC_MOD);
         }
 
         // It is a primitive right
@@ -960,74 +750,18 @@ public class StatHistory {
     @Nullable
     public static StatHistory fromNBTString(@NotNull MMOItem iSource, @NotNull String codedJson) {
 
-        // Attempt
         try {
-
-            // Make JSON Parser
             JsonParser pJSON = new JsonParser();
-
-            // Parse as array
             JsonObject oJSON = pJSON.parse(codedJson).getAsJsonObject();
-
-            // Bake
             return fromJson(iSource, oJSON);
 
         } catch (Throwable e) {
-
-            // Feedbacc
             FriendlyFeedbackProvider ffp = new FriendlyFeedbackProvider(FFPMMOItems.get());
             ffp.activatePrefix(true, "Stat History");
             ffp.log(FriendlyFeedbackCategory.ERROR, "Could not get stat history: $f{0}$b at $f{1}", e.getMessage(), e.getStackTrace()[0].toString());
             ffp.sendTo(FriendlyFeedbackCategory.ERROR, MMOItems.getConsole());
             return null;
         }
-    }
-
-    /**
-     * Get all gemstone and extraneous data from this other, while
-     * keeping the current ones as well as <u>these</u> original bases.
-     * <p></p>
-     * Fails if the stats are not the same one.
-     */
-    @Deprecated
-    public void assimilate(@NotNull StatHistory other) {
-
-        // Stat must be the same
-        if (other.getItemStat().getNBTPath().equals(getItemStat().getNBTPath())) {
-            //UPDT//MMOItems.log("    \u00a72>\u00a76> \u00a77History Stat Matches");
-
-            //UPDT//MMOItems.log("     \u00a76:\u00a72: \u00a77Original Gemstones \u00a7f" + perGemstoneData.size());
-            //UPDT//MMOItems.log("     \u00a76:\u00a72: \u00a77Original Externals \u00a7f" + perExternalData.size());
-
-            // Register gemstones
-            for (UUID exUID : other.getAllGemstones()) {
-                //noinspection ConstantConditions
-                registerGemstoneData(exUID, other.getGemstoneData(exUID));
-            }
-
-            // Register externals
-            for (StatData ex : other.getExternalData()) {
-                registerExternalData((ex));
-            }
-
-            // Register modifiers
-            for (UUID exUID : other.getAllModifiers()) {
-                //noinspection ConstantConditions
-                registerModifierBonus(exUID, other.getModifiersBonus(exUID));
-            }
-
-            //UPDT//MMOItems.log("     \u00a76:\u00a72: \u00a77Final Gemstones \u00a7f" + perGemstoneData.size());
-            //UPDT//MMOItems.log("     \u00a76:\u00a72: \u00a77Final Externals \u00a7f" + perExternalData.size());
-            //ASS//MMOItems.log("     \u00a76:\u00a72: \u00a77Assimiliaton Result \u00a7f");
-            //ASS//log();
-        }
-    }
-
-    @Deprecated
-    public StatHistory clone(@NotNull MMOItem newParent) {
-        final StatHistory his = clone();
-        his.setParent(newParent);
-        return his;
     }
 
     @SuppressWarnings("MethodDoesntCallSuperMethod")
@@ -1042,88 +776,51 @@ public class StatHistory {
         return res;
     }
 
-    static final String enc_Stat = "Stat";
-    static final String enc_OGS = "OGStory";
-    static final String enc_GSS = "Gemstory";
-    static final String enc_EXS = "Exstory";
-    static final String enc_MOD = "Mod";
+    private static final String ENC_STAT = "Stat", ENC_OGS = "OGStory", ENC_GSS = "Gemstory", ENC_EXS = "Exstory", ENC_MOD = "Mod";
 
-    /**
-     * Logs into the console. Dev Method
-     */
-    @Deprecated
-    public void log() {
-
-        MMOItems.print(null, "\u00a76SH of \u00a7e" + getItemStat().getId() + "\u00a77, \u00a7b" + getMMOItem().getType() + " " + getMMOItem().getId(), null);
-
-        if (getOriginalData() instanceof StringListData) {
-
-            MMOItems.print(null, "\u00a7a++ Original", null);
-            for (String str : ((StringListData) getOriginalData()).getList()) {
-                MMOItems.print(null, "\u00a7a ++\u00a77 " + str, null);
-            }
-
-            MMOItems.print(null, "\u00a7e++ Gemstones", null);
-            for (UUID ui : getAllGemstones()) {
-                StatData sd = getGemstoneData(ui);
-                if (!(sd instanceof StringListData)) {
-                    continue;
-                }
-                for (String str : ((StringListData) sd).getList()) {
-                    MMOItems.print(null, "\u00a7e ++\u00a77 " + str, null);
-                }
-            }
-
-            MMOItems.print(null, "\u00a7c++ ExSH", null);
-            for (StatData sd : getExternalData()) {
-                if (!(sd instanceof StringListData)) {
-                    continue;
-                }
-                for (String str : ((StringListData) sd).getList()) {
-                    MMOItems.print(null, "\u00a7e ++\u00a77 " + str, null);
-                }
-            }
-
-            MMOItems.print(null, "\u00a7d++ Modifiers", null);
-            for (UUID ui : getAllModifiers()) {
-                StatData sd = getModifiersBonus(ui);
-                if (!(sd instanceof StringListData)) {
-                    continue;
-                }
-                for (String str : ((StringListData) sd).getList()) {
-                    MMOItems.print(null, "\u00a7d ++\u00a77 " + str, null);
-                }
-            }
-        } else {
-
-            MMOItems.print(null, "\u00a7a-- Original", null);
-            MMOItems.print(null, "\u00a7a ++\u00a77 " + getOriginalData(), null);
-
-            MMOItems.print(null, "\u00a7e-- Gemstones", null);
-            for (UUID ui : getAllGemstones()) {
-                StatData sd = getGemstoneData(ui);
-                if (sd == null) {
-                    continue;
-                }
-                MMOItems.print(null, "\u00a7e ++\u00a77 " + sd, null);
-            }
-
-            MMOItems.print(null, "\u00a7c-- ExSH", null);
-            for (StatData sd : getExternalData()) {
-                if (sd == null) {
-                    continue;
-                }
-                MMOItems.print(null, "\u00a7e ++\u00a77 " + sd, null);
-            }
-
-            MMOItems.print(null, "\u00a7d-- Modifiers", null);
-            for (UUID ui : getAllModifiers()) {
-                StatData sd = getModifiersBonus(ui);
-                if (sd == null) {
-                    continue;
-                }
-                MMOItems.print(null, "\u00a7d ++\u00a77 " + sd, null);
-            }
+    //region Methods not used
+    public void assimilate(@NotNull StatHistory other) {
+        if (other.getItemStat().getNBTPath().equals(getItemStat().getNBTPath())) {
+            for (UUID exUID : other.getAllGemstones()) registerGemstoneData(exUID, other.getGemstoneData(exUID));
+            for (StatData ex : other.getExternalData()) registerExternalData((ex));
+            for (UUID exUID : other.getAllModifiers()) registerModifierBonus(exUID, other.getModifiersBonus(exUID));
         }
     }
+
+    /**
+     * @deprecated use {@link #clone()} followed by {@link #setParent(MMOItem)}
+     */
+    @Deprecated
+    public StatHistory clone(@NotNull MMOItem newParent) {
+        final StatHistory his = clone();
+        his.setParent(newParent);
+        return his;
+    }
+
+    @NotNull
+    @Deprecated
+    public StatData recalculateUnupgraded(boolean withPurge) {
+        return recalculate(withPurge, null);
+    }
+
+    /**
+     * @see #isEmpty()
+     */
+    @Deprecated
+    public boolean isClear() {
+        return isEmpty();
+    }
+
+    /**
+     * @see #fuseExternalData()
+     */
+    @Deprecated
+    public void consolidateEXSH() {
+        fuseExternalData();
+    }
+
+    public boolean isUpgradeable() {
+        return getMMOItem().hasUpgradeTemplate() && getMMOItem().getUpgradeTemplate().getUpgradeInfo(getItemStat()) != null;
+    }
+    //endregion
 }

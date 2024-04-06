@@ -145,7 +145,7 @@ public class MMOItemBuilder extends Buildable<MMOItem> {
      */
     public void applyData(@NotNull ItemStat stat, @NotNull StatData data) {
         final StatData found = mmoitem.getData(stat);
-        if (found != null && found instanceof Mergeable) ((Mergeable) found).mergeWith(data);
+        if (found != null && found instanceof Mergeable) ((Mergeable) found).mergeWith((Mergeable) data);
         else mmoitem.setData(stat, data);
     }
 

@@ -38,7 +38,9 @@ public class AbilityListData implements StatData, Mergeable<AbilityListData> {
     @NotNull
     @Override
     public AbilityListData clone() {
-        return new AbilityListData();
+        final AbilityListData clone = new AbilityListData();
+        clone.abilities.addAll(this.abilities);
+        return clone;
     }
 
     @Override
@@ -74,6 +76,13 @@ public class AbilityListData implements StatData, Mergeable<AbilityListData> {
         }
 
         return true;
+    }
+
+    @Override
+    public String toString() {
+        return "AbilityListData{" +
+                "abilities=" + abilities +
+                '}';
     }
 
     @Override

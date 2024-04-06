@@ -17,7 +17,7 @@ import org.jetbrains.annotations.NotNull;
  * <b>Strongly encouraged to override the <code>equals</code> method
  * to something fitting here as Mergeable stats should support comparisons.</b>
  */
-public interface Mergeable<S extends StatData> extends StatData {
+public interface Mergeable<S extends Mergeable<S>> extends StatData {
 
     /**
      * Merging two stat datas is required when an item benefits from
