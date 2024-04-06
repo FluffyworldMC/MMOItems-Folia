@@ -151,14 +151,18 @@ public class MMOItem implements ItemReference {
 		MMOItem clone = new MMOItem(type, id);
 
 		// Clone them stats and histories
-		for (ItemStat sat : stats.keySet()) {
+		for (ItemStat stat : stats.keySet()) {
 
 			// Copy Stat Datas themselves
-			clone.stats.put(sat, stats.get(sat));
+			clone.stats.put(stat, stats.get(stat));
 
 			// Copy Histories
-			StatHistory hist = getStatHistory(sat);
-			if (hist != null) { clone.setStatHistory(sat, hist.clone(clone)); }
+			StatHistory hist = getStatHistory(stat);
+			if (hist != null) {
+				final StatHistory histClone = hist.clone();
+				histClone.setParent(clone);
+				clone.setStatHistory(stat, histClone);
+			}
 		}
 
 		// Thats it
@@ -178,7 +182,9 @@ public class MMOItem implements ItemReference {
 	/**
 	 * Gets the history associated to this stat, if there is any
 	 * <p></p>
-	 * A stat history is basically the memmory of its original stats, from when it was created, its gem stone stats, those added by which gem, and its upgrade bonuses.
+	 * A stat history is basically the memmory of its original stats,
+	 * from when it was created, its gem stone stats,
+	 * those added by which gem, and its upgrade bonuses.
 	 */
 	@Nullable
 	public StatHistory getStatHistory(@NotNull ItemStat stat) {
@@ -188,7 +194,8 @@ public class MMOItem implements ItemReference {
 		 * Enchantment data must never be clear and lack history. This is
 		 * the basis for when an item is 'old'
 		 */
-		if (stat instanceof Enchants) { return mergeableStatHistory.getOrDefault(stat, StatHistory.from(this, stat, true)); }
+		if (stat instanceof Enchants)
+			return mergeableStatHistory.getOrDefault(stat, StatHistory.from(this, stat, true));
 
 		/*
 		 * Normal stat, just fetch.
@@ -211,7 +218,9 @@ public class MMOItem implements ItemReference {
 	/**
 	 * Sets the history associated to this stat.
 	 * <p></p>
-	 * A stat history is basically the memmory of its original stats, from when it was created, its gem stone stats, those added by which gem, and its upgrade bonuses.
+	 * A stat history is basically the memory of its original stats,
+	 * from when it was created, its gemstone stats, those
+	 * added by which gem, and its upgrade bonuses.
 	 */
 	public void setStatHistory(@NotNull ItemStat stat, @NotNull StatHistory hist) {
 		mergeableStatHistory.put(stat, hist);
