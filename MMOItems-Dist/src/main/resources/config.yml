@@ -29,7 +29,8 @@ locked-skins: true
 # - MCMMO (power level)
 # - MCRPG (power level)
 # - SKILLS or SKILLSPRO (class, level, mana)
-# - AURELIUM_SKILLS (power level, mana)
+# - AURELIUM_SKILLS (version 1.X: power level, mana)
+# - AURA_SKILLS (version 2+: power level, mana)
 preferred-rpg-provider: MMOCORE
 
 # By default, all player inventories will be updated every

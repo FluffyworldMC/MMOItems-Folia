@@ -27,6 +27,10 @@ import java.util.HashMap;
 import java.util.Locale;
 import java.util.Map;
 
+/**
+ * @deprecated Old version of {@link AuraSkillsHook}
+ */
+@Deprecated
 public class AureliumSkillsHook implements RPGHandler, Listener {
     private final AureliumSkills aSkills;
 
