@@ -118,7 +118,7 @@ public class MMOItemBuilder extends Buildable<MMOItem> {
             nameModifiers.forEach((obs, mod) -> {
 
                 // Create new Name Data
-                NameData modName = new NameData("");
+                NameData modName = new NameData(null);
 
                 // Include modifier information
                 if (mod.getType() == ModifierType.PREFIX) modName.addPrefix(mod.getFormat());
