@@ -164,7 +164,7 @@ public class Abilities extends ItemStat<RandomAbilityListData, AbilityListData> 
 
         if (edited.equals("ability")) {
             Validate.isTrue(MMOItems.plugin.getSkills().hasSkill(format),
-                    "format is not a valid ability! You may check the ability list using /mi list ability.");
+                    format + " is not a valid ability! You may check the ability list using /mi list ability.");
             RegisteredSkill ability = MMOItems.plugin.getSkills().getSkill(format);
 
             inv.getEditedSection().set("ability." + configKey, null);
@@ -176,7 +176,6 @@ public class Abilities extends ItemStat<RandomAbilityListData, AbilityListData> 
         }
 
         if (edited.equals("mode")) {
-
             TriggerType castMode = TriggerType.valueOf(format);
 
             inv.getEditedSection().set("ability." + configKey + ".mode", castMode.name());
