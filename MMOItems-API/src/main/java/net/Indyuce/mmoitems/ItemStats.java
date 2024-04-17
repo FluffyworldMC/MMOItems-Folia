@@ -17,6 +17,7 @@ public class ItemStats {
     public static final ItemStat
             REVISION_ID = new RevisionID(),
             MATERIAL = new MaterialStat(),
+            SKULL_TEXTURE = new SkullTextureStat(),
             ITEM_DAMAGE = new ItemDamage(),
             CUSTOM_MODEL_DATA = new CustomModelData(),
             MAX_DURABILITY = new MaximumDurability(),
@@ -187,7 +188,6 @@ public class ItemStats {
             DOWNGRADE_ON_DEATH_CHANCE = new DoubleStat("DEATH_DOWNGRADE_CHANCE", Material.SKELETON_SKULL, "Death Downgrade Chance", new String[]{"Probability that an item with &cDowngrade ", "&con Death&7 will be downgraded when the", "player dies. ", "", "Exceeding 100% will for sure downgrade", "one item, and roll again to downgrade", "another (with the excess probability).", "&6The same item wont be downgraded twice."}, new String[]{"!miscellaneous", "!block", "all"}, false),
 
     // Unique Item Stats
-    SKULL_TEXTURE = new SkullTextureStat(),
             DYE_COLOR = new DyeColor(),
             HIDE_DYE = new HideDye(),
             TRIM_MATERIAL = new TrimMaterialStat(),

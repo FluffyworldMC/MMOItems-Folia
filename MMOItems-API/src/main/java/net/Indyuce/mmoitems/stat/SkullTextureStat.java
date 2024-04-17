@@ -29,8 +29,11 @@ import java.util.UUID;
 
 public class SkullTextureStat extends ItemStat<SkullTextureData, SkullTextureData> {
     public SkullTextureStat() {
-        super("SKULL_TEXTURE", VersionMaterial.PLAYER_HEAD.toMaterial(), "Skull Texture", new String[]{"The skull texture &nvalue&7 which can be found on head databases.",
-                "1.20+ users are advised to use the texture&n URL&7 instead."}, new String[]{"all"}, VersionMaterial.PLAYER_HEAD.toMaterial());
+        super("SKULL_TEXTURE", VersionMaterial.PLAYER_HEAD.toMaterial(), "Skull Texture", new String[]{
+                "The skull texture &nvalue&7 which can be found on",
+                "head databases. 1.20+ users can also provide the",
+                "texture URL directly (starting with https://...)."
+        }, new String[]{"all"}, VersionMaterial.PLAYER_HEAD.toMaterial());
     }
 
     @Override
