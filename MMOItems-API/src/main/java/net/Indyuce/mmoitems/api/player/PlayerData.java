@@ -119,7 +119,9 @@ public class PlayerData extends SynchronizedDataHolder implements Closeable {
     }
 
     public void updateInventory() {
-        if (!isOnline()) return;
+
+        // Cannot update inventory unless online and fully sync
+        if (!isOnline() || !getMMOPlayerData().hasFullySynchronized()) return;
 
         /*
          * Very important, clear particle data AFTER canceling the runnable
