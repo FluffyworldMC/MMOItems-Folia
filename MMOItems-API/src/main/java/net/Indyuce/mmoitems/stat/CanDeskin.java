@@ -86,7 +86,7 @@ public class CanDeskin extends BooleanStat implements ConsumableItemInteraction 
                 MythicLib.plugin.getVersion().getWrapper().setProfile((SkullMeta) targetItemMeta,
                         ((SkullTextureData) originalMmoitem.getData(ItemStats.SKULL_TEXTURE)).getGameProfile());
 
-            // Update deskined item
+            // Update un-skined item
             final ItemStack updated = target.getItem();
             updated.setItemMeta(targetItemMeta);
             updated.setType(originalItem.getType());
@@ -94,14 +94,15 @@ public class CanDeskin extends BooleanStat implements ConsumableItemInteraction 
             // Give back the skin item
             try {
 
-                // Try to find the skin item.
-                // This is for backwards compatibility as cases with SKIN subtypes were not handled
-                // in the past, inducing an unfixable data loss for item skins applied onto items
+                /*
+                 * Try to find the skin item. This code is for backwards compatibility as
+                 * cases with SKIN subtypes were not handled in the past, inducing an
+                 * unfixable data loss for item skins applied onto items
+                 */
                 @Deprecated final String skinTypeId = target.getString(ItemSkin.SKIN_TYPE_TAG);
                 final Type type = Objects.requireNonNullElse(Type.get(skinTypeId), Type.SKIN);
-                Validate.notNull(type, "Could not find item type of applied skin");
-                final MMOItemTemplate template = MMOItems.plugin.getTemplates().getTemplateOrThrow(Type.SKIN, skinId);
-                Validate.notNull(template, "Could not find item template of applied skin");
+                final MMOItemTemplate template = MMOItems.plugin.getTemplates().getTemplateOrThrow(type, skinId);
+                Validate.notNull(template, "Could not find item template of applied skin, type used " + type.getName());
 
                 // Item found, giving it to the player
                 final MMOItem mmoitem = template.newBuilder(playerData.getRPG()).build();
