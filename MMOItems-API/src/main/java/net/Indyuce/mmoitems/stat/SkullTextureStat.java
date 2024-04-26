@@ -98,6 +98,7 @@ public class SkullTextureStat extends ItemStat<SkullTextureData, SkullTextureDat
     @Override
     public void whenLoaded(@NotNull ReadMMOItem mmoitem) {
         try {
+            // TODO better exception handling
             final ItemMeta meta = mmoitem.getNBT().getItem().getItemMeta();
             Validate.isTrue(meta instanceof SkullMeta);
             final Object profile = MythicLib.plugin.getVersion().getWrapper().getProfile((SkullMeta) meta);

@@ -21,7 +21,7 @@ import java.util.ArrayList;
 @VersionDependant(minor = 20)
 public class HideTrim extends BooleanStat {
     public HideTrim() {
-        super("HIDE_ARMOR_TRIM", Material.LEATHER_CHESTPLATE, "Hide Armor Trim", new String[]{"Hides armor trim from item lore."}, new String[]{"armor"});
+        super("HIDE_ARMOR_TRIM", Material.LEATHER_CHESTPLATE, "Hide Armor Trim", new String[]{"Hides armor trim from item lore."}, new String[]{"armor", "skin"});
     }
 
     @Override

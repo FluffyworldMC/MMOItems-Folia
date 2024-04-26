@@ -25,11 +25,9 @@ import org.bukkit.ChatColor;
 import org.bukkit.Material;
 import org.bukkit.entity.Player;
 import org.bukkit.event.inventory.InventoryClickEvent;
+import org.bukkit.inventory.ItemFlag;
 import org.bukkit.inventory.ItemStack;
-import org.bukkit.inventory.meta.Damageable;
-import org.bukkit.inventory.meta.ItemMeta;
-import org.bukkit.inventory.meta.LeatherArmorMeta;
-import org.bukkit.inventory.meta.SkullMeta;
+import org.bukkit.inventory.meta.*;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.Objects;
@@ -72,6 +70,8 @@ public class CanDeskin extends BooleanStat implements ConsumableItemInteraction 
             ItemMeta targetItemMeta = targetItem.getItemMeta();
             ItemMeta originalItemMeta = originalItem.getItemMeta();
 
+            // TODO SkinStat
+
             if (targetItemMeta.isUnbreakable()) {
                 targetItemMeta.setUnbreakable(originalItemMeta.isUnbreakable());
                 if (targetItemMeta instanceof Damageable && originalItemMeta instanceof Damageable)
@@ -80,6 +80,12 @@ public class CanDeskin extends BooleanStat implements ConsumableItemInteraction 
 
             if (targetItemMeta instanceof LeatherArmorMeta && originalItemMeta instanceof LeatherArmorMeta)
                 ((LeatherArmorMeta) targetItemMeta).setColor(((LeatherArmorMeta) originalItemMeta).getColor());
+
+            if (targetItemMeta instanceof ArmorMeta && originalItemMeta instanceof ArmorMeta) {
+                ((ArmorMeta) targetItemMeta).setTrim(((ArmorMeta) originalItemMeta).getTrim());
+                if (originalItemMeta.hasItemFlag(ItemFlag.HIDE_ARMOR_TRIM)) targetItemMeta.addItemFlags(ItemFlag.HIDE_ARMOR_TRIM);
+                else targetItemMeta.removeItemFlags(ItemFlag.HIDE_ARMOR_TRIM);
+            }
 
             if (target.hasTag("SkullOwner") && (targetItem.getType() == VersionMaterial.PLAYER_HEAD.toMaterial())
                     && (originalItem.getType() == VersionMaterial.PLAYER_HEAD.toMaterial()))
