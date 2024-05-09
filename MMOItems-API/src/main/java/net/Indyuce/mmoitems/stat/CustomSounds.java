@@ -36,7 +36,7 @@ import java.util.Optional;
 public class CustomSounds extends ItemStat<SoundListData, SoundListData> implements GemStoneStat, PlayerConsumable {
 	public CustomSounds() {
 		super("SOUNDS", Material.JUKEBOX, "Custom Sounds", new String[]{"The custom sounds your item will use."},
-				new String[]{"all"});
+				new String[0]);
 	}
 
 	@Override

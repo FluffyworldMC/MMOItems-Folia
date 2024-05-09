@@ -43,7 +43,7 @@ import java.util.*;
 
 public class Enchants extends ItemStat<RandomEnchantListData, EnchantListData> implements Upgradable {
     public Enchants() {
-        super("ENCHANTS", Material.ENCHANTED_BOOK, "Enchantments", new String[]{"The item enchants."}, new String[]{"all"});
+        super("ENCHANTS", Material.ENCHANTED_BOOK, "Enchantments", new String[]{"The item enchants."}, new String[0]);
     }
 
     @Override

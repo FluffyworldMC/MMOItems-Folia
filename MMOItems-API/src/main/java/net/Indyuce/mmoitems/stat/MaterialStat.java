@@ -29,7 +29,7 @@ import java.util.Optional;
 
 public class MaterialStat extends ItemStat<MaterialData, MaterialData> {
 	public MaterialStat() {
-		super("MATERIAL", VersionMaterial.GRASS_BLOCK.toMaterial(), "Material", new String[] { "Your item material." }, new String[] { "all" });
+		super("MATERIAL", VersionMaterial.GRASS_BLOCK.toMaterial(), "Material", new String[] { "Your item material." }, new String[0]);
 	}
 
 	@Override

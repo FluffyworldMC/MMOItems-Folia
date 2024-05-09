@@ -32,7 +32,7 @@ import org.jetbrains.annotations.Nullable;
 public class DyeColor extends ItemStat<ColorData, ColorData> {
 	public DyeColor() {
 		super("DYE_COLOR", VersionMaterial.RED_DYE.toMaterial(), "Dye Color",
-				new String[] { "The color of your item", "(for dyeable items).", "In RGB." }, new String[] { "all" }, Material.LEATHER_HELMET,
+				new String[] { "The color of your item", "(for dyeable items).", "In RGB." }, new String[0], Material.LEATHER_HELMET,
 				Material.LEATHER_CHESTPLATE, Material.LEATHER_LEGGINGS, Material.LEATHER_BOOTS, VersionMaterial.LEATHER_HORSE_ARMOR.toMaterial());
 	}
 

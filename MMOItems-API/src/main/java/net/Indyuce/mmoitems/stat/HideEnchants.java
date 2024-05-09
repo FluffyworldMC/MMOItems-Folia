@@ -20,7 +20,7 @@ import java.util.ArrayList;
 @Deprecated
 public class HideEnchants extends BooleanStat {
 	public HideEnchants() {
-		super("HIDE_ENCHANTS", Material.BOOK, "Hide Enchantments", new String[] { "Enable to completely hide your item", "enchants. You can still see the glowing effect." }, new String[] { "all" });
+		super("HIDE_ENCHANTS", Material.BOOK, "Hide Enchantments", new String[] { "Enable to completely hide your item", "enchants. You can still see the glowing effect." }, new String[0]);
 	}
 
 	@Override

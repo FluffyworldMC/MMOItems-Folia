@@ -16,7 +16,7 @@ import java.util.ArrayList;
 
 public class Unbreakable extends BooleanStat {
 	public Unbreakable() {
-		super("UNBREAKABLE", Material.ANVIL, "Unbreakable", new String[] { "Infinite durability if set to true." }, new String[] { "all" });
+		super("UNBREAKABLE", Material.ANVIL, "Unbreakable", new String[] { "Infinite durability if set to true." }, new String[0]);
 	}
 
 	@Override

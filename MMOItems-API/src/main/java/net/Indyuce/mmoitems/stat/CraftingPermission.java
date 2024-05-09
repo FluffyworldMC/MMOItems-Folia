@@ -9,6 +9,6 @@ public class CraftingPermission extends StringStat implements TemplateOption, Ge
     public CraftingPermission() {
         super("CRAFT_PERMISSION", VersionMaterial.OAK_SIGN.toMaterial(), "Crafting Recipe Permission",
                 new String[]{"The permission needed to craft this item.", "Changing this value requires &o/mi reload recipes&7."},
-                new String[]{"all"});
+                new String[0]);
     }
 }

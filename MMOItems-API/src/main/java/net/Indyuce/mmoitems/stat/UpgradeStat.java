@@ -43,14 +43,14 @@ import java.util.Optional;
 import java.util.Random;
 
 public class UpgradeStat extends ItemStat<UpgradeData, UpgradeData> implements ConsumableItemInteraction {
-	private static final Random random = new Random();
+	private static final Random RANDOM = new Random();
 
 	public UpgradeStat() {
-		super("UPGRADE", Material.FLINT, "Item Upgrading",
-				new String[] { "Upgrading your item improves its", "current stats. It requires either a", "consumable or a specific crafting ",
-						"station. Upgrading may sometimes &cfail&7..." },
-				new String[] { "weapon", "catalyst", "tool", "armor", "consumable", "accessory" });
-	}
+        super("UPGRADE", Material.FLINT, "Item Upgrading",
+                new String[]{"Upgrading your item improves its", "current stats. It requires either a", "consumable or a specific crafting ",
+                        "station. Upgrading may sometimes &cfail&7..."},
+                new String[]{"equipment"});
+    }
 
 	@Override
 	public UpgradeData whenInitialized(Object object) {
@@ -234,7 +234,7 @@ public class UpgradeStat extends ItemStat<UpgradeData, UpgradeData> implements C
 				return false;
 			}
 
-			if (random.nextDouble() > consumableSharpening.getSuccess() * targetSharpening.getSuccess()) {
+			if (RANDOM.nextDouble() > consumableSharpening.getSuccess() * targetSharpening.getSuccess()) {
 				Message.UPGRADE_FAIL.format(ChatColor.RED).send(player);
 				if (targetSharpening.destroysOnFail())
 					event.getCurrentItem().setAmount(0);

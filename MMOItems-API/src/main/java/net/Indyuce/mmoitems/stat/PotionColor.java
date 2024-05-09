@@ -28,7 +28,7 @@ import java.util.Optional;
 public class PotionColor extends ItemStat<ColorData, ColorData> {
 	public PotionColor() {
 		super("POTION_COLOR", Material.POTION, "Potion Color",
-				new String[] { "The color of your potion.", "(Doesn't impact the effects)." }, new String[] { "all" }, Material.POTION,
+				new String[] { "The color of your potion.", "(Doesn't impact the effects)." }, new String[0], Material.POTION,
 				Material.SPLASH_POTION, Material.LINGERING_POTION, Material.TIPPED_ARROW);
 	}
 

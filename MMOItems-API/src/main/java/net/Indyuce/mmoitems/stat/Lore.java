@@ -23,7 +23,7 @@ import java.util.Optional;
 
 public class Lore extends StringListStat implements GemStoneStat {
     public Lore() {
-        super("LORE", VersionMaterial.WRITABLE_BOOK.toMaterial(), "Lore", new String[]{"The item lore."}, new String[]{"all"});
+        super("LORE", VersionMaterial.WRITABLE_BOOK.toMaterial(), "Lore", new String[]{"The item lore."}, new String[0]);
     }
 
     @Override

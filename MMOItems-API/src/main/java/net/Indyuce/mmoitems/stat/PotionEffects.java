@@ -37,7 +37,7 @@ import java.util.Set;
 public class PotionEffects extends ItemStat<RandomPotionEffectListData, PotionEffectListData> {
 	public PotionEffects() {
 		super("POTION_EFFECT", Material.POTION, "Potion Effects", new String[] { "The effects of your potion.", "(May have an impact on color).", "Does NOT support tipped arrows." },
-				new String[] { "all" }, Material.POTION, Material.SPLASH_POTION, Material.LINGERING_POTION);
+				new String[0], Material.POTION, Material.SPLASH_POTION, Material.LINGERING_POTION);
 	}
 
 	@Override

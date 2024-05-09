@@ -28,7 +28,7 @@ import java.util.Optional;
 public class StoredTags extends ItemStat<RandomStatData<StoredTagsData>, StoredTagsData> implements InternalStat, GemStoneStat {
 	public StoredTags() {
 		super("STORED_TAGS", VersionMaterial.OAK_SIGN.toMaterial(), "Stored Tags",
-				new String[] { "You found a secret dev easter egg", "introduced during the 2020 epidemic!" }, new String[] { "all" });
+				new String[] { "You found a secret dev easter egg", "introduced during the 2020 epidemic!" }, new String[0]);
 	}
 
 	@Nullable

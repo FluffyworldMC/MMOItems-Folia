@@ -33,7 +33,7 @@ import java.util.Optional;
 public class GemSockets extends ItemStat<GemSocketsData, GemSocketsData> {
     public GemSockets() {
         super("GEM_SOCKETS", Material.EMERALD, "Gem Sockets", new String[]{"The amount of gem", "sockets your weapon has."},
-                new String[]{"weapon", "tool", "armor", "accessory", "catalyst", "off_catalyst", "main_catalyst", "ornament", "!gem_stone"});
+                new String[]{"!gem_stone", "equipment", "ornament"});
     }
 
     @Override

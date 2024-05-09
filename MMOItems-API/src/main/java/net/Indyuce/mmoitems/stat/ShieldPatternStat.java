@@ -34,7 +34,7 @@ import java.util.Set;
 public class ShieldPatternStat extends ItemStat<ShieldPatternData, ShieldPatternData> {
 	public ShieldPatternStat() {
 		super("SHIELD_PATTERN", Material.SHIELD, "Shield Pattern", new String[] { "The color & patterns", "of your shield." },
-				new String[] { "all" }, Material.SHIELD);
+				new String[0], Material.SHIELD);
 	}
 
 	@Override

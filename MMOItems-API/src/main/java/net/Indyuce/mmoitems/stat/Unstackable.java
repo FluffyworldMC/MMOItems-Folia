@@ -14,7 +14,7 @@ import org.jetbrains.annotations.NotNull;
 public class Unstackable extends BooleanStat {
 	public Unstackable() {
 		super("UNSTACKABLE", Material.CHEST_MINECART, "Unstackable",
-				new String[] { "This will make the item unable", "to be stacked with itself." }, new String[] { "all" });
+				new String[] { "This will make the item unable", "to be stacked with itself." }, new String[0]);
 	}
 
 	@Override

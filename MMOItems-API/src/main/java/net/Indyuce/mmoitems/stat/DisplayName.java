@@ -25,7 +25,7 @@ public class DisplayName extends StringStat implements GemStoneStat {
 
     public DisplayName() {
         super("NAME", VersionMaterial.OAK_SIGN.toMaterial(), "Display Name", new String[]{"The item display name."},
-                new String[]{"all"});
+                new String[0]);
     }
 
     @Override

@@ -25,7 +25,7 @@ import org.jetbrains.annotations.NotNull;
 
 public class NBTTags extends StringListStat {
 	public NBTTags() {
-		super("CUSTOM_NBT", Material.NAME_TAG, "NBT Tags", new String[] { "Custom NBT Tags." }, new String[] { "all" });
+		super("CUSTOM_NBT", Material.NAME_TAG, "NBT Tags", new String[] { "Custom NBT Tags." }, new String[0]);
 	}
 
 	@Override

@@ -6,6 +6,6 @@ import org.bukkit.Material;
 
 public class RepairReference extends StringStat implements GemStoneStat {
     public RepairReference() {
-        super("REPAIR_TYPE", Material.ANVIL, "Repair Reference", new String[]{"A repair consumable may only be used onto", "an item with the same repair reference."}, new String[]{"all"});
+        super("REPAIR_TYPE", Material.ANVIL, "Repair Reference", new String[]{"A repair consumable may only be used onto", "an item with the same repair reference."}, new String[0]);
     }
 }

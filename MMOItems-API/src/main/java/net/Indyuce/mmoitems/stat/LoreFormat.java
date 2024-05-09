@@ -18,7 +18,7 @@ public class LoreFormat extends StringStat implements GemStoneStat {
 	public LoreFormat() {
 		super("LORE_FORMAT", Material.MAP, "Lore Format", new String[] { "The lore format decides",
 				"where each stat goes.", "&9Formats can be configured in", "&9the lore-formats folder" },
-				new String[] { "all" });
+				new String[0]);
 	}
 
 	@Override

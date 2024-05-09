@@ -33,7 +33,7 @@ public class SkullTextureStat extends ItemStat<SkullTextureData, SkullTextureDat
                 "The skull texture &nvalue&7 which can be found on",
                 "head databases. 1.20+ users can also provide the",
                 "texture URL directly (starting with https://...)."
-        }, new String[]{"all"}, VersionMaterial.PLAYER_HEAD.toMaterial());
+        }, new String[0], VersionMaterial.PLAYER_HEAD.toMaterial());
     }
 
     @Override

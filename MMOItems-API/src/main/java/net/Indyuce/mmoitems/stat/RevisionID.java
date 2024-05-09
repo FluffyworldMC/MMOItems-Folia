@@ -37,7 +37,7 @@ public class RevisionID extends ItemStat<NumericStatFormula, DoubleData> impleme
 	public RevisionID() {
 		super("REVISION_ID", Material.ITEM_FRAME, "Revision ID", new String[] { "The Revision ID is used to determine",
 		"if an item is outdated or not. You", "should increase this whenever", "you make changes to your item!", "", "\u00a76The updater is smart and will apply", "\u00a76changes to the base stats of the item,", "\u00a76keeping gemstones intact (for example)."},
-				new String[] { "all" });
+				new String[0]);
 	}
 
 	@Override

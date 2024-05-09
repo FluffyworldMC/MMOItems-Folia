@@ -34,7 +34,7 @@ import org.jetbrains.annotations.Nullable;
 public class Crafting extends ItemStat<RandomStatData<StatData>, StatData> {
 	public Crafting() {
 		super("CRAFTING", VersionMaterial.CRAFTING_TABLE.toMaterial(), "Crafting",
-				new String[] { "The crafting recipes of your item.", "Changing a recipe requires &o/mi reload recipes&7." }, new String[] { "all" });
+				new String[] { "The crafting recipes of your item.", "Changing a recipe requires &o/mi reload recipes&7." }, new String[0]);
 	}
 
 	@Override
