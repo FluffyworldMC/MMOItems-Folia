@@ -2,6 +2,7 @@ package net.Indyuce.mmoitems.api.item.build;
 
 import com.google.common.collect.Lists;
 import io.lumine.mythic.lib.MythicLib;
+import io.lumine.mythic.lib.util.formula.NumericalExpression;
 import net.Indyuce.mmoitems.MMOItems;
 import net.Indyuce.mmoitems.api.ItemTier;
 import net.Indyuce.mmoitems.api.item.mmoitem.MMOItem;
@@ -283,7 +284,7 @@ public class LoreBuilder extends Buildable<List<String>> {
     @Deprecated
     private String evaluate(String formula) {
         try {
-            return MythicLib.plugin.getMMOConfig().decimals.format((double) MythicLib.plugin.getFormulaParser().eval(formula));
+            return MythicLib.plugin.getMMOConfig().decimals.format(NumericalExpression.eval(formula));
         } catch (Throwable throwable) {
             return "<ParsingError>";
         }
