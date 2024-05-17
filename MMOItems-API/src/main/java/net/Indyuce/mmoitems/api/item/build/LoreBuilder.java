@@ -57,6 +57,17 @@ public class LoreBuilder extends Buildable<List<String>> {
     }
 
     /**
+     * Inserts specific lines at a specific index in the item lore.
+     * Used by custom enchantment plugins to add enchant display to item lore.
+     *
+     * @param index    Index of insertion
+     * @param elements Strings to insert
+     */
+    public void insert(int index, @NotNull Collection<String> elements) {
+        lore.addAll(index, elements);
+    }
+
+    /**
      * Inserts a list of strings in the item lore. The lines are added only if a
      * line #item-stat-id# can be found in the lore format.
      *
