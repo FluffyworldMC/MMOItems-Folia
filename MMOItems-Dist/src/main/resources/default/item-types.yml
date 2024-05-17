@@ -19,6 +19,9 @@ SWORD:
     
     # Name displayed in the item lore.
     name: 'Sword'
+
+    # Should this type be displayed inside the item browser?
+    hide-in-game: false
     
     # Template of an unidentified item.
     unident-item:

@@ -97,7 +97,7 @@ public class Type implements CooldownObject, PreloadedObject {
 
     public Script ent;
 
-    private boolean meleeAttacks;
+    private boolean meleeAttacks, hideInGame;
 
     /**
      * List of stats which can be applied onto an item which has this type. This
@@ -111,14 +111,6 @@ public class Type implements CooldownObject, PreloadedObject {
         onAttack = config.contains("on-attack") ? MythicLib.plugin.getSkills().loadSkillHandler(config.get("on-attack")) : null;
         onEntityInteract = config.contains("on-entity-interact") ? MythicLib.plugin.getSkills().loadSkillHandler(config.get("on-entity-interact")) : null;
     });
-
-    /**
-     * @deprecated 'weapon' boolean is now automatically inferred from the modifierSource
-     */
-    @Deprecated
-    public Type(@NotNull String id, boolean weapon, @NotNull ModifierSource modSource) {
-        this(id, modSource);
-    }
 
     /**
      * Hard-coded type with given parameters. Can be used by other plugins
@@ -147,12 +139,7 @@ public class Type implements CooldownObject, PreloadedObject {
         loreFormat = config.getString("LoreFormat", (parent != null ? parent.loreFormat : null));
         attackCooldownKey = config.getString("attack-cooldown-key", "default");
         meleeAttacks = !config.getBoolean("disable-melee-attacks");
-    }
-
-    @Deprecated
-    public void postload(ConfigurationSection config) {
-        postLoadAction.cacheConfig(config);
-        postLoadAction.performAction();
+        hideInGame = config.getBoolean("hide-in-game");
     }
 
     @NotNull
@@ -161,13 +148,8 @@ public class Type implements CooldownObject, PreloadedObject {
         return postLoadAction;
     }
 
-    /**
-     * @deprecated Type is no longer an enum so that external plugins
-     * can register their own types. Use getId() instead
-     */
-    @Deprecated
-    public String name() {
-        return getId();
+    public boolean isDisplayed() {
+        return !hideInGame;
     }
 
     /**
@@ -226,22 +208,6 @@ public class Type implements CooldownObject, PreloadedObject {
     }
 
     /**
-     * @deprecated Use {@link #getSupertype()}
-     */
-    @Deprecated
-    public boolean isSubtype() {
-        return parent != null;
-    }
-
-    /**
-     * @deprecated Use {@link #getSupertype()}
-     */
-    @Deprecated
-    public Type getParent() {
-        return parent;
-    }
-
-    /**
      * @return Does it display as four rows in /mmoitems browse?
      */
     public boolean isFourGUIMode() {
@@ -294,16 +260,6 @@ public class Type implements CooldownObject, PreloadedObject {
 
     public UnidentifiedItem getUnidentifiedTemplate() {
         return unidentifiedTemplate;
-    }
-
-    /**
-     * @param stat The stat to check
-     * @return If the stat can be handled by this type of item
-     * @deprecated Use ItemStat.isCompatible(Type) instead
-     */
-    @Deprecated
-    public boolean canHave(ItemStat stat) {
-        return stat.isCompatible(this);
     }
 
     private ItemStack read(String str) {
@@ -373,4 +329,57 @@ public class Type implements CooldownObject, PreloadedObject {
     public static boolean isValid(@Nullable String id) {
         return id != null && MMOItems.plugin.getTypes().has(id.toUpperCase().replace("-", "_").replace(" ", "_"));
     }
+
+    //region Deprecated API
+
+    /**
+     * @param stat The stat to check
+     * @return If the stat can be handled by this type of item
+     * @deprecated Use ItemStat.isCompatible(Type) instead
+     */
+    @Deprecated
+    public boolean canHave(ItemStat stat) {
+        return stat.isCompatible(this);
+    }
+
+    /**
+     * @deprecated Use {@link #getSupertype()}
+     */
+    @Deprecated
+    public boolean isSubtype() {
+        return parent != null;
+    }
+
+    /**
+     * @deprecated Use {@link #getSupertype()}
+     */
+    @Deprecated
+    public Type getParent() {
+        return parent;
+    }
+
+    /**
+     * @deprecated 'weapon' boolean is now automatically inferred from the modifierSource
+     */
+    @Deprecated
+    public Type(@NotNull String id, boolean weapon, @NotNull ModifierSource modSource) {
+        this(id, modSource);
+    }
+
+    @Deprecated
+    public void postload(ConfigurationSection config) {
+        postLoadAction.cacheConfig(config);
+        postLoadAction.performAction();
+    }
+
+    /**
+     * @deprecated Type is no longer an enum so that external plugins
+     * can register their own types. Use getId() instead
+     */
+    @Deprecated
+    public String name() {
+        return getId();
+    }
+
+    //endregion
 }
