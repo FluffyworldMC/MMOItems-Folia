@@ -1,7 +1,10 @@
-# Add as many custom stats as you want below
-# -
+# Add as many custom stats as you want below.
+#
 # For each custom stat you add, you must also add a corresponding
-# entry in the lore-format.yml and stats.yml files
+# entry in the lore-format.yml and stats.yml files.
+#
+# Item stats are not reloaded when using /mi reload. Make sure
+# you restart your server when applying any changes to them.
 custom-stats:
 
   # The key doesn't really matter, although it must be unique
@@ -13,7 +16,7 @@ custom-stats:
 
     # Allowed stats type:
     # - double (numbers)
-    # - text (Will not work as placeholder. You have get this value from ntb tag of the item with your custom plugin)
+    # - text
     type: "double"
 
     # The lore must be a list of strings

@@ -118,7 +118,7 @@ public class MMOItems extends MMOPlugin {
         saveDefaultConfig();
         configManager = new ConfigManager();
 
-        statManager.load();
+        statManager.loadInternalStats();
         typeManager.reload(false);
         templateManager.preloadObjects();
 
@@ -166,7 +166,7 @@ public class MMOItems extends MMOPlugin {
          * After tiers, sets and upgrade templates are loaded, MI template data
          * can be fully loaded
          */
-        statManager.loadElements();
+        statManager.loadElements(); // Why is this call made there?
         loreManager.reload();
         tierManager = new TierManager();
         setManager = new SetManager();
