@@ -204,7 +204,7 @@ public class ConfigManager implements Reloadable {
             defaultItemCapacity = new NumericStatFormula(MMOItems.plugin.getConfig().getConfigurationSection("default-item-capacity"));
         } catch (IllegalArgumentException exception) {
             defaultItemCapacity = new NumericStatFormula(5, .05, .1, .3);
-            MMOItems.plugin.getLogger().log(Level.INFO,
+            MMOItems.plugin.getLogger().log(Level.WARNING,
                     "An error occurred while trying to load default capacity formula for the item generator, using default: "
                             + exception.getMessage());
         }

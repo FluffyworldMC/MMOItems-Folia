@@ -114,7 +114,7 @@ public class CanDeskin extends BooleanStat implements ConsumableItemInteraction 
                 final MMOItem mmoitem = template.newBuilder(playerData.getRPG()).build();
                 new SmartGive(player).give(mmoitem.newBuilder().build());
             } catch (Exception exception) {
-                MMOItems.plugin.getLogger().log(Level.INFO, "Could not retrieve item skin with ID '" + skinId + "' for player " + playerData.getUniqueId());
+                MMOItems.plugin.getLogger().log(Level.WARNING, "Could not retrieve item skin with ID '" + skinId + "' for player " + playerData.getUniqueId());
                 // No luck :(
             }
 

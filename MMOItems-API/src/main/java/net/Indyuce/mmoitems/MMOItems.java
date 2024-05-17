@@ -159,6 +159,7 @@ public class MMOItems extends MMOPlugin {
         });
         PluginUtils.hookDependencyIfPresent("MMOInventory", unused -> new MMOInventorySupport());
 
+        // This needs to be before modifier registration (MMOCore)
         findRpgPlugins();
 
         /*
@@ -229,7 +230,7 @@ public class MMOItems extends MMOPlugin {
                     try {
                         new MMOItemsRewardTypes().register();
                     } catch (NullPointerException ignored) {
-                        getLogger().log(Level.INFO, "Could not Hook onto BossShopPro");
+                        getLogger().log(Level.WARNING, "Could not Hook onto BossShopPro");
                     }
                 }
             }).runTaskLater(this, 1L);

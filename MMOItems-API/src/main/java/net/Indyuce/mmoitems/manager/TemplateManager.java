@@ -175,7 +175,7 @@ public class TemplateManager implements Reloadable {
             return template;
 
         } catch (IllegalArgumentException exception) {
-            MMOItems.plugin.getLogger().log(Level.INFO,
+            MMOItems.plugin.getLogger().log(Level.WARNING,
                     "An error occurred while trying to reload item gen template '" + id + "': " + exception.getMessage());
             return null;
         }
