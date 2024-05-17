@@ -174,7 +174,7 @@ public class Enchants extends ItemStat<RandomEnchantListData, EnchantListData> i
                  *    enchantments applied by players before StatHistory existed.
                  *
                  */
-                StatHistory.from(mmoitem, ItemStats.ENCHANTS);
+                mmoitem.computeStatHistory(ItemStats.ENCHANTS); // TODO remove?
             }
         }
     }
@@ -411,7 +411,7 @@ public class Enchants extends ItemStat<RandomEnchantListData, EnchantListData> i
 
             // Get that data
             EnchantListData data = (EnchantListData) mmoitem.getData(ItemStats.ENCHANTS);
-            StatHistory hist = StatHistory.from(mmoitem, ItemStats.ENCHANTS);
+            StatHistory hist = mmoitem.computeStatHistory(ItemStats.ENCHANTS);
 
             //SENCH//MMOItems.log(" \u00a7b:\u00a73:\u00a79: \u00a77Early Analysis: \u00a73o-o-o-o-o-o-o-o-o-o-o-o-o-o-o-o");
             //SENCH//MMOItems.log("  \u00a73=\u00a7b> \u00a77Active:");

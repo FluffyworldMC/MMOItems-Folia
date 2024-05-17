@@ -392,7 +392,7 @@ public class MMOItemReforger {
             for (ItemStat stat : getFreshMMOItem().getUpgradeTemplate().getKeys()) {
 
                 // That stat yes
-                StatHistory hist = StatHistory.from(getFreshMMOItem(), stat);
+                StatHistory hist = getFreshMMOItem().computeStatHistory(stat);
 
                 // Recalculate that shit
                 getFreshMMOItem().setData(hist.getItemStat(), hist.recalculate(getFreshMMOItem().getUpgradeLevel()));
