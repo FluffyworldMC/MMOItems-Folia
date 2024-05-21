@@ -32,7 +32,7 @@ public class DisplayName extends StringStat implements GemStoneStat {
     public void whenApplied(@NotNull ItemStackBuilder item, @NotNull StringData data) {
 
         // Make sure stat history exists
-        Validate.isTrue(item.getMMOItem().hasStatHistory(this));
+        item.getMMOItem().computeStatHistory(this);
 
         final ItemTier tier = item.getMMOItem().getTier();
         final AdventureParser parser = MythicLib.plugin.getAdventureParser();

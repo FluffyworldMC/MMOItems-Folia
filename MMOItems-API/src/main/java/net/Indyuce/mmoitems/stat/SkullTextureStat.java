@@ -100,7 +100,7 @@ public class SkullTextureStat extends ItemStat<SkullTextureData, SkullTextureDat
         try {
             // TODO better exception handling
             final ItemMeta meta = mmoitem.getNBT().getItem().getItemMeta();
-            Validate.isTrue(meta instanceof SkullMeta);
+            Validate.isTrue(meta instanceof SkullMeta, "Item is not a skull");
             final Object profile = MythicLib.plugin.getVersion().getWrapper().getProfile((SkullMeta) meta);
             mmoitem.setData(ItemStats.SKULL_TEXTURE, new SkullTextureData(profile));
         } catch (RuntimeException ignored) {
