@@ -2,7 +2,6 @@ package net.Indyuce.mmoitems.gui.edition;
 
 import io.lumine.mythic.lib.api.util.ItemFactory;
 import io.lumine.mythic.lib.api.util.ui.SilentNumbers;
-import io.lumine.mythic.lib.version.VersionMaterial;
 import net.Indyuce.mmoitems.ItemStats;
 import net.Indyuce.mmoitems.MMOItems;
 import net.Indyuce.mmoitems.api.item.template.MMOItemTemplate;
@@ -51,7 +50,7 @@ public class RevisionInventory extends EditionInventory {
                     "The display name of the old item will be transferred to the new one"
                     , 40, "\u00a77")).build();
 
-            lore = ItemFactory.of(VersionMaterial.WRITABLE_BOOK.toMaterial()).name("\u00a7dLore").lore(SilentNumbers.chop(
+            lore = ItemFactory.of(Material.WRITABLE_BOOK).name("\u00a7dLore").lore(SilentNumbers.chop(
                     "Specifically keeps lore lines that begin with the color code \u00a7n&7"
                     , 40, "\u00a77")).build();
 

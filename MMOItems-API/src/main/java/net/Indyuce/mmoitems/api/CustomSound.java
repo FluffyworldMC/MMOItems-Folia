@@ -1,7 +1,6 @@
 package net.Indyuce.mmoitems.api;
 
 import io.lumine.mythic.lib.UtilityMethods;
-import io.lumine.mythic.lib.version.VersionMaterial;
 import org.bukkit.Material;
 import org.bukkit.inventory.ItemStack;
 
@@ -11,7 +10,7 @@ public enum CustomSound {
     ON_BLOCK_BREAK(Material.COBBLESTONE, 25, "Plays when a block is broken with the item."),
     ON_PICKUP(Material.IRON_INGOT, 28, "Plays when you pickup the item from the ground."),
     ON_LEFT_CLICK(Material.STONE_AXE, 31, "Plays when item is left-clicked."),
-    ON_CRAFT(VersionMaterial.CRAFTING_TABLE.toMaterial(), 34, "Plays when item is crafted in a crafting inventory", "or when smelted from someting in a furnace."),
+    ON_CRAFT(Material.CRAFTING_TABLE, 34, "Plays when item is crafted in a crafting inventory", "or when smelted from someting in a furnace."),
     ON_CONSUME(Material.APPLE, 37, "Plays when item has been consumed.", "(After eating/drinking animation)"),
     ON_ITEM_BREAK(Material.FLINT, 40, "Plays when the item breaks."),
     ON_CROSSBOW(Material.ARROW, 38, "Plays when a crossbow shoots an arrow."),

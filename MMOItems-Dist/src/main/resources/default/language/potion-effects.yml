@@ -1,12 +1,12 @@
 speed: Speed
 slow: Slow
-fast-digging: Fast Digging
-slow-digging: Slow Digging
-increase-damage: Increase Damage
+fast-digging: Haste
+slow-digging: Mining Fatigue
+increase-damage: Strength
 heal: Heal
 harm: Harm
-jump: Jump
-confusion: Confusion
+jump: Jump Boost
+confusion: Nausea
 regeneration: Regeneration
 damage-resistance: Damage Resistance
 fire-resistance: Fire Resistance
@@ -24,10 +24,11 @@ saturation: Saturation
 glowing: Glowing
 levitation: Levitation
 luck: Luck
-unluck: Unluck
+unluck: Bad Luck
 slow-falling: Slow Falling
 conduit-power: Conduit Power
 dolphins-grace: Dolphins Grace
 bad-omen: Bad Omen
 hero-of-the-village: Hero Of The Village
 darkness: Darkness
+wind-charged:
