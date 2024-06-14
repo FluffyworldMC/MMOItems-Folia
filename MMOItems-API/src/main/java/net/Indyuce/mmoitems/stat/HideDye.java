@@ -18,7 +18,7 @@ import java.util.ArrayList;
  * @deprecated Merge with other Hide- stats
  */
 @Deprecated
-@VersionDependant(minor = 16, patch = 3)
+@VersionDependant(version = {1, 16, 3})
 public class HideDye extends BooleanStat {
 	public HideDye() {
 		super("HIDE_DYE", Material.CYAN_DYE, "Hide Dyed", new String[] { "Enable to hide the 'Dyed' tag from the item." }, new String[0],

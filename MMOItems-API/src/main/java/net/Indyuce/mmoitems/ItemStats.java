@@ -120,6 +120,18 @@ public class ItemStats {
             DROP_ON_DEATH = new DisableDeathDrop(),
             DURABILITY_BAR = new DurabilityBar(),
 
+    // Extra Attributes (1.20.2+)
+    MAX_ABSORPTION = new MaxAbsorption(),
+            BLOCK_BREAK_SPEED = new BlockBreakSpeed(),
+            BLOCK_INTERACTION_RANGE = new BlockInteractionRange(),
+            ENTITY_INTERACTION_RANGE = new EntityInteractionRange(),
+            FALL_DAMAGE_MULTIPLIER = new FallDamageMultiplier(),
+            GRAVITY = new Gravity(),
+            JUMP_STRENGTH = new JumpStrength(),
+            SAFE_FALL_DISTANCE = new SafeFallDistance(),
+            SCALE = new Scale(),
+            STEP_HEIGHT = new StepHeight(),
+
     // Permanent Effects
     PERM_EFFECTS = new PermanentEffects(),
             GRANTED_PERMISSIONS = new GrantedPermissions(),

@@ -20,7 +20,7 @@ import org.jetbrains.annotations.Nullable;
 /**
  * @author Jules
  */
-@VersionDependant(minor = 20)
+@VersionDependant(version = {1, 20})
 public class TrimPatternStat extends ChooseStat implements GemStoneStat {
     public TrimPatternStat() {
         super("TRIM_PATTERN", Material.LEATHER_CHESTPLATE, "Trim Pattern", new String[]{"Pattern of trimmed armor."}, new String[]{"armor", "skin"});

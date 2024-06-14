@@ -5,7 +5,7 @@ critical-strike-chance: '&3 &7■ Crit Strike Chance: &f<plus>{value}%'
 critical-strike-power: '&3 &7■ Crit Strike Power: &f<plus>{value}%'
 skill-critical-strike-chance: '&3 &7■ Skill Crit Chance: &f<plus>{value}%'
 skill-critical-strike-power: '&3 &7■ Skill Crit Power: &f<plus>{value}%'
-range: '&3 &7■ Range: &f{value}'
+range: '&3 &7■ Range: &f{value}' # Combat range for ranged weapons
 mana-cost: '&3 &7■ Uses &9{value} Mana'
 stamina-cost: '&3 &7■ Uses &9{value} Stamina'
 arrow-velocity: '&3 &7■ Arrow Velocity: &f{value}'
@@ -82,6 +82,18 @@ additional-experience-mining: '&7■ Additional Mining Experience: &f<plus>{valu
 additional-experience-smelting: '&7■ Additional Smelting Experience: &f<plus>{value}%'
 additional-experience-smithing: '&7■ Additional Smithing Experience: &f<plus>{value}%'
 additional-experience-woodcutting: '&7■ Additional Woodcutting Experience: &f<plus>{value}%'
+
+# 1.20.2+ Attributes
+block-break-speed: '&3 &7■ Mining Speed: &f<plus>{value}'
+block-interaction-range: '&3 &7■ Range: &f<plus>{value}' # Range for interacting with blocks & mining.
+entity-interaction-range: '&3 &7■ Combat Range: &f<plus>{value}'
+fall-damage-multiplier: '&3 &7■ Fall Damage: &f<plus>{value}%'
+gravity: '&3 &7■ Force of Gravity: &f<plus>{value}%'
+jump-strength: '&3 &7■ Jump Strength: &f<plus>{value}'
+max-absorption: '&3 &7■ Max Absorption: &f<plus>{value}'
+safe-fall-distance: '&3 &7■ Safe Fall Distance: &f<plus>{value}'
+scale: '&3 &7■ Size: &f<plus>{value}%'
+step-height: '&3 &7■ Smooth Walking: &f<plus>{value}'
 
 # Extra Options
 perm-effects: '&3 &7■ Permanent &f{effect}'

@@ -18,7 +18,7 @@ import java.util.ArrayList;
  * @deprecated Merge with other Hide- stats
  */
 @Deprecated
-@VersionDependant(minor = 20)
+@VersionDependant(version = {1, 20})
 public class HideTrim extends BooleanStat {
     public HideTrim() {
         super("HIDE_ARMOR_TRIM", Material.LEATHER_CHESTPLATE, "Hide Armor Trim", new String[]{"Hides armor trim from item lore."}, new String[]{"armor", "skin"});
