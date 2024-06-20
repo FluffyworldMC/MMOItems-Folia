@@ -9,6 +9,7 @@ import org.bukkit.ChatColor;
 
 public class NewItemEdition implements Edition {
     private final ItemBrowser inv;
+    private boolean successful;
 
     public NewItemEdition(ItemBrowser inv) {
         this.inv = inv;
@@ -24,8 +25,8 @@ public class NewItemEdition implements Edition {
         inv.getPlayer().closeInventory();
 
         inv.getPlayer().sendMessage(ChatColor.YELLOW + "" + ChatColor.STRIKETHROUGH + "-----------------------------------------------------");
-        inv.getPlayer().sendMessage(MMOItems.plugin.getPrefix() + "Write in the chat, the id of the new item.");
-        inv.getPlayer().sendMessage(MMOItems.plugin.getPrefix() + "Type 'cancel' to abort editing.");
+        inv.getPlayer().sendMessage(MMOItems.plugin.getPrefix() + "Write in the chat the ID of the new item.");
+        inv.getPlayer().sendMessage(MMOItems.plugin.getPrefix() + "Type 'cancel' to abort.");
 
         // Default chat edition feature
         new ChatEdition(this);
@@ -34,16 +35,12 @@ public class NewItemEdition implements Edition {
 
     @Override
     public boolean processInput(String input) {
-        if (input.equals("cancel"))
-            return true;
-
-        Bukkit.dispatchCommand(inv.getPlayer(),
+        return successful = Bukkit.dispatchCommand(inv.getPlayer(),
                 "mmoitems create " + inv.getType().getId() + " " + input.toUpperCase().replace(" ", "_").replace("-", "_"));
-        return true;
     }
 
     @Override
     public boolean shouldGoBack() {
-        return false;
+        return !successful;
     }
 }
