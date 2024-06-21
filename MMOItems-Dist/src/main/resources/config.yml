@@ -3,7 +3,7 @@ config-version: 8
 
 # Notifies players with the 'mmoitems.update-notify' perm node when
 # they join the server if a new update is available for download.
-# Requires /reload when changed.
+# Changes apply on server restart.
 update-notify: true
 
 # Enable/disable the plugin iterating over the whole player inventory
@@ -68,7 +68,7 @@ default:
     range: 16
     recoil: 0.1
 
-# Restart server when changing this option
+# Changes apply on server restart.
 dropped-items:
 
     # Items glow based on their tier
@@ -375,7 +375,7 @@ item-revision:
 # Offset is the distance traveled on X and Y coordinates
 # Height is the Y velocity coordinate. Lootsplosions
 # only trigger with MythicMobs monsters.
-# Requires a SERVER reload when changed.
+# Changes apply on server restart.
 lootsplosion:
     enabled: true
     color: true
