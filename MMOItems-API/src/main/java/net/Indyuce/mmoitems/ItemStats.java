@@ -25,6 +25,7 @@ public class ItemStats {
             NAME = new DisplayName(),
             LORE = new Lore(),
             NBT_TAGS = new NBTTags(),
+            STACK_SIZE = new StackSize(),
             LORE_FORMAT = new LoreFormat(),
             TOOLTIP = new TooltipStat(),
 
@@ -200,7 +201,7 @@ public class ItemStats {
             DOWNGRADE_ON_DEATH_CHANCE = new DoubleStat("DEATH_DOWNGRADE_CHANCE", Material.SKELETON_SKULL, "Death Downgrade Chance", new String[]{"Probability that an item with &cDowngrade ", "&con Death&7 will be downgraded when the", "player dies. ", "", "Exceeding 100% will for sure downgrade", "one item, and roll again to downgrade", "another (with the excess probability).", "&6The same item wont be downgraded twice."}, new String[]{"equipment"}, false),
 
     // Unique Item Stats
-            DYE_COLOR = new DyeColor(),
+    DYE_COLOR = new DyeColor(),
             HIDE_DYE = new HideDye(),
             TRIM_MATERIAL = new TrimMaterialStat(),
             TRIM_PATTERN = new TrimPatternStat(),
