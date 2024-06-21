@@ -25,7 +25,7 @@ public class ItemStats {
             NAME = new DisplayName(),
             LORE = new Lore(),
             NBT_TAGS = new NBTTags(),
-            STACK_SIZE = new StackSize(),
+            MAX_STACK_SIZE = new MaxStackSize(),
             LORE_FORMAT = new LoreFormat(),
             TOOLTIP = new TooltipStat(),
 
