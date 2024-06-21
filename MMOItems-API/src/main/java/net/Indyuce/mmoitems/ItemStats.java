@@ -120,7 +120,7 @@ public class ItemStats {
             TWO_HANDED = new BooleanStat("TWO_HANDED", Material.IRON_INGOT, "Two Handed", new String[]{"If set to true, a player will be", "significantly slower if holding two", "items, one being Two Handed."}, new String[]{"handheld"}),
             REQUIRED_BIOMES = new RequiredBiomes(),
             DROP_ON_DEATH = new DisableDeathDrop(),
-            DURABILITY_BAR = new DurabilityBar(),
+            HIDE_DURABILITY_BAR = new HideDurabilityBar(),
 
     // Extra Attributes (1.20.2+)
     MAX_ABSORPTION = new MaxAbsorption(),
