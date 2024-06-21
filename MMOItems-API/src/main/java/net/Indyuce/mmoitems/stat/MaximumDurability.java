@@ -27,7 +27,7 @@ import org.jetbrains.annotations.NotNull;
  */
 public class MaximumDurability extends DoubleStat implements ItemRestriction, GemStoneStat, Upgradable {
     public MaximumDurability() {
-        super("MAX_DURABILITY", Material.SHEARS, "Maximum Durability", new String[]{"The amount of uses before your", "item becomes unusable/breaks."}, new String[]{"!block", "all"});
+        super("MAX_DURABILITY", Material.SHEARS, "Maximum Custom Durability", new String[]{"The amount of uses before your", "item becomes unusable/breaks."}, new String[]{"!block", "all"});
     }
 
     @Override

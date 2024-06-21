@@ -28,7 +28,7 @@ public class MaxStackSize extends DoubleStat implements GemStoneStat {
         // Edit meta
         item.getMeta().setMaxStackSize((int) Math.max(1, Math.min(99, data.getValue())));
 
-        // Apply Custom Model Data
+        // Save in NBT
         item.addItemTag(getAppliedNBT(data));
     }
 

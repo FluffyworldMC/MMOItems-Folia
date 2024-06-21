@@ -6,8 +6,6 @@ import net.Indyuce.mmoitems.api.item.build.ItemStackBuilder;
 import net.Indyuce.mmoitems.api.item.mmoitem.ReadMMOItem;
 import net.Indyuce.mmoitems.api.util.NumericStatFormula;
 import net.Indyuce.mmoitems.stat.data.DoubleData;
-import net.Indyuce.mmoitems.stat.data.random.RandomStatData;
-import net.Indyuce.mmoitems.stat.data.type.StatData;
 import net.Indyuce.mmoitems.stat.type.DoubleStat;
 import net.Indyuce.mmoitems.stat.type.GemStoneStat;
 import org.bukkit.Material;
@@ -28,7 +26,7 @@ import java.util.ArrayList;
  */
 public class ItemDamage extends DoubleStat implements GemStoneStat {
     public ItemDamage() {
-        super("ITEM_DAMAGE", Material.FISHING_ROD, "Item Damage",
+        super("ITEM_DAMAGE", Material.FISHING_ROD, "Base Item Damage",
                 new String[]{"Default item damage. This does &cNOT", "impact the item's max durability."}, new String[]{"!block", "all"});
     }
 

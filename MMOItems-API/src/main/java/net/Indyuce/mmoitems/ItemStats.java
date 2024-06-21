@@ -21,6 +21,7 @@ public class ItemStats {
             ITEM_DAMAGE = new ItemDamage(),
             CUSTOM_MODEL_DATA = new CustomModelData(),
             MAX_DURABILITY = new MaximumDurability(),
+            MAX_ITEM_DAMAGE = new MaxItemDamage(),
             WILL_BREAK = new LostWhenBroken(),
             NAME = new DisplayName(),
             LORE = new Lore(),
