@@ -132,7 +132,7 @@ public class PlayerListener implements Listener {
                 return;
             }
 
-            final ProjectileMetadata proj = ProjectileMetadata.create(playerData.getStats().newTemporary(EquipmentSlot.fromBukkit(item.getSlot())), ProjectileType.TRIDENT, event.getEntity());
+            final ProjectileMetadata proj = ProjectileMetadata.create(playerData.getMMOPlayerData(), EquipmentSlot.fromBukkit(item.getSlot()), ProjectileType.TRIDENT, event.getEntity());
             proj.setSourceItem(nbtItem);
             proj.setCustomDamage(true);
         }
