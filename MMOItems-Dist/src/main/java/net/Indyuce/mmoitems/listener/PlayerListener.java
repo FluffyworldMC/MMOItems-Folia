@@ -81,11 +81,6 @@ public class PlayerListener implements Listener {
             final ItemStack item = iterator.next();
             final NBTItem nbt = NBTItem.get(item);
 
-            /*
-             * Not a perfect check but it's very sufficient and so we avoid
-             * using a JsonParser followed by map checkups in the SoulboundData
-             * constructor
-             */
             if (nbt.getBoolean("MMOITEMS_DISABLE_DEATH_DROP") || (MMOItems.plugin.getLanguage().keepSoulboundOnDeath && MMOUtils.isSoulboundTo(nbt, player))) {
                 iterator.remove();
                 soulboundInfo.registerItem(item);

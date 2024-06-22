@@ -125,12 +125,15 @@ soulbound:
         base: 1
         per-lvl: 1
 
-    # Whether or not soulbound items should be
+    # Whether soulbound items should be
     # kept when a player dies.
     keep-on-death: true
 
-    # Whether or not soulbound item can be
-    # dropped by the player
+    # [Experimental feature]
+    # When toggled off, players cannot drop or take
+    # Soulbound items away from their inventory.
+    # Requires `keep-on-death` enabled.
+    # Changes apply on server restart.
     can-drop: true
 
 # Enable, disable, and customize the weapon effects here.

@@ -36,6 +36,11 @@ public class MMOUtils {
         return particle.getDataType() == Particle.DustOptions.class;
     }
 
+    /**
+     * Optimized Soulbound check based on the fact that the
+     * compressed item Soulbound data contains only one UUID,
+     * the target player's UUID, sparing one Json parse pass.
+     */
     public static boolean isSoulboundTo(@NotNull NBTItem item, @NotNull Player player) {
         final @Nullable String foundNbt = item.getString("MMOITEMS_SOULBOUND");
         return foundNbt != null && foundNbt.contains(player.getUniqueId().toString());
