@@ -216,11 +216,11 @@
             <scope>provided</scope>
             <optional>true</optional>
         </dependency>
-        <!-- SkillAPI -->
+        <!-- Fabled -->
         <dependency>
-            <groupId>com.github.Eniripsa96</groupId>
-            <artifactId>SkillAPI</artifactId>
-            <version>master</version>
+            <groupId>studio.magemonkey</groupId>
+            <artifactId>fabled</artifactId>
+            <version>1.0.0</version>
             <scope>provided</scope>
             <optional>true</optional>
         </dependency>

@@ -22,7 +22,7 @@ locked-skins: true
 # Available plugins:
 # - MMOCORE (level, class, mana, stamina)
 # - HEROES (level, class, mana, stamina)
-# - SKILLAPI or PROSKILLAPI (level, class, mana)
+# - FABLED (level, class, mana)
 # - RPGPLAYERLEVELING (level, mana, power)
 # - RACESANDCLASSES (level, class, mana)
 # - BATTLELEVELS (level)

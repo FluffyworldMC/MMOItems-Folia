@@ -232,7 +232,7 @@ public class ItemStackBuilder {
          */
         JsonArray array = new JsonArray();
         event.getParsedLore().forEach(array::add);
-        if (array.size() != 0) tags.add(new ItemTag("MMOITEMS_DYNAMIC_LORE", array.toString()));
+        if (!array.isEmpty()) tags.add(new ItemTag("MMOITEMS_DYNAMIC_LORE", array.toString()));
 
         /*
          * This tag is added to entirely override default vanilla item attribute
