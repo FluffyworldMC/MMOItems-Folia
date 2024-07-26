@@ -1,5 +1,6 @@
 package net.Indyuce.mmoitems;
 
+import io.lumine.mythic.lib.UtilityMethods;
 import io.lumine.mythic.lib.api.item.NBTItem;
 import io.lumine.mythic.lib.api.util.ui.FriendlyFeedbackMessage;
 import io.lumine.mythic.lib.api.util.ui.FriendlyFeedbackProvider;
@@ -43,7 +44,6 @@ import org.apache.commons.lang.Validate;
 import org.bukkit.Bukkit;
 import org.bukkit.ChatColor;
 import org.bukkit.command.ConsoleCommandSender;
-import org.bukkit.enchantments.Enchantment;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.HandlerList;
@@ -270,9 +270,7 @@ public class MMOItems extends MMOPlugin {
         DeathItemsHandler.getActive().forEach(DeathItemsHandler::dropItems);
 
         // Close inventories
-        for (Player player : Bukkit.getOnlinePlayers())
-            if (player.getOpenInventory() != null && player.getOpenInventory().getTopInventory().getHolder() instanceof PluginInventory)
-                player.closeInventory();
+        UtilityMethods.closeOpenViewsOfType(PluginInventory.class);
 
         // WorldGen
         this.worldGenManager.unload();
