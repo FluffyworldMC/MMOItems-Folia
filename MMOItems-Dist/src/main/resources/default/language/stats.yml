@@ -148,7 +148,7 @@ additional-dexterity: '&3 &7■ Extra Dexterity: &f<plus>{value}'
 additional-strength: '&3 &7■ Extra Strength: &f<plus>{value}'
 additional-intelligence: '&3 &7■ Extra Intelligence: &f<plus>{value}'
 
-# Professions
+# MMOCore Professions
 profession-alchemy: '&eRequires Alchemy Lvl {value}'
 profession-enchanting: '&eRequires Enchanting Lvl {value}'
 profession-farming: '&eRequires Farming Lvl {value}'
@@ -157,6 +157,9 @@ profession-mining: '&eRequires Mining Lvl {value}'
 profession-smelting: '&eRequires Smelting Lvl {value}'
 profession-smithing: '&eRequires Smithing Lvl {value}'
 profession-woodcutting: '&eRequires Woodcutting Lvl {value}'
+
+# Heroes stats
+required-secondary-hero-level: '&eRequires 2nd Hero Lvl {value}'
 
 # Elemental Stat Formats
 element:

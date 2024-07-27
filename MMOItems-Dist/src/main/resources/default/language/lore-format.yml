@@ -13,6 +13,7 @@ lore-format:
   - '{bar}'
   - '#required-class#'
   - '#required-level#'
+  - '#required-secondary-hero-level#' # Heroes secondary hero level req
   - '#required-dexterity#' # MMOCore attribute requirements
   - '#required-strength#'
   - '#required-intelligence#'
@@ -114,7 +115,7 @@ lore-format:
   - '#additional-strength#'
   - '#additional-intelligence#'
   - '#additional-experience#'
-  - '#additional-experience-alchemy#'
+  - '#additional-experience-alchemy#' # MMOCore additional profession exp stats
   - '#additional-experience-enchanting#'
   - '#additional-experience-farming#'
   - '#additional-experience-fishing#'
