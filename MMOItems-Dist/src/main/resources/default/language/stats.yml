@@ -149,14 +149,14 @@ additional-strength: '&3 &7■ Extra Strength: &f<plus>{value}'
 additional-intelligence: '&3 &7■ Extra Intelligence: &f<plus>{value}'
 
 # Professions
-profession-alchemy: '&eAlchemy Level: &c{value}'
-profession-enchanting: '&eEnchanting Level: &c{value}'
-profession-farming: '&eFarming Level: &c{value}'
-profession-fishing: '&eFishing Level: &c{value}'
-profession-mining: '&eMining Level: &c{value}'
-profession-smelting: '&eSmelting Level: &c{value}'
-profession-smithing: '&eSmithing Level: &c{value}'
-profession-woodcutting: '&eWoodcutting Level: &c{value}'
+profession-alchemy: '&eRequires Alchemy Lvl {value}'
+profession-enchanting: '&eRequires Enchanting Lvl {value}'
+profession-farming: '&eRequires Farming Lvl {value}'
+profession-fishing: '&eRequires Fishing Lvl {value}'
+profession-mining: '&eRequires Mining Lvl {value}'
+profession-smelting: '&eRequires Smelting Lvl {value}'
+profession-smithing: '&eRequires Smithing Lvl {value}'
+profession-woodcutting: '&eRequires Woodcutting Lvl {value}'
 
 # Elemental Stat Formats
 element:
