@@ -26,7 +26,7 @@ public class LanguageFile extends ConfigFile {
         if (found == null) {
             change = true;
             getConfig().set(path, found = defaultTranslation.get());
-            MMOItems.plugin.getLogger().log(Level.WARNING, "Could not find translation for '" + path + "', generating it");
+            MMOItems.plugin.getLogger().log(Level.SEVERE, "Could not find translation for '" + path + "', generating it");
         }
 
         return found;

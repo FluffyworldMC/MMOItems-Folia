@@ -110,7 +110,7 @@ public class MMOItems extends MMOPlugin {
                 new WorldEditSupport();
                 getLogger().log(Level.INFO, "Hooked onto WorldEdit");
             } catch (Exception exception) {
-                getLogger().log(Level.WARNING, "Could not initialize support with WorldEdit 7: ", exception);
+                getLogger().log(Level.SEVERE, "Could not initialize support with WorldEdit 7: ", exception);
             }
         });
 
@@ -232,7 +232,7 @@ public class MMOItems extends MMOPlugin {
                     try {
                         new MMOItemsRewardTypes().register();
                     } catch (NullPointerException ignored) {
-                        getLogger().log(Level.WARNING, "Could not Hook onto BossShopPro");
+                        getLogger().log(Level.SEVERE, "Could not Hook onto BossShopPro");
                     }
                 }
             }).runTaskLater(this, 1L);
@@ -347,7 +347,7 @@ public class MMOItems extends MMOPlugin {
                     }
 
                 } catch (Exception exception) {
-                    MMOItems.plugin.getLogger().log(Level.WARNING, "Could not initialize RPG plugin compatibility with " + enumPlugin.getName() + ":");
+                    MMOItems.plugin.getLogger().log(Level.SEVERE, "Could not initialize RPG plugin compatibility with " + enumPlugin.getName() + ":");
                     exception.printStackTrace();
                 }
 
