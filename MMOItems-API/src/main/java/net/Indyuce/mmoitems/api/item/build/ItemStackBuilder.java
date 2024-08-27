@@ -130,9 +130,8 @@ public class ItemStackBuilder {
          * Enchantment data must never be clear and lack history. This is
          * the basis for when an item is 'old'
          */
-        if (!builtMMOItem.hasData(ItemStats.ENCHANTS)) {
-            builtMMOItem.setData(ItemStats.ENCHANTS, ItemStats.ENCHANTS.getClearStatData());
-        }
+        builtMMOItem.computeData(ItemStats.ENCHANTS);
+        builtMMOItem.computeStatHistory(ItemStats.ENCHANTS);
         //GEM// else {MMOItems.log("\u00a73 -?- \u00a77Apparently found enchantment data \u00a7b" + (mmoitem.getData(ItemStats.ENCHANTS) == null ? "null" : ((EnchantListData) mmoitem.getData(ItemStats.ENCHANTS)).getEnchants().size())); }
 
         /*
@@ -140,9 +139,8 @@ public class ItemStackBuilder {
          * through non-MMOItems supported sources, the name can be changed in
          * an anvil, so the very original name must be saved.
          */
-        if (!builtMMOItem.hasData(ItemStats.NAME))
-            builtMMOItem.setData(ItemStats.NAME, ItemStats.NAME.getClearStatData());
-        builtMMOItem.computeStatHistory(ItemStats.NAME); // Ignore result
+        builtMMOItem.computeData(ItemStats.NAME);
+        builtMMOItem.computeStatHistory(ItemStats.NAME);
 
         // For every stat within this item
         for (ItemStat stat : builtMMOItem.getStats())
