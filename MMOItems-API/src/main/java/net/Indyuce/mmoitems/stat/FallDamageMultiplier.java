@@ -1,14 +1,17 @@
 package net.Indyuce.mmoitems.stat;
 
+import net.Indyuce.mmoitems.stat.annotation.VersionDependant;
 import net.Indyuce.mmoitems.stat.type.DoubleStat;
-import net.Indyuce.mmoitems.util.VersionDependant;
 import org.bukkit.Material;
 
 @VersionDependant(version = {1, 20, 5})
 public class FallDamageMultiplier extends DoubleStat {
     public FallDamageMultiplier() {
-        super("FALL_DAMAGE_MULTIPLIER", Material.DAMAGED_ANVIL,
-                "Fall Damage Multiplier", new String[]{"Increases fall damage by a certain %.", "Player's default is set to 100%"});
+        super("FALL_DAMAGE_MULTIPLIER",
+                Material.DAMAGED_ANVIL,
+                "Fall Damage Multiplier",
+                "Multiply overall fall damage amount. Default is 1, and the valid range is from 0 to 100."
+        );
     }
 
     @Override

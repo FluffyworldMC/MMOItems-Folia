@@ -175,11 +175,10 @@ SNEAKY_DAGGER:
     material: STONE_SWORD
     name: §8§lSneaky Dagger
     lore:
-      - §7This dagger is very sneaky.
-      - §8§oWhat dagger?
+      - '&7&oUse it to sneak behind your target''s back!'
     tier: UNCOMMON
-    attack-damage: 5.0
-    attack-speed: 2.2
+    attack-damage: 11.0
+    attack-speed: 0.9
     critical-strike-chance:
       base: 9.0
       scale: 0.1
@@ -197,3 +196,4 @@ SNEAKY_DAGGER:
         mode: ATTACK
         cooldown: 3.0
         extra: 50.0
+    sneaking-speed: 2.0

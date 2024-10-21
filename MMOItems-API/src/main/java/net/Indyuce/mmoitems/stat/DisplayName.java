@@ -24,7 +24,10 @@ import java.util.ArrayList;
 public class DisplayName extends StringStat implements GemStoneStat {
 
     public DisplayName() {
-        super("NAME", Material.OAK_SIGN, "Display Name", new String[]{"The item display name."},
+        super("NAME",
+                Material.NAME_TAG,
+                "Display Name",
+                new String[]{"The item display name."},
                 new String[0]);
     }
 

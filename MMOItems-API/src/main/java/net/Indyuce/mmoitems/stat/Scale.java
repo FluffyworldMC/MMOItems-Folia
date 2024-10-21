@@ -1,13 +1,18 @@
 package net.Indyuce.mmoitems.stat;
 
+import net.Indyuce.mmoitems.stat.annotation.HasCategory;
 import net.Indyuce.mmoitems.stat.type.DoubleStat;
-import net.Indyuce.mmoitems.util.VersionDependant;
+import net.Indyuce.mmoitems.stat.annotation.VersionDependant;
 import org.bukkit.Material;
 
+@HasCategory(cat = "vanilla_attribute")
 @VersionDependant(version = {1, 20, 5})
 public class Scale extends DoubleStat {
     public Scale() {
-        super("SCALE", Material.STONE, "Scale", new String[]{"Increases player size.", "Player's default is 1"});
+        super("SCALE",
+                Material.STONE,
+                "Scale",
+                "Allows changing the size of the player to anywhere between 0.0625 and 16 times their default size.");
     }
 
     @Override
