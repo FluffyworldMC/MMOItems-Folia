@@ -29,7 +29,13 @@ public class TrimMaterialStat extends ChooseStat implements GemStoneStat {
         if (!isEnabled()) return;
 
         for (TrimMaterial mat : Registry.TRIM_MATERIAL)
-            addChoices(new StatChoice(mat.getKey().getKey()));
+            addChoices(new StatChoice(mat.getKey().toString()));
+    }
+
+    @Nullable
+    @Override
+    public StatChoice getChoice(String id) {
+        return super.getChoice(TrimPatternStat.fixNamespacedKey(id).toString());
     }
 
     @Override
@@ -49,6 +55,6 @@ public class TrimMaterialStat extends ChooseStat implements GemStoneStat {
         if (!(mmoitem.getNBT().getItem().getItemMeta() instanceof ArmorMeta)) return;
         final ArmorMeta meta = (ArmorMeta) mmoitem.getNBT().getItem().getItemMeta();
         if (!meta.hasTrim()) return;
-        mmoitem.setData(this, new StringData(meta.getTrim().getMaterial().getKey().getKey()));
+        mmoitem.setData(this, new StringData(meta.getTrim().getMaterial().getKey().toString()));
     }
 }
