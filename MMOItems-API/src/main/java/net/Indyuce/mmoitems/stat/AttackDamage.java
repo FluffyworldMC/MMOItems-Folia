@@ -1,9 +1,9 @@
 package net.Indyuce.mmoitems.stat;
 
+import io.lumine.mythic.lib.version.Attributes;
 import net.Indyuce.mmoitems.stat.annotation.HasCategory;
 import net.Indyuce.mmoitems.stat.type.AttackWeaponStat;
 import org.bukkit.Material;
-import org.bukkit.attribute.Attribute;
 
 @HasCategory(cat = "vanilla_attribute")
 public class AttackDamage extends AttackWeaponStat {
@@ -12,6 +12,6 @@ public class AttackDamage extends AttackWeaponStat {
                 Material.IRON_SWORD,
                 "Attack Damage",
                 new String[]{"The amount of damage your weapon deals."},
-                Attribute.GENERIC_ATTACK_DAMAGE);
+                Attributes.ATTACK_DAMAGE);
     }
 }
