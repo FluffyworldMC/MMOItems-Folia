@@ -1,6 +1,7 @@
 package net.Indyuce.mmoitems.listener;
 
 import io.lumine.mythic.lib.version.Sounds;
+import net.Indyuce.mmoitems.api.event.item.VanillaDurabilityDamage;
 import net.Indyuce.mmoitems.api.interaction.util.DurabilityItem;
 import org.bukkit.Material;
 import org.bukkit.entity.EntityType;
@@ -24,16 +25,22 @@ import java.util.List;
 public class DurabilityListener implements Listener {
 
     /**
-     * Handles durability for ANY damageable items.
+     * Bukkit-MMOItems interface
+     * <p>
+     * Handles durability loss for ANY damageable items.
      */
     @EventHandler(ignoreCancelled = true)
     public void itemDamage(PlayerItemDamageEvent event) {
-        final DurabilityItem item = new DurabilityItem(event.getPlayer(), event.getItem());
-        if (!item.isValid())
-            return;
+
+        // Ignore events called by MMOItems
+        if (event instanceof VanillaDurabilityDamage) return;
+
+        // Only apply to custom durability
+        final DurabilityItem item = DurabilityItem.custom(event.getPlayer(), event.getItem());
+        if (item == null) return;
 
         // Calculate item durability loss
-        item.decreaseDurability(event.getDamage());
+        item.onDurabilityDecrease(event.getDamage());
 
         /*
          * If the item is broken and if it is meant to be lost when broken,
@@ -42,11 +49,10 @@ public class DurabilityListener implements Listener {
         final ItemStack newVersion = item.toItem();
         if (newVersion == null) {
             event.setDamage(999);
-            return;
+        } else {
+            event.setCancelled(true);
+            event.getItem().setItemMeta(newVersion.getItemMeta());
         }
-
-        event.setCancelled(true);
-        event.getItem().setItemMeta(newVersion.getItemMeta());
     }
 
     private static final List<DamageCause> IGNORED_CAUSES = Arrays.asList(DamageCause.DROWNING, DamageCause.SUICIDE, DamageCause.FALL, DamageCause.VOID,
@@ -86,16 +92,22 @@ public class DurabilityListener implements Listener {
         handleUndamageableItem(item, player, EquipmentSlot.HAND, 1);
     }
 
+    /**
+     * Bukkit-MMOItems interface
+     * <p>
+     * Enables Mending event to work on custom-durability items.
+     */
     @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true)
     public void mendEvent(PlayerItemMendEvent event) {
 
         // Useless repair amount
         if (event.getRepairAmount() <= 0) return;
 
-        final DurabilityItem durItem = new DurabilityItem(event.getPlayer(), event.getItem());
-        if (durItem.isValid()) {
-            event.getItem().setItemMeta(durItem.addDurability(event.getRepairAmount()).toItem().getItemMeta());
-            event.setCancelled(true);
+        DurabilityItem durItem = DurabilityItem.custom(null, event.getItem());
+        if (durItem != null) {
+            event.setCancelled(true); // Cancel event
+            durItem.addDurability(event.getRepairAmount()); // Mend
+            durItem.updateInInventory(); // Update inventory
         }
     }
 
@@ -104,12 +116,8 @@ public class DurabilityListener implements Listener {
      * which are not breakable hence the {@link Material#getMaxDurability()}
      */
     private void handleUndamageableItem(ItemStack stack, Player player, EquipmentSlot slot, int damage) {
-        if (stack.getType().getMaxDurability() != 0)
-            return;
-
-        final DurabilityItem item = new DurabilityItem(player, stack);
-        if (!item.isValid())
-            return;
+        final DurabilityItem item = DurabilityItem.custom(player, stack);
+        if (item == null) return;
 
         item.decreaseDurability(damage);
 
@@ -124,6 +132,7 @@ public class DurabilityListener implements Listener {
     }
 
     private boolean hasItem(Player player, EquipmentSlot slot) {
-        return player.getInventory().getItem(slot) != null && player.getInventory().getItem(slot).getType() != Material.AIR;
+        ItemStack found = player.getInventory().getItem(slot);
+        return found != null && found.getType() != Material.AIR;
     }
 }

@@ -3,12 +3,12 @@ package net.Indyuce.mmoitems.listener;
 import io.lumine.mythic.lib.MythicLib;
 import io.lumine.mythic.lib.api.item.NBTItem;
 import net.Indyuce.mmoitems.MMOItems;
+import net.Indyuce.mmoitems.api.interaction.util.CustomDurabilityItem;
 import net.Indyuce.mmoitems.api.interaction.util.DurabilityItem;
 import org.bukkit.Keyed;
 import org.bukkit.entity.ArmorStand;
 import org.bukkit.entity.LivingEntity;
 import org.bukkit.entity.Player;
-import org.bukkit.event.Event;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
@@ -33,14 +33,15 @@ import org.bukkit.inventory.ItemStack;
 public class DisableInteractions implements Listener {
 
     @EventHandler(ignoreCancelled = true)
-    public void itemDropping(PlayerDropItemEvent event){
+    public void itemDropping(PlayerDropItemEvent event) {
         ItemStack itemStack = event.getItemDrop().getItemStack();
 
-        if (isDisabled(NBTItem.get(itemStack),"drop")){
+        if (isDisabled(NBTItem.get(itemStack), "drop")) {
             event.setCancelled(true);
         }
 
     }
+
     @EventHandler
     public void anvilInteractions(InventoryClickEvent event) {
         Inventory inv = event.getClickedInventory();
@@ -161,11 +162,13 @@ public class DisableInteractions implements Listener {
         if (!(event.getEntity() instanceof Player))
             return;
 
-        DurabilityItem durItem = new DurabilityItem(((Player) event.getEntity()).getPlayer(), event.getBow());
+        DurabilityItem durItem = DurabilityItem.custom(((Player) event.getEntity()).getPlayer(), event.getBow());
+        if (durItem != null) {
 
-        // Cannot shoot a broken bow
-        if (durItem.isBroken())
-            event.setCancelled(true);
+            // Cannot shoot a broken bow
+            if (durItem.isBroken())
+                event.setCancelled(true);
+        }
 
         Player player = (Player) event.getEntity();
         int arrowSlot = firstArrow(player);
@@ -183,7 +186,7 @@ public class DisableInteractions implements Listener {
             event.setCancelled(true);
     }
 
-    @EventHandler(priority =  EventPriority.LOW)
+    @EventHandler(priority = EventPriority.LOW)
     public void attackInteractions(EntityDamageByEntityEvent event) {
         if (event.getDamage() == 0 || event.getCause() != EntityDamageEvent.DamageCause.ENTITY_ATTACK || !(event.getEntity() instanceof LivingEntity)
                 || !(event.getDamager() instanceof Player) || event.getEntity().hasMetadata("NPC") || event.getDamager().hasMetadata("NPC"))
@@ -191,15 +194,17 @@ public class DisableInteractions implements Listener {
         Player player = (Player) event.getDamager();
         ItemStack item = player.getInventory().getItemInMainHand();
 
-        DurabilityItem durItem = new DurabilityItem(player, item);
+        DurabilityItem durItem = DurabilityItem.custom(player, item);
+        if (durItem != null) {
 
-        // If weapon is broken don't do damage
-        if (durItem.isBroken())
-            event.setCancelled(true);
+            // If weapon is broken don't do damage
+            if (durItem.isBroken())
+                event.setCancelled(true);
 
-        // Prevent unidentified weapons from being used
-        if (durItem.getNBTItem().hasTag("MMOITEMS_UNIDENTIFIED_ITEM"))
-            event.setCancelled(true);
+            // Prevent unidentified weapons from being used
+            if (durItem.getNBTItem().hasTag("MMOITEMS_UNIDENTIFIED_ITEM"))
+                event.setCancelled(true);
+        }
     }
 
     private int firstArrow(Player player) {
