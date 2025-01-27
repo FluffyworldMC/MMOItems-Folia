@@ -10,6 +10,7 @@ import io.lumine.mythic.lib.skill.trigger.TriggerType;
 import io.lumine.mythic.lib.util.annotation.BackwardsCompatibility;
 import io.lumine.mythic.lib.version.Attributes;
 import io.lumine.mythic.lib.version.VPotionEffectType;
+import net.Indyuce.mmoitems.ItemStats;
 import net.Indyuce.mmoitems.MMOItems;
 import net.Indyuce.mmoitems.api.Type;
 import org.apache.commons.lang.Validate;
@@ -173,26 +174,10 @@ public class MMOUtils {
         if (item == null || item.getType() == Material.AIR) return 0;
 
         final NBTItem nbt = NBTItem.get(item);
-        if (nbt.hasTag("MMOITEMS_PICKAXE_POWER")) return nbt.getInteger("MMOITEMS_PICKAXE_POWER");
+        int nbtPickaxePower = nbt.getInteger(ItemStats.PICKAXE_POWER.getNBTPath());
+        if (nbtPickaxePower > 0) return nbtPickaxePower;
 
-        switch (item.getType().name()) {
-            case "WOODEN_PICKAXE":
-            case "WOOD_PICKAXE":
-                return 5;
-            case "STONE_PICKAXE":
-                return 10;
-            case "GOLDEN_PICKAXE":
-            case "GOLD_PICKAXE":
-                return 15;
-            case "IRON_PICKAXE":
-                return 20;
-            case "DIAMOND_PICKAXE":
-                return 25;
-            case "NETHERITE_PICKAXE":
-                return 30;
-            default:
-                return 0;
-        }
+        return MMOItems.plugin.getLanguage().getDefaultPickaxePower(item);
     }
 
     /**

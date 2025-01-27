@@ -16,6 +16,7 @@ import org.bukkit.Material;
 import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.configuration.file.FileConfiguration;
 import org.bukkit.configuration.file.YamlConfiguration;
+import org.bukkit.inventory.ItemStack;
 import org.bukkit.potion.PotionEffectType;
 import org.jetbrains.annotations.NotNull;
 
@@ -47,6 +48,7 @@ public class ConfigManager implements Reloadable {
     public ReforgeOptions revisionOptions, gemRevisionOptions, phatLootsOptions;
     public final List<String> opStats = new ArrayList<>();
     public String itemTypeLoreTag, gemStoneLoreTag, defaultTierName;
+    private final Map<Material, Integer> defaultPickaxePower = new HashMap<>();
 
     public ConfigManager() {
         mkdir("layouts");
@@ -216,11 +218,25 @@ public class ConfigManager implements Reloadable {
         final ConfigFile items = new ConfigFile("/language", "items");
         for (ConfigItem item : ConfigItems.values)
             item.update(items.getConfig().getConfigurationSection(item.getId()));
+
+        // Default pickaxe power for vanilla/MI items
+        for (String key : MMOItems.plugin.getConfig().getConfigurationSection("default-pickaxe-power").getKeys(false))
+            try {
+                Material mat = Material.valueOf(UtilityMethods.enumName(key));
+                int pickPower = MMOItems.plugin.getConfig().getInt("default-pickaxe-power." + key);
+                defaultPickaxePower.put(mat, pickPower);
+            } catch (Exception exception) {
+                MMOItems.plugin.getLogger().log(Level.WARNING, String.format("Could not load pickaxe power for '%s': %s", key, exception.getMessage()));
+            }
+    }
+
+    public int getDefaultPickaxePower(@NotNull ItemStack item) {
+        return defaultPickaxePower.getOrDefault(item.getType(), 0);
     }
 
     /**
      * @return Can this block material be broken by tool mechanics
-     * like 'Bouncing Crack'
+     *         like 'Bouncing Crack'
      */
     public boolean isBlacklisted(@NotNull Material material) {
         return MMOItems.plugin.getConfig().getStringList("block-blacklist").contains(material.name());
