@@ -463,7 +463,6 @@ public class EditableCraftingStationView extends EditableInventory {
             updateData();
 
             // Refresh crafting queue
-            // TODO test crafting queue
             registerRepeatingTask(open -> {
                 InventoryItem found = getByFunction("queued_item");
                 if (found != null) displayItem(open, found);
@@ -519,7 +518,7 @@ public class EditableCraftingStationView extends EditableInventory {
         }
 
         @Nullable
-        private CheckedRecipe getRecipe(@NotNull String id) {
+        public CheckedRecipe getRecipe(@NotNull String id) {
             for (CheckedRecipe info : recipes)
                 if (info.getRecipe().getId().equals(id))
                     return info;

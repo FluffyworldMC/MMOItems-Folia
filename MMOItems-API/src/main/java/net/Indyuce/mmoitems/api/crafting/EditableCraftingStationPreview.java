@@ -24,6 +24,7 @@ import org.jetbrains.annotations.Nullable;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.function.Function;
 
 public class EditableCraftingStationPreview extends EditableInventory {
@@ -115,9 +116,14 @@ public class EditableCraftingStationPreview extends EditableInventory {
         }
 
         @Override
-        public void onClick(@NotNull Generated generated, @NotNull InventoryClickEvent inventoryClickEvent) {
-            generated.previousInventory.processRecipe(generated.recipe); // Confirm recipe processing
-            generated.getNavigator().popOpen(); // Go back to previous inventory
+        public void onClick(@NotNull Generated inv, @NotNull InventoryClickEvent inventoryClickEvent) {
+
+            // First re-update the player's inventory
+            // to avoid duplication glitches
+            inv.updateData();
+
+            inv.previousInventory.processRecipe(inv.recipe); // Confirm recipe processing
+            inv.getNavigator().popOpen(); // Go back to previous inventory
         }
     }
 
@@ -141,11 +147,11 @@ public class EditableCraftingStationPreview extends EditableInventory {
     public class Generated extends GeneratedInventory {
         private final EditableCraftingStationView.Generated previousInventory;
         private final PlayerData playerData;
-        private final CheckedRecipe recipe;
+        private final ItemStack recipePreviewItem;
 
         private final List<ItemStack> ingredients = new ArrayList<>();
 
-        private final ItemStack recipePreviewItem;
+        private CheckedRecipe recipe;
 
         public Generated(EditableCraftingStationView.Generated previousInventory, CheckedRecipe recipe, ItemStack recipePreviewItem) {
             super(previousInventory.getNavigator(), EditableCraftingStationPreview.this);
@@ -156,6 +162,12 @@ public class EditableCraftingStationPreview extends EditableInventory {
             this.recipe = recipe;
 
             updateIngredients();
+        }
+
+        public void updateData() {
+            previousInventory.updateData();
+
+            recipe = Objects.requireNonNull(previousInventory.getRecipe(recipe.getRecipe().getId()), "Could not match old recipe");
         }
 
         public void updateIngredients() {
