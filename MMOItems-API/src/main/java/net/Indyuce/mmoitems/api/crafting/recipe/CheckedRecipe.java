@@ -6,7 +6,6 @@ import net.Indyuce.mmoitems.api.crafting.ingredient.CheckedIngredient;
 import net.Indyuce.mmoitems.api.crafting.ingredient.Ingredient;
 import net.Indyuce.mmoitems.api.crafting.ingredient.inventory.IngredientInventory;
 import net.Indyuce.mmoitems.api.player.PlayerData;
-import org.bukkit.inventory.ItemStack;
 
 import java.util.LinkedHashSet;
 import java.util.Set;
@@ -68,10 +67,6 @@ public class CheckedRecipe {
 
 	public boolean allIngredientsHad() {
 		return ingredientsHad;
-	}
-
-	public ItemStack display() {
-		return recipe.display(this);
 	}
 
 	public Set<CheckedCondition> getConditions() {

@@ -16,7 +16,6 @@ import net.Indyuce.mmoitems.api.crafting.MMOItemUIFilter;
 import net.Indyuce.mmoitems.api.crafting.ingredient.inventory.IngredientInventory;
 import net.Indyuce.mmoitems.api.event.PlayerUseCraftingStationEvent;
 import net.Indyuce.mmoitems.api.item.template.MMOItemTemplate;
-import net.Indyuce.mmoitems.api.item.util.ConfigItems;
 import net.Indyuce.mmoitems.api.player.PlayerData;
 import net.Indyuce.mmoitems.api.player.RPGPlayer;
 import net.Indyuce.mmoitems.api.util.message.FFPMMOItems;
@@ -223,8 +222,7 @@ public class CraftingRecipe extends Recipe {
 
     @Override
     public boolean whenUsed(PlayerData data, IngredientInventory inv, CheckedRecipe recipe, CraftingStation station) {
-        if (!data.isOnline())
-            return false;
+        if (!data.isOnline()) return false;
 
         /*
          * If the recipe is instant, take the ingredients off
@@ -247,8 +245,9 @@ public class CraftingRecipe extends Recipe {
                 new SmartGive(data.getPlayer()).give(result);
 
             // Play sound
-            if (!hasOption(RecipeOption.SILENT_CRAFT))
-                data.getPlayer().playSound(data.getPlayer().getLocation(), station.getSound(), 1, 1);
+            if (station.getEditableView().craftSound != null && !hasOption(RecipeOption.SILENT_CRAFT)) {
+                data.getPlayer().playSound(data.getPlayer(), station.getEditableView().craftSound, 1, 1);
+            }
 
             // Recipe was successfully used
             return true;
@@ -264,8 +263,9 @@ public class CraftingRecipe extends Recipe {
             return false;
 
         // Play sound
-        if (!hasOption(RecipeOption.SILENT_CRAFT))
-            data.getPlayer().playSound(data.getPlayer().getLocation(), station.getSound(), 1, 1);
+        if (station.getEditableView().queueAddSound != null && !hasOption(RecipeOption.SILENT_CRAFT)) {
+            data.getPlayer().playSound(data.getPlayer(), station.getEditableView().queueAddSound, 1, 1);
+        }
 
         data.getCrafting().getQueue(station).add(this);
 
@@ -288,11 +288,6 @@ public class CraftingRecipe extends Recipe {
             return false;
         }
         return true;
-    }
-
-    @Override
-    public ItemStack display(CheckedRecipe recipe) {
-        return ConfigItems.CRAFTING_RECIPE_DISPLAY.newBuilder(recipe).build();
     }
 
     @Override

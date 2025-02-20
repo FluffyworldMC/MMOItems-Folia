@@ -1,6 +1,5 @@
 package net.Indyuce.mmoitems;
 
-import io.lumine.mythic.lib.UtilityMethods;
 import io.lumine.mythic.lib.api.item.NBTItem;
 import io.lumine.mythic.lib.api.util.ui.FriendlyFeedbackMessage;
 import io.lumine.mythic.lib.api.util.ui.FriendlyFeedbackProvider;
@@ -35,7 +34,6 @@ import net.Indyuce.mmoitems.comp.rpg.DefaultHook;
 import net.Indyuce.mmoitems.comp.rpg.HeroesHook;
 import net.Indyuce.mmoitems.comp.rpg.McMMOHook;
 import net.Indyuce.mmoitems.comp.rpg.RPGHandler;
-import net.Indyuce.mmoitems.gui.PluginInventory;
 import net.Indyuce.mmoitems.gui.edition.recipe.RecipeTypeListGUI;
 import net.Indyuce.mmoitems.manager.*;
 import net.Indyuce.mmoitems.manager.data.PlayerDataManager;
@@ -69,7 +67,6 @@ public class MMOItems extends MMOPlugin {
     private final TemplateManager templateManager = new TemplateManager();
     private final SkillManager skillManager = new SkillManager();
     private final RecipeManager recipeManager = new RecipeManager();
-    private final LayoutManager layoutManager = new LayoutManager();
     private final TypeManager typeManager = new TypeManager();
     private final ItemManager itemManager = new ItemManager();
     private final PlayerInventoryHandler inventory = new PlayerInventoryHandler();
@@ -184,7 +181,6 @@ public class MMOItems extends MMOPlugin {
         PluginUtils.hookDependencyIfPresent("Vault", true, u -> vaultSupport = new VaultSupport());
 
         getLogger().log(Level.INFO, "Loading crafting stations, please wait..");
-        layoutManager.reload();
         stationRecipeManager.reload();
 
         // This ones are not implementing Reloadable
@@ -269,9 +265,6 @@ public class MMOItems extends MMOPlugin {
         // Drop abandoned items
         DeathItemsHandler.getActive().forEach(DeathItemsHandler::dropItems);
 
-        // Close inventories
-        UtilityMethods.closeOpenViewsOfType(PluginInventory.class);
-
         // WorldGen
         this.worldGenManager.unload();
     }
@@ -286,10 +279,6 @@ public class MMOItems extends MMOPlugin {
 
     public CraftingManager getCrafting() {
         return stationRecipeManager;
-    }
-
-    public LayoutManager getLayouts() {
-        return layoutManager;
     }
 
     public SetManager getSets() {

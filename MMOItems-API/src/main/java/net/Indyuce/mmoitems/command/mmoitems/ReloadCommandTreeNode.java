@@ -65,7 +65,6 @@ public class ReloadCommandTreeNode extends CommandTreeNode {
         MMOItems.plugin.getUpgrades().reload();
         MMOItems.plugin.getWorldGen().reload();
         MMOItems.plugin.getCustomBlocks().reload();
-        MMOItems.plugin.getLayouts().reload();
         MMOItems.plugin.getLore().reload();
         MMOItems.plugin.getTemplates().reload();
         MMOItems.plugin.getStats().reload(true);
@@ -95,7 +94,6 @@ public class ReloadCommandTreeNode extends CommandTreeNode {
     }
 
     public void reloadStations(CommandSender sender) {
-        MMOItems.plugin.getLayouts().reload();
         MMOItems.plugin.getCrafting().reload();
         sender.sendMessage(MMOItems.plugin.getPrefix() + "Successfully reloaded the crafting stations..");
         sender.sendMessage(MMOItems.plugin.getPrefix() + "- " + ChatColor.RED

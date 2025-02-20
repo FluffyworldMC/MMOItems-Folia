@@ -20,6 +20,7 @@ import java.util.List;
 import java.util.stream.Collectors;
 
 // TODO Refactor this mess
+@Deprecated
 public class ConfigItem {
     private final String id;
     @Deprecated
