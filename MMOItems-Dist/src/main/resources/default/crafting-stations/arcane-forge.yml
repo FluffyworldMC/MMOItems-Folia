@@ -63,38 +63,6 @@ recipes:
     ingredients:
       - mmoitem{type=MATERIAL,id=MAGIC_ESSENCE,amount=7,display="Magic Essences"}
       - vanilla{type=LEATHER,amount=4,display="Leather Pieces"}
-  arcane-helm-upgrade:
-    item:
-      type: ARMOR
-      id: ARCANE_HELM
-    conditions:
-      - 'level{level=10}'
-    ingredients:
-      - mmoitem{type=MATERIAL,id=MAGIC_ESSENCE,amount=5,display="Magic Essences"}
-  arcane-chestplate-upgrade:
-    item:
-      type: ARMOR
-      id: ARCANE_CHESTPLATE
-    conditions:
-      - 'level{level=10}'
-    ingredients:
-      - mmoitem{type=MATERIAL,id=MAGIC_ESSENCE,amount=5,display="Magic Essences"}
-  arcane-leggings-upgrade:
-    item:
-      type: ARMOR
-      id: ARCANE_LEGGINGS
-    conditions:
-      - 'level{level=10}'
-    ingredients:
-      - mmoitem{type=MATERIAL,id=MAGIC_ESSENCE,amount=5,display="Magic Essences"}
-  arcane-boots-upgrade:
-    item:
-      type: ARMOR
-      id: ARCANE_BOOTS
-    conditions:
-      - 'level{level=10}'
-    ingredients:
-      - mmoitem{type=MATERIAL,id=MAGIC_ESSENCE,amount=5,display="Magic Essences"}
 
 gui-layout:
   # GUI display name
@@ -198,7 +166,7 @@ gui-layout:
         name: '&6No Recipe'
 
 # You can fully delete this config section if you toggled off the option
-# `enable_right_click_preview``in the previous UI layout configuration.
+# `enable_right_click_preview` in the previous UI layout configuration.
 preview-gui-layout:
   name: 'Preview'
   slots: 45

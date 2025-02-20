@@ -252,7 +252,7 @@ gui-layout:
         name: '&6No Recipe'
 
 # You can fully delete this config section if you toggled off the option
-# `enable_right_click_preview``in the previous UI layout configuration.
+# `enable_right_click_preview` in the previous UI layout configuration.
 preview-gui-layout:
   name: 'Preview'
   slots: 45

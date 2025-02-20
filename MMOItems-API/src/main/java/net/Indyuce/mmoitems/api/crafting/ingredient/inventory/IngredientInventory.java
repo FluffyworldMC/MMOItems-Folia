@@ -57,7 +57,7 @@ public class IngredientInventory {
 		ingredients.add(ingredient.readPlayerIngredient(item));
 	}
 
-	@Nullable
+	@NotNull
 	public CheckedIngredient findMatching(@NotNull Ingredient ingredient) {
 		List<PlayerIngredient> found = new ArrayList<>();
 		if (!ingredients.containsKey(ingredient.getId()))

@@ -17,7 +17,7 @@ public class CheckedRecipe {
     private final List<CheckedCondition> conditions = new ArrayList<>();
     private final List<CheckedIngredient> ingredients = new ArrayList<>();
 
-    private boolean ingredientsHad = true, conditionsMet = true;
+    protected boolean ingredientsHad = true, conditionsMet = true;
 
     /**
      * An instance of CheckedRecipe is created, for every recipe in a crafting

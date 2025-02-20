@@ -133,9 +133,12 @@ public class UpgradingRecipe extends Recipe {
 		private LiveMMOItem mmoitem;
 		private UpgradeData upgradeData;
 
-		public CheckedUpgradingRecipe(Recipe recipe, PlayerData data, IngredientInventory inv) {
-			super(recipe, data, inv);
-		}
+        public CheckedUpgradingRecipe(Recipe recipe, PlayerData data, IngredientInventory inv) {
+            super(recipe, data, inv);
+
+            // Have the upgraded item count as an ingredient
+            if (ingredientsHad && !inv.findMatching(ingredient).isHad()) ingredientsHad = false;
+        }
 
 		public UpgradeData getUpgradeData() {
 			return upgradeData;
