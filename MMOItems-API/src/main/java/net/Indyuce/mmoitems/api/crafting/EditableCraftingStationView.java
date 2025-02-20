@@ -359,7 +359,7 @@ public class EditableCraftingStationView extends EditableInventory {
                 }
 
                 // Lore placeholders
-                newLore.add(currentLine.replace("{time_left}", UtilityMethods.formatDelay(queueItem.getLeft())));
+                newLore.add(currentLine.replace("{time_left}", UtilityMethods.formatDelay(queueItem.getLeft(), true)));
             }
 
             ItemStack item = queueItem.getRecipe().getPreviewItemStack();
