@@ -47,7 +47,6 @@ import org.bukkit.event.EventPriority;
 import org.bukkit.event.HandlerList;
 import org.bukkit.event.Listener;
 import org.bukkit.inventory.ItemStack;
-import org.bukkit.plugin.Plugin;
 import org.bukkit.scheduler.BukkitRunnable;
 import org.jetbrains.annotations.NotNull;
 
@@ -355,7 +354,7 @@ public class MMOItems extends MMOPlugin {
 
         // Unregister old events
         if (getMainRPG() instanceof Listener && isEnabled())
-            HandlerList.unregisterAll((Plugin) getMainRPG());
+            HandlerList.unregisterAll((Listener) getMainRPG());
 
         rpgPlugins.add(0, handler);
         getLogger().log(Level.INFO, "Now using " + handler.getClass().getSimpleName() + " as RPG provider");
