@@ -7,6 +7,22 @@ name: 'Arcane Forge'
 # Must be between 1 and 64.
 max-queue-size: 10
 
+# Optional. Defines a command to open the crafting station UI.
+# Remove this config section to disable.
+#
+# Unless it is some high-end perk, we don't recommend using this,
+# using the `/mi stations open <station> <player>` command from a NPC
+# usually works better from a gameplay perspective.
+command:
+  name: 'arcaneforge'                                   # The command itself
+  description: 'Open the arcane forge'                  # Command description
+  usage: '/arcaneforge'                                 # Command usage
+  permission: 'mmoitems.arcane_forge'                   # Permission needed to use the command
+  aliases: [ af, mmoitems_af ]                          # Command aliases
+  message:
+    no-perm: '&cYou don''t have enough permissions.'    # Message shown when missing permission
+    not-a-player: '&cThis command is for players only.' # Message shown when sender is not a player
+
 # Station recipes
 recipes:
   magic-essence:
@@ -109,7 +125,7 @@ gui-layout:
       texture: 'eyJ0ZXh0dXJlcyI6eyJTS0lOIjp7InVybCI6Imh0dHA6Ly90ZXh0dXJlcy5taW5lY3JhZnQubmV0L3RleHR1cmUvMTliZjMyOTJlMTI2YTEwNWI1NGViYTcxM2FhMWIxNTJkNTQxYTFkODkzODgyOWM1NjM2NGQxNzhlZDIyYmYifX19'
 
     queued_item:
-      slots: [38, 39, 40, 41, 42]
+      slots: [ 38, 39, 40, 41, 42 ]
 
       existing:
         name: '&6&lQueue&f {name}'
@@ -129,7 +145,7 @@ gui-layout:
 
     recipe:
       function: recipe
-      slots: [10, 11, 12, 13, 14, 15, 16, 19, 20, 21, 22, 23, 24, 25]
+      slots: [ 10, 11, 12, 13, 14, 15, 16, 19, 20, 21, 22, 23, 24, 25 ]
       delay_format: 'smhdMy'
 
       # How a crafting recipe is displayed

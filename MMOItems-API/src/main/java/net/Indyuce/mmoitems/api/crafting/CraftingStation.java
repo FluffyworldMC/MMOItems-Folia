@@ -12,6 +12,8 @@ import net.Indyuce.mmoitems.api.crafting.recipe.Recipe.RecipeOption;
 import net.Indyuce.mmoitems.api.crafting.recipe.UpgradingRecipe;
 import net.Indyuce.mmoitems.api.player.PlayerData;
 import org.apache.commons.lang.Validate;
+import org.bukkit.Bukkit;
+import org.bukkit.command.CommandMap;
 import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.configuration.file.FileConfiguration;
 import org.jetbrains.annotations.NotNull;
@@ -54,6 +56,11 @@ public class CraftingStation implements PreloadedObject {
         this.editableView = new EditableCraftingStationView(this);
         this.editablePreview = new EditableCraftingStationPreview(this);
 
+        // Setup command if required
+        // A reload is required to flush older commands
+        if (config.contains("command"))
+            setupCommand(config.getConfigurationSection("command"));
+
         editableView.reload(MMOItems.plugin, config.getConfigurationSection("gui-layout"));
         if (config.isConfigurationSection("preview-gui-layout")) // Confirm GUI is now optional
             editablePreview.reload(MMOItems.plugin, config.getConfigurationSection("preview-gui-layout"));
@@ -93,6 +100,18 @@ public class CraftingStation implements PreloadedObject {
 
     public String getId() {
         return id;
+    }
+
+    private void setupCommand(ConfigurationSection config) {
+        Validate.notNull(config, "Command config is null");
+
+        CommandMap commandMap = Bukkit.getServer().getCommandMap();
+        String name = Objects.requireNonNull(config.getString("name"), "Command name not found");
+
+        // Command already exists
+        if (commandMap.getCommand(name) != null) return;
+
+        commandMap.register(MMOItems.plugin.getName(), new CraftingStationCommand(this, name, config));
     }
 
     public EditableCraftingStationView getEditableView() {
