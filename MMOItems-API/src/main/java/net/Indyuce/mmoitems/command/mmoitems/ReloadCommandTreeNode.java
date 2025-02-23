@@ -68,6 +68,7 @@ public class ReloadCommandTreeNode extends CommandTreeNode {
         MMOItems.plugin.getLore().reload();
         MMOItems.plugin.getTemplates().reload();
         MMOItems.plugin.getStats().reload(true);
+        MMOItems.plugin.getCrafting().reload();
         sender.sendMessage(MMOItems.plugin.getPrefix() + MMOItems.plugin.getName() + " "
                 + MMOItems.plugin.getDescription().getVersion() + " reloaded.");
         sender.sendMessage(MMOItems.plugin.getPrefix() + "- " + ChatColor.RED
