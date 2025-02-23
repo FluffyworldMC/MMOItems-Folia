@@ -15,10 +15,7 @@ import net.Indyuce.mmoitems.api.player.PlayerData;
 import net.Indyuce.mmoitems.api.util.MMOItemReforger;
 import net.Indyuce.mmoitems.api.util.message.FFPMMOItems;
 import net.Indyuce.mmoitems.command.MMOItemsCommandTreeRoot;
-import net.Indyuce.mmoitems.comp.MMOItemsMetrics;
-import net.Indyuce.mmoitems.comp.MMOItemsRewardTypes;
-import net.Indyuce.mmoitems.comp.McMMONonRPGHook;
-import net.Indyuce.mmoitems.comp.WorldEditSupport;
+import net.Indyuce.mmoitems.comp.*;
 import net.Indyuce.mmoitems.comp.eco.VaultSupport;
 import net.Indyuce.mmoitems.comp.enchants.CrazyEnchantsStat;
 import net.Indyuce.mmoitems.comp.enchants.EnchantPlugin;
@@ -155,6 +152,12 @@ public class MMOItems extends MMOPlugin {
             new MythicMobsCompatibility();
             if (getConfig().getBoolean("lootsplosion.enabled"))
                 Bukkit.getPluginManager().registerEvents(new LootsplosionListener(), this);
+        });
+        PluginUtils.hookDependencyIfPresent("ItemsAdder", true, unused -> {
+            new ItemsAdderCompatibility();
+        });
+        PluginUtils.hookDependencyIfPresent("Oraxen", true, unused -> {
+            new OraxenCompatibility();
         });
         PluginUtils.hookDependencyIfPresent("MMOInventory", true, unused -> new MMOInventorySupport());
 

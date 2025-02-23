@@ -42,7 +42,11 @@ public class MythicMobsCompatibility implements Listener {
 
         // Crafting Stations stuff
         MMOItems.plugin.getCrafting().registerTrigger("mmskill", MythicMobsSkillTrigger::new);
-        MMOItems.plugin.getCrafting().registerIngredient("mythic", MythicIngredient::new, new ConditionalDisplay("&8" + AltChar.check + " &7#amount# #item#", "&c" + AltChar.cross + " &7#amount# #item#"), nbt -> MythicBukkit.inst().getItemManager().isMythicItem(nbt.getItem()), MythicPlayerIngredient::new);
+        MMOItems.plugin.getCrafting().registerIngredient("mythic",
+                MythicIngredient::new,
+                new ConditionalDisplay("&8" + AltChar.check + " &7#amount# #item#", "&c" + AltChar.cross + " &7#amount# #item#"),
+                nbt -> MythicBukkit.inst().getItemManager().isMythicItem(nbt.getItem()),
+                MythicPlayerIngredient::new);
 
     }
 

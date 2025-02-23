@@ -74,6 +74,13 @@
             <url>https://maven.enginehub.org/repo/</url>
         </repository>
 
+        <!-- Oraxen -->
+        <repository>
+            <id>oraxen</id>
+            <name>Oraxen Repository</name>
+            <url>https://repo.oraxen.com/releases</url>
+        </repository>
+
         <repository>
             <id>inventive-repo</id>
             <url>https://repo.inventivetalent.org/content/groups/public/</url>
@@ -82,6 +89,12 @@
         <repository>
             <id>placeholderapi</id>
             <url>https://repo.extendedclip.com/content/repositories/placeholderapi/</url>
+        </repository>
+
+        <!-- ItemsAdder -->
+        <repository>
+            <id>matteodev</id>
+            <url>https://maven.devs.beer/</url>
         </repository>
 
         <!-- ProtocolLib -->
@@ -137,6 +150,25 @@
             <version>0.1.0-SNAPSHOT</version>
             <scope>provided</scope>
             <optional>true</optional>
+        </dependency>
+        <!-- ItemsAdder -->
+        <dependency>
+            <groupId>dev.lone</groupId>
+            <artifactId>api-itemsadder</artifactId>
+            <version>4.0.2-beta-release-11</version>
+            <scope>provided</scope>
+        </dependency>
+        <!-- Oraxen -->
+        <dependency>
+            <groupId>io.th0rgal</groupId>
+            <artifactId>oraxen</artifactId>
+            <version>1.182.0</version>
+            <exclusions>
+                <exclusion>
+                    <groupId>me.gabytm.util</groupId>
+                    <artifactId>actions-spigot</artifactId>
+                </exclusion>
+            </exclusions>
         </dependency>
         <!-- Aura Skills -->
         <dependency>
