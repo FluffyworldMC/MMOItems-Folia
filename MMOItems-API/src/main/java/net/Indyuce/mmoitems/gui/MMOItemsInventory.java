@@ -4,12 +4,7 @@ import io.lumine.mythic.lib.api.item.NBTItem;
 import io.lumine.mythic.lib.api.util.AltChar;
 import io.lumine.mythic.lib.gui.Navigator;
 import io.lumine.mythic.lib.gui.PluginInventory;
-import net.Indyuce.mmoitems.api.item.template.MMOItemTemplate;
 import net.Indyuce.mmoitems.gui.edition.EditionInventory;
-import net.Indyuce.mmoitems.gui.edition.ItemEdition;
-import net.Indyuce.mmoitems.gui.edition.recipe.RecipeListGUI;
-import net.Indyuce.mmoitems.gui.edition.recipe.RecipeTypeListGUI;
-import net.Indyuce.mmoitems.gui.edition.recipe.gui.RecipeEditorGUI;
 import net.Indyuce.mmoitems.util.MMOUtils;
 import org.bukkit.ChatColor;
 import org.bukkit.event.inventory.InventoryAction;
@@ -59,29 +54,9 @@ public abstract class MMOItemsInventory extends PluginInventory {
             }
         }
 
-        MMOItemTemplate template = ((EditionInventory) this).getEdited();
-        if (item.getItemMeta().getDisplayName().equals(ChatColor.GREEN + AltChar.rightArrow + " Back")) {
-
-            // Open the Item Browser yes
-            if (this instanceof ItemEdition) {
-                new ItemBrowser(getNavigator(), template.getType()).open();
-            }
-
-            // Open the RECIPE TYPE BROWSER stat thing
-            else if ((this instanceof RecipeListGUI)) {
-                new RecipeTypeListGUI(getNavigator(), template).open((EditionInventory) this);
-            }
-
-            // Open the RECIPE LIST thing
-            else if ((this instanceof RecipeEditorGUI)) {
-                new RecipeListGUI(getNavigator(), template, ((RecipeEditorGUI) this).getRecipeRegistry()).open((EditionInventory) this);
-            }
-
-            // Just open the ITEM EDITION I guess
-            else {
-                new ItemEdition(getNavigator(), template).open((EditionInventory) this);
-            }
-        }
+        // Back Button
+        if (item.getItemMeta().getDisplayName().equals(ChatColor.GREEN + AltChar.rightArrow + " Back"))
+            getNavigator().popOpen();
     }
 
     public abstract void whenClicked(InventoryClickEvent event);
