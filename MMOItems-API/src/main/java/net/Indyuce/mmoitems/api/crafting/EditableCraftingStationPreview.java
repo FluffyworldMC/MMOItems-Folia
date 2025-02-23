@@ -128,6 +128,7 @@ public class EditableCraftingStationPreview extends EditableInventory {
     }
 
     public class IngredientItem extends SimpleItem<Generated> {
+        // TODO add "no ingredient" item
         public IngredientItem(ConfigurationSection config) {
             super(config);
         }

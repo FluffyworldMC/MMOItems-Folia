@@ -49,7 +49,7 @@ public class ReloadCommandTreeNode extends CommandTreeNode {
     }
 
     public void reloadSkills(CommandSender sender) {
-        MythicLib.plugin.getSkills().initialize(true);
+        MythicLib.plugin.getSkills().reload();
         MMOItems.plugin.getSkills().initialize(true);
         sender.sendMessage(MMOItems.plugin.getPrefix() + "Successfully reloaded " + MMOItems.plugin.getSkills().getAll().size() + " skills.");
     }

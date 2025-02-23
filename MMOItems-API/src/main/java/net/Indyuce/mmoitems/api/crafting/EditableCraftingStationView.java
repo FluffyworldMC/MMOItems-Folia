@@ -1,6 +1,5 @@
 package net.Indyuce.mmoitems.api.crafting;
 
-import io.lumine.mythic.lib.MythicLib;
 import io.lumine.mythic.lib.UtilityMethods;
 import io.lumine.mythic.lib.api.util.SmartGive;
 import io.lumine.mythic.lib.gui.Navigator;
@@ -11,6 +10,7 @@ import io.lumine.mythic.lib.gui.editable.item.SimpleItem;
 import io.lumine.mythic.lib.gui.editable.item.builtin.NextPageItem;
 import io.lumine.mythic.lib.gui.editable.item.builtin.PreviousPageItem;
 import io.lumine.mythic.lib.util.AdventureUtils;
+import io.lumine.mythic.lib.util.DelayFormat;
 import io.lumine.mythic.lib.version.Sounds;
 import net.Indyuce.mmoitems.MMOItems;
 import net.Indyuce.mmoitems.api.CustomSound;
@@ -137,10 +137,12 @@ public class EditableCraftingStationView extends EditableInventory {
     public class UpgradingRecipeItem extends InventoryItem<Generated> {
         private final String name;
         private final List<String> _lore;
+        private final DelayFormat delayFormat;
 
-        public UpgradingRecipeItem(ConfigurationSection config) {
+        public UpgradingRecipeItem(ConfigurationSection config, DelayFormat delayFormat) {
             super(config);
 
+            this.delayFormat = delayFormat;
             name = config.getString("name");
             _lore = config.getStringList("lore");
         }
@@ -151,7 +153,7 @@ public class EditableCraftingStationView extends EditableInventory {
             CheckedRecipe recipe = inv.recipes.get(recipeIndex);
             UpgradingRecipe upgradingRecipe = (UpgradingRecipe) recipe.getRecipe();
 
-            List<String> newLore = preprocessAnyRecipeLore(recipe, upgradingRecipe, _lore);
+            List<String> newLore = preprocessAnyRecipeLore(recipe, upgradingRecipe, _lore, delayFormat);
 
             ItemStack item = upgradingRecipe.getItem().getPreview();
             ItemMeta meta = item.getItemMeta();
@@ -165,7 +167,7 @@ public class EditableCraftingStationView extends EditableInventory {
         }
     }
 
-    private static List<String> preprocessAnyRecipeLore(CheckedRecipe recipe, Recipe registeredRecipe, List<String> _lore) {
+    private static List<String> preprocessAnyRecipeLore(CheckedRecipe recipe, Recipe registeredRecipe, List<String> _lore, DelayFormat delayFormat) {
 
         /*
          * Used to calculate the last index for conditions. if there are no
@@ -182,10 +184,10 @@ public class EditableCraftingStationView extends EditableInventory {
 
             // Crafting time
             if (registeredRecipe instanceof CraftingRecipe && currentLine.startsWith("{crafting_time}")) {
-                double craftingTime = ((CraftingRecipe) registeredRecipe).getCraftingTime();
+                long craftingTime = ((CraftingRecipe) registeredRecipe).getCraftingTime();
                 if (craftingTime <= 0) continue;
                 currentLine = currentLine.substring(15).replace("{crafting_time}",
-                        MythicLib.plugin.getMMOConfig().decimal.format(craftingTime));
+                        delayFormat.format(craftingTime));
             }
 
             // Conditions
@@ -225,10 +227,12 @@ public class EditableCraftingStationView extends EditableInventory {
     public class CraftingRecipeItem extends InventoryItem<Generated> {
         private final String name, nameMultiple;
         private final List<String> _lore;
+        private final DelayFormat delayFormat;
 
-        public CraftingRecipeItem(ConfigurationSection config) {
+        public CraftingRecipeItem(ConfigurationSection config, DelayFormat delayFormat) {
             super(config);
 
+            this.delayFormat = delayFormat;
             name = config.getString("name");
             nameMultiple = config.getString("name_multiple");
             _lore = config.getStringList("lore");
@@ -240,7 +244,7 @@ public class EditableCraftingStationView extends EditableInventory {
             CheckedRecipe recipe = inv.recipes.get(recipeIndex);
             CraftingRecipe craftingRecipe = (CraftingRecipe) recipe.getRecipe();
 
-            List<String> newLore = preprocessAnyRecipeLore(recipe, craftingRecipe, this._lore);
+            List<String> newLore = preprocessAnyRecipeLore(recipe, craftingRecipe, this._lore, delayFormat);
 
             ItemStack item = craftingRecipe.getPreviewItemStack();
 
@@ -268,9 +272,10 @@ public class EditableCraftingStationView extends EditableInventory {
         public RecipeItem(ConfigurationSection config) {
             super(config);
 
+            DelayFormat delayFormat = new DelayFormat(Objects.requireNonNull(config.get("delay_format"), "Could not find delay format"));
             none = config.isConfigurationSection("none") ? new SimpleItem<>(config.getConfigurationSection("none")) : null;
-            upgradingRecipe = new UpgradingRecipeItem(config.getConfigurationSection("upgrade"));
-            craftingRecipe = new CraftingRecipeItem(config.getConfigurationSection("craft"));
+            upgradingRecipe = new UpgradingRecipeItem(config.getConfigurationSection("upgrade"), delayFormat);
+            craftingRecipe = new CraftingRecipeItem(config.getConfigurationSection("craft"), delayFormat);
         }
 
         @Override
@@ -316,6 +321,7 @@ public class EditableCraftingStationView extends EditableInventory {
         private final SimpleItem<Generated> none;
         private final List<String> lore;
         private final String name;
+        private final DelayFormat delayFormat;
 
         public CraftingQueueItem(ConfigurationSection config) {
             super(config);
@@ -323,6 +329,7 @@ public class EditableCraftingStationView extends EditableInventory {
             none = config.isConfigurationSection("none") ? new SimpleItem<>(config.getConfigurationSection("none")) : null;
             lore = config.getStringList("existing.lore");
             name = config.getString("existing.name");
+            delayFormat = new DelayFormat(Objects.requireNonNull(config.getString("existing.delay_format"), "Could not find delay format"));
         }
 
         @Override
@@ -359,7 +366,7 @@ public class EditableCraftingStationView extends EditableInventory {
                 }
 
                 // Lore placeholders
-                newLore.add(currentLine.replace("{time_left}", UtilityMethods.formatDelay(queueItem.getLeft(), true)));
+                newLore.add(currentLine.replace("{time_left}", delayFormat.format(queueItem.getLeft())));
             }
 
             ItemStack item = queueItem.getRecipe().getPreviewItemStack();

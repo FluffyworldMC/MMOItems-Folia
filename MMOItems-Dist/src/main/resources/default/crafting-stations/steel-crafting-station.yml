@@ -220,6 +220,7 @@ gui-layout:
 
       existing:
         name: '&6&lQueue&f {name}'
+        delay_format: 'smhdMy'
         lore:
           - '{ready}&7&oThis item was successfully crafted.'
           - '{queue}&7&oThis item is in the crafting queue.'
@@ -236,6 +237,7 @@ gui-layout:
     recipe:
       function: recipe
       slots: [ 10, 11, 12, 13, 14, 15, 16, 19, 20, 21, 22, 23, 24, 25 ]
+      delay_format: 'smhdMy'
 
       # How a crafting recipe is displayed
       craft:
@@ -245,7 +247,7 @@ gui-layout:
           - '{conditions}'
           - '{conditions}&8Conditions:'
           - '{crafting_time}'
-          - '{crafting_time}&7Crafting Time: &c{crafting_time}&7s'
+          - '{crafting_time}&7Crafting Time: &c{crafting_time}'
           - '{ingredients}'
           - '{ingredients}&8Ingredients:'
           - ''
@@ -307,11 +309,6 @@ preview-gui-layout:
     ingredient:
       slots: [ 12, 13, 14, 21, 22, 23, 30, 31, 32 ]
 
-      # Existing ingredient
-      existing:
-        pass: null
-
       # When no ingredient
-      fill:
+      none:
         material: AIR
-

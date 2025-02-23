@@ -35,7 +35,7 @@ public class CraftingRecipe extends Recipe {
     public CraftingRecipe(@NotNull ConfigurationSection config) throws IllegalArgumentException {
         super(config);
 
-        craftingTime = config.getDouble("crafting-time");
+        craftingTime = (long) config.getDouble("crafting-time") * 1000;
 
         // Legacy loading
         String uiFilter = config.getString("output.item", UNSPECIFIED);
@@ -140,9 +140,9 @@ public class CraftingRecipe extends Recipe {
      * There can't be any crafting time for upgrading recipes since there is no
      * way to save an MMOItem in the config file TODO save as ItemStack
      */
-    private final double craftingTime;
+    private final long craftingTime;
 
-    public double getCraftingTime() {
+    public long getCraftingTime() {
         return craftingTime;
     }
 

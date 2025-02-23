@@ -112,7 +112,7 @@ public class CraftingStatus {
             crafts.remove(index);
 
             // Remove time left from subsequent items
-            final long gain = Math.min(item.getLeft(), (long) (1000 * item.getRecipe().getCraftingTime()));
+            final long gain = Math.min(item.getLeft(), item.getRecipe().getCraftingTime());
             for (int j = index; j < crafts.size(); j++)
                 crafts.get(j).removeDelay(gain);
         }
@@ -128,7 +128,7 @@ public class CraftingStatus {
         public void add(CraftingRecipe recipe) {
             final long highestCompletion = CraftingQueue.this.crafts.isEmpty() ? System.currentTimeMillis() :
                     Math.max(System.currentTimeMillis(), CraftingQueue.this.crafts.get(CraftingQueue.this.crafts.size() - 1).completion);
-            final long itemCompletion = highestCompletion + (long) recipe.getCraftingTime() * 1000;
+            final long itemCompletion = highestCompletion + recipe.getCraftingTime();
 
             add(recipe, System.currentTimeMillis(), itemCompletion);
         }
@@ -181,7 +181,7 @@ public class CraftingStatus {
             }
 
             public long getElapsed() {
-                return Math.max((long) getRecipe().getCraftingTime() * 1000, System.currentTimeMillis() - start);
+                return Math.max(getRecipe().getCraftingTime(), System.currentTimeMillis() - start);
             }
 
             public long getLeft() {
