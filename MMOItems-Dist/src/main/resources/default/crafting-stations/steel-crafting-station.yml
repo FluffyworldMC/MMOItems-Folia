@@ -12,10 +12,7 @@ recipes:
   steel-sword:
     
     # The item which the recipe gives
-    output:
-      type: SWORD
-      id: STEEL_SWORD
-      amount: 1
+    output: 'mmoitems{type=SWORD,id=STEEL_SWORD}'
 
     # Time it takes to craft the item
     crafting-time: 3
@@ -28,145 +25,107 @@ recipes:
 
     # Conditions to unlock the recipe
     conditions:
-      - level{level=5}
-      - permission{list="mmoitems.recipe.steel-sword,mmoitems.recipe.station.steel"}
+      - 'level{level=5}'
+      - 'permission{list="mmoitems.recipe.steel-sword,mmoitems.recipe.station.steel"}'
 
     # Ingredients needed for the recipe
     # Available properties: type, id, amount, display, level (optional)
     ingredients:
-      - mmoitem{type=MATERIAL,id=STEEL_INGOT,amount=4,display="Steel Ingot"}
-      - vanilla{type=STICK,amount=2,display="Wooden Stick"}
+      - 'mmoitem{type=MATERIAL,id=STEEL_INGOT,amount=4,display="Steel Ingot"}'
+      - 'vanilla{type=STICK,amount=2,display="Wooden Stick"}'
   steel-sword-upgrade:
-    item:
-      type: SWORD
-      id: STEEL_SWORD
+    output: 'mmoitems{type=SWORD,id=STEEL_SWORD}'
     conditions:
-      - level{level=5}
+      - 'level{level=5}'
     ingredients:
-      - mmoitem{type=MATERIAL,id=STEEL_INGOT,amount=4,display="Steel Ingot"}
+      - 'mmoitem{type=MATERIAL,id=STEEL_INGOT,amount=4,display="Steel Ingot"}'
   two-handed-steel-sword:
-    output:
-      type: GREATSWORD
-      id: TWO_HANDED_STEEL_SWORD
-      amount: 1
+    output: 'mmoitems{type=GREATSWORD,id=TWO_HANDED_STEEL_SWORD}'
     crafting-time: 10
     conditions:
-      - level{level=8}
+      - 'level{level=8}'
     ingredients:
-      - mmoitem{type=SWORD,id=STEEL_SWORD,amount=1,display="Steel Sword"}
-      - vanilla{type=STICK,amount=4,display="Wooden Stick"}
+      - 'mmoitem{type=SWORD,id=STEEL_SWORD,amount=1,display="Steel Sword"}'
+      - 'vanilla{type=STICK,amount=4,display="Wooden Stick"}'
   katana:
-    output:
-      type: SWORD
-      id: KATANA
-      amount: 1
+    output: 'mmoitems{type=SWORD,id=KATANA}'
     crafting-time: 20
     conditions:
       - level{level=15}
     ingredients:
-      - mmoitem{type=MATERIAL,id=STEEL_INGOT,amount=6,display="Steel Ingot"}
-      - vanilla{type=IRON_INGOT,amount=2,display="Iron Ingot"}
-      - vanilla{type=STICK,amount=3,display="Wooden Stick"}
+      - 'mmoitem{type=MATERIAL,id=STEEL_INGOT,amount=6,display="Steel Ingot"}'
+      - 'vanilla{type=IRON_INGOT,amount=2,display="Iron Ingot"}'
+      - 'vanilla{type=STICK,amount=3,display="Wooden Stick"}'
   steel-helmet:
-    output:
-      type: ARMOR
-      id: STEEL_HELMET
-      amount: 1
+    output: 'mmoitems{type=ARMOR,id=STEEL_HELMET}'
     crafting-time: 7
     conditions:
-      - level{level=8}
+      - 'level{level=8}'
     ingredients:
-      - mmoitem{type=MATERIAL,id=STEEL_INGOT,amount=6,display="Steel Ingot"}
+      - 'mmoitem{type=MATERIAL,id=STEEL_INGOT,amount=6,display="Steel Ingot"}'
   steel-chestplate:
-    output:
-      type: ARMOR
-      id: STEEL_CHESTPLATE
-      amount: 1
+    output: 'mmoitems{type=ARMOR,id=STEEL_CHESTPLATE}'
     crafting-time: 7
     conditions:
       - level{level=8}
     ingredients:
-      - mmoitem{type=MATERIAL,id=STEEL_INGOT,amount=9,display="Steel Ingot"}
+      - 'mmoitem{type=MATERIAL,id=STEEL_INGOT,amount=9,display="Steel Ingot"}'
   steel-leggings:
-    output:
-      type: ARMOR
-      id: STEEL_LEGGINGS
-      amount: 1
+    output: 'mmoitems{type=ARMOR,id=STEEL_LEGGINGS}'
     crafting-time: 7
     conditions:
-      - level{level=8}
+      - 'level{level=8}'
     ingredients:
-      - mmoitem{type=MATERIAL,id=STEEL_INGOT,amount=8,display="Steel Ingot"}
+      - 'mmoitem{type=MATERIAL,id=STEEL_INGOT,amount=8,display="Steel Ingot"}'
   steel-boots:
-    output:
-      type: ARMOR
-      id: STEEL_BOOTS
-      amount: 1
+    output: 'mmoitems{type=ARMOR,id=STEEL_BOOTS}'
     crafting-time: 7
     conditions:
-      - level{level=8}
+      - 'level{level=8}'
     ingredients:
-      - mmoitem{type=MATERIAL,id=STEEL_INGOT,amount=5,display="Steel Ingot"}
+      - 'mmoitem{type=MATERIAL,id=STEEL_INGOT,amount=5,display="Steel Ingot"}'
   steel-ingot:
-    output:
-      type: MATERIAL
-      id: STEEL_INGOT
-      amount: 3
+    output: 'mmoitems{type=MATERIAL,id=STEEL_INGOT,amount=3}'
     crafting-time: 2
     ingredients:
-      - vanilla{type=IRON_INGOT,amount=4,display="Iron Ingot"}
+      - 'vanilla{type=IRON_INGOT,amount=4,display="Iron Ingot"}'
   steel-dagger:
-    output:
-      type: DAGGER
-      id: STEEL_DAGGER
-      amount: 1
+    output: 'mmoitems{type=DAGGER,id=STEEL_DAGGER}'
     crafting-time: 6
     conditions:
-      - level{level=20}
+      - 'level{level=20}'
     ingredients:
-      - mmoitem{type=MATERIAL,id=STEEL_INGOT,amount=4,display="Steel Ingot"}
-      - vanilla{type=STICK,amount=2,display="Wooden Stick"}
+      - 'mmoitem{type=MATERIAL,id=STEEL_INGOT,amount=4,display="Steel Ingot"}'
+      - 'vanilla{type=STICK,amount=2,display="Wooden Stick"}'
   hardened-steel-claymore:
-    output:
-      type: GREATSWORD
-      id: HARDENED_STEEL_CLAYMORE
-      amount: 1
+    output: 'mmoitems{type=GREATSWORD,id=HARDENED_STEEL_CLAYMORE}'
     crafting-time: 20
     conditions:
-      - level{level=13}
+      - 'level{level=13}'
     ingredients:
-      - mmoitem{type=MATERIAL,id=STEEL_INGOT,amount=15,display="Steel Ingot"}
-      - vanilla{type=STICK,amount=4,display="Wooden Stick"}
+      - 'mmoitem{type=MATERIAL,id=STEEL_INGOT,amount=15,display="Steel Ingot"}'
+      - 'vanilla{type=STICK,amount=4,display="Wooden Stick"}'
   stiff-greatstaff:
-    output:
-      type: GREATSTAFF
-      id: STIFF_GREATSTAFF
-      amount: 1
+    output: 'mmoitems{type=GREATSTAFF,id=STIFF_GREATSTAFF}'
     conditions:
-      - level{level=6}
+      - 'level{level=6}'
     ingredients:
-      - mmoitem{type=MATERIAL,id=STEEL_INGOT,amount=4,display="Steel Ingot"}
-      - vanilla{type=STICK,amount=10,display="Wooden Stick"}
+      - 'mmoitem{type=MATERIAL,id=STEEL_INGOT,amount=4,display="Steel Ingot"}'
+      - 'vanilla{type=STICK,amount=10,display="Wooden Stick"}'
   steel-pickaxe:
-    output:
-      type: TOOL
-      id: STEEL_PICKAXE
-      amount: 1
+    output: 'mmoitems{type=TOOL,id=STEEL_PICKAXE}'
     conditions:
-      - level{level=6}
+      - 'level{level=6}'
     ingredients:
-      - mmoitem{type=MATERIAL,id=STEEL_INGOT,amount=4,display="Steel Ingot"}
-      - vanilla{type=STICK,amount=3,display="Wooden Stick"}
+      - 'mmoitem{type=MATERIAL,id=STEEL_INGOT,amount=4,display="Steel Ingot"}'
+      - 'vanilla{type=STICK,amount=3,display="Wooden Stick"}'
   steel-shovel:
-    output:
-      type: TOOL
-      id: STEEL_SHOVEL
-      amount: 1
+    output: 'mmoitems{type=TOOL,id=STEEL_SHOVEL}'
     conditions:
-      - level{level=6}
+      - 'level{level=6}'
     ingredients:
-      - mmoitem{type=MATERIAL,id=STEEL_INGOT,amount=2,display="Steel Ingot"}
-      - vanilla{type=STICK,amount=3,display="Wooden Stick"}
+      - 'mmoitem{type=MATERIAL,id=STEEL_INGOT,amount=2,display="Steel Ingot"}'
+      - 'vanilla{type=STICK,amount=3,display="Wooden Stick"}'
 
 gui-layout:
   # GUI display name

@@ -21,8 +21,7 @@ import java.util.*;
 import java.util.logging.Level;
 
 public class CraftingStation implements PreloadedObject {
-    private final String id;
-    private final String name;
+    private final String id, name;
     private final int maxQueueSize;
     private final EditableCraftingStationView editableView;
     private final EditableCraftingStationPreview editablePreview;
@@ -62,9 +61,9 @@ public class CraftingStation implements PreloadedObject {
         for (String key : config.getConfigurationSection("recipes").getKeys(false))
             try {
                 registerRecipe(loadRecipe(config.getConfigurationSection("recipes." + key)));
-            } catch (IllegalArgumentException exception) {
+            } catch (RuntimeException exception) {
                 MMOItems.plugin.getLogger().log(Level.SEVERE,
-                        "An issue occurred registering recipe '" + key + "' from crafting station '" + id + "': " + exception.getMessage());
+                        "Could not load recipe '" + key + "' from crafting station '" + id + "': " + exception.getMessage());
             }
 
         maxQueueSize = Math.max(1, Math.min(config.getInt("max-queue-size"), 64));
@@ -104,7 +103,6 @@ public class CraftingStation implements PreloadedObject {
         return editablePreview;
     }
 
-    @Deprecated
     public String getName() {
         return name;
     }
@@ -118,6 +116,7 @@ public class CraftingStation implements PreloadedObject {
      * @return Recursively collects all recipes from that station and from
      *         its parent station.
      */
+    @NotNull
     public Collection<Recipe> getRecipes() {
         if (parent == null)
             return recipes.values();
@@ -145,6 +144,7 @@ public class CraftingStation implements PreloadedObject {
      * @param id Recipe identifier
      * @return Recursively finds the corresponding recipe
      */
+    @Nullable
     public Recipe getRecipe(String id) {
         Recipe found = recipes.get(id);
         return found == null && parent != null ? parent.getRecipe(id) : found;

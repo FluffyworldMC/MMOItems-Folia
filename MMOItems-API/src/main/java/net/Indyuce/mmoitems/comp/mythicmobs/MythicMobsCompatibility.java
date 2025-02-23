@@ -9,6 +9,7 @@ import net.Indyuce.mmoitems.MMOItems;
 import net.Indyuce.mmoitems.api.crafting.ConditionalDisplay;
 import net.Indyuce.mmoitems.api.crafting.ingredient.MythicIngredient;
 import net.Indyuce.mmoitems.api.crafting.ingredient.inventory.MythicPlayerIngredient;
+import net.Indyuce.mmoitems.api.crafting.output.MythicRecipeOutput;
 import net.Indyuce.mmoitems.api.player.PlayerData;
 import net.Indyuce.mmoitems.comp.mythicmobs.crafting.MythicMobsSkillTrigger;
 import net.Indyuce.mmoitems.comp.mythicmobs.mechanics.MMOItemsArrowVolleyMechanic;
@@ -44,9 +45,10 @@ public class MythicMobsCompatibility implements Listener {
         MMOItems.plugin.getCrafting().registerTrigger("mmskill", MythicMobsSkillTrigger::new);
         MMOItems.plugin.getCrafting().registerIngredient("mythic",
                 MythicIngredient::new,
-                new ConditionalDisplay("&8" + AltChar.check + " &7#amount# #item#", "&c" + AltChar.cross + " &7#amount# #item#"),
+                new ConditionalDisplay("&a" + AltChar.check + " &7#amount# #item#", "&c" + AltChar.cross + " &7#amount# #item#"),
                 nbt -> MythicBukkit.inst().getItemManager().isMythicItem(nbt.getItem()),
                 MythicPlayerIngredient::new);
+        MMOItems.plugin.getCrafting().registerOutputType("mythic", MythicRecipeOutput::new, "mythicmobs", "mythicmob", "crucible", "crucibles", "mm");
 
     }
 

@@ -86,6 +86,7 @@ public class GiveCommandTreeNode extends CommandTreeNode {
             // set amount
             int amountComputed = amount.getRandomAmount();
             Validate.isTrue(amountComputed > 0, "Amount must be positive");
+			item.setAmount(amountComputed);
 
             // message
             if (!silent) {

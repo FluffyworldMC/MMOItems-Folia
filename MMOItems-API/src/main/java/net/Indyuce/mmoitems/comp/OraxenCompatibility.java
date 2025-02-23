@@ -6,14 +6,16 @@ import net.Indyuce.mmoitems.MMOItems;
 import net.Indyuce.mmoitems.api.crafting.ConditionalDisplay;
 import net.Indyuce.mmoitems.api.crafting.ingredient.OraxenIngredient;
 import net.Indyuce.mmoitems.api.crafting.ingredient.inventory.OraxenPlayerIngredient;
+import net.Indyuce.mmoitems.api.crafting.output.OraxenRecipeOutput;
 
 public class OraxenCompatibility {
     public OraxenCompatibility() {
         MMOItems.plugin.getCrafting().registerIngredient("oraxen",
                 OraxenIngredient::new,
-                new ConditionalDisplay("&8" + AltChar.check + " &7#amount# #item#", "&c" + AltChar.cross + " &7#amount# #item#"),
-                nbt -> OraxenItems.exists(nbt.getItem()),
+                new ConditionalDisplay("&a" + AltChar.check + " &7#amount# #item#", "&c" + AltChar.cross + " &7#amount# #item#"),
+                nbt -> OraxenItems.getIdByItem(nbt.getItem()) != null,
                 OraxenPlayerIngredient::new
         );
+        MMOItems.plugin.getCrafting().registerOutputType("oraxen", OraxenRecipeOutput::new);
     }
 }

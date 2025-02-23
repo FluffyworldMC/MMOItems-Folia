@@ -25,16 +25,6 @@ public class ItemsAdderIngredient extends Ingredient<ItemsAdderPlayerIngredient>
     }
 
     @Override
-    public String getId() {
-        return id;
-    }
-
-    @Override
-    public String getKey() {
-        return "itemsadder:" + id;
-    }
-
-    @Override
     public String formatDisplay(String s) {
         return s.replace("#item#", display).replace("#amount#", String.valueOf(getAmount()));
     }
@@ -57,7 +47,9 @@ public class ItemsAdderIngredient extends Ingredient<ItemsAdderPlayerIngredient>
 
     @Override
     public String toString() {
-        return getKey();
+        return "ItemsAdderIngredient{" +
+                "id='" + id + '\'' +
+                '}';
     }
 
     private String findName() {

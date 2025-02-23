@@ -264,7 +264,7 @@ public class EditableCraftingStationView extends EditableInventory {
 
             List<String> newLore = preprocessAnyRecipeLore(recipe, craftingRecipe, this._lore, delayFormat);
 
-            ItemStack item = craftingRecipe.getPreviewItemStack();
+            ItemStack item = Objects.requireNonNull(craftingRecipe.getPreviewItemStack(), "Null recipe output");
 
             // Display amount
             int amount = craftingRecipe.getOutputAmount();

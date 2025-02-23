@@ -2,6 +2,7 @@ package net.Indyuce.mmoitems.api.crafting.ingredient;
 
 import io.lumine.mythic.lib.UtilityMethods;
 import io.lumine.mythic.lib.api.MMOLineConfig;
+import io.lumine.mythic.lib.util.Lazy;
 import io.th0rgal.oraxen.api.OraxenItems;
 import io.th0rgal.oraxen.items.ItemBuilder;
 import net.Indyuce.mmoitems.api.crafting.ingredient.inventory.OraxenPlayerIngredient;
@@ -13,7 +14,11 @@ import org.jetbrains.annotations.NotNull;
 
 public class OraxenIngredient extends Ingredient<OraxenPlayerIngredient> {
     private final String id;
-    private final String display;
+
+    /**
+     * Using a Lazy because Oraxen loads after MMOItems.
+     */
+    private final Lazy<String> display;
 
     public OraxenIngredient(MMOLineConfig config) {
         super("oraxen", config);
@@ -22,22 +27,12 @@ public class OraxenIngredient extends Ingredient<OraxenPlayerIngredient> {
         id = config.getString("id");
 
         // Find the display name of the item
-        display = config.contains("display") ? config.getString("display") : findName();
-    }
-
-    @Override
-    public String getId() {
-        return id;
-    }
-
-    @Override
-    public String getKey() {
-        return "oraxen:" + id;
+        display = config.contains("display") ? Lazy.of(config.getString("display")) : Lazy.of(() -> findName());
     }
 
     @Override
     public String formatDisplay(String s) {
-        return s.replace("#item#", display).replace("#amount#", String.valueOf(getAmount()));
+        return s.replace("#item#", display.get()).replace("#amount#", String.valueOf(getAmount()));
     }
 
     @Override
@@ -57,7 +52,9 @@ public class OraxenIngredient extends Ingredient<OraxenPlayerIngredient> {
 
     @Override
     public String toString() {
-        return getKey();
+        return "OraxenIngredient{" +
+                "id='" + id + '\'' +
+                '}';
     }
 
     private String findName() {

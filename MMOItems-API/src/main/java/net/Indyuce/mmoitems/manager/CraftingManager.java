@@ -3,6 +3,9 @@ package net.Indyuce.mmoitems.manager;
 import io.lumine.mythic.lib.api.MMOLineConfig;
 import io.lumine.mythic.lib.api.item.NBTItem;
 import io.lumine.mythic.lib.api.util.AltChar;
+import io.lumine.mythic.lib.util.annotation.BackwardsCompatibility;
+import io.lumine.mythic.lib.util.configobject.ConfigObject;
+import io.lumine.mythic.lib.util.configobject.ConfigSectionObject;
 import net.Indyuce.mmoitems.MMOItems;
 import net.Indyuce.mmoitems.api.ConfigFile;
 import net.Indyuce.mmoitems.api.crafting.ConditionalDisplay;
@@ -16,7 +19,11 @@ import net.Indyuce.mmoitems.api.crafting.ingredient.VanillaIngredient;
 import net.Indyuce.mmoitems.api.crafting.ingredient.inventory.MMOItemPlayerIngredient;
 import net.Indyuce.mmoitems.api.crafting.ingredient.inventory.PlayerIngredient;
 import net.Indyuce.mmoitems.api.crafting.ingredient.inventory.VanillaPlayerIngredient;
+import net.Indyuce.mmoitems.api.crafting.output.MMOItemRecipeOutput;
+import net.Indyuce.mmoitems.api.crafting.output.RecipeOutput;
+import net.Indyuce.mmoitems.api.crafting.output.VanillaRecipeOutput;
 import net.Indyuce.mmoitems.api.crafting.trigger.*;
+import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.configuration.file.YamlConfiguration;
 import org.jetbrains.annotations.NotNull;
 
@@ -33,6 +40,7 @@ public class CraftingManager implements Reloadable {
      * ingredient matches, the item is considered as a vanilla item.
      */
     private final List<IngredientType<?>> ingredients = new ArrayList<>();
+    private final Map<String, Function<ConfigObject, RecipeOutput>> outputTypes = new HashMap<>();
     private final Map<String, LoadedCraftingObject<Condition>> conditions = new HashMap<>();
     private final Map<String, LoadedCraftingObject<Trigger>> triggers = new HashMap<>();
 
@@ -56,9 +64,13 @@ public class CraftingManager implements Reloadable {
         registerTrigger("vanilla", VanillaTrigger::new);
         registerTrigger("mmoitem", MMOItemTrigger::new);
 
+        // Output types
+        registerOutputType("vanilla", VanillaRecipeOutput::new, "v");
+        registerOutputType("mmoitem", MMOItemRecipeOutput::new, "mmo", "mmoitems");
+
         // Ingredients
-        registerIngredient("vanilla", VanillaIngredient::new, new ConditionalDisplay("&8" + AltChar.check + " &7#amount# #item#", "&c" + AltChar.cross + " &7#amount# #item#"), nbt -> true, VanillaPlayerIngredient::new);
-        registerIngredient("mmoitem", MMOItemIngredient::new, new ConditionalDisplay("&8" + AltChar.check + " &7#amount# #level##item#", "&c" + AltChar.cross + " &7#amount# #level##item#"), NBTItem::hasType, MMOItemPlayerIngredient::new);
+        registerIngredient("vanilla", VanillaIngredient::new, new ConditionalDisplay("&a" + AltChar.check + " &7#amount# #item#", "&c" + AltChar.cross + " &7#amount# #item#"), nbt -> true, VanillaPlayerIngredient::new);
+        registerIngredient("mmoitem", MMOItemIngredient::new, new ConditionalDisplay("&a" + AltChar.check + " &7#amount# #level##item#", "&c" + AltChar.cross + " &7#amount# #level##item#"), NBTItem::hasType, MMOItemPlayerIngredient::new);
     }
 
     public void reload() {
@@ -88,6 +100,7 @@ public class CraftingManager implements Reloadable {
 
         language.save();
 
+        // Initialize crafting stations
         for (File file : new File(MMOItems.plugin.getDataFolder() + "/crafting-stations").listFiles())
             try {
                 CraftingStation station = new CraftingStation(file.getName().substring(0, file.getName().length() - 4), YamlConfiguration.loadConfiguration(file));
@@ -96,6 +109,7 @@ public class CraftingManager implements Reloadable {
                 MMOItems.plugin.getLogger().log(Level.SEVERE, "Could not load station '" + file.getName() + "': " + exception.getMessage());
             }
 
+        // Load crafting stations
         for (CraftingStation station : stations.values())
             try {
                 station.getPostLoadAction().performAction();
@@ -201,6 +215,42 @@ public class CraftingManager implements Reloadable {
                                                                 Predicate<NBTItem> check,
                                                                 Function<NBTItem, P> readIngredient) {
         ingredients.add(0, new IngredientType<>(id, function, display, check, readIngredient));
+    }
+
+    public void registerOutputType(String key, Function<ConfigObject, RecipeOutput> resolver, String... aliases) {
+        outputTypes.put(key, resolver);
+        for (String alias : aliases)
+            outputTypes.put(alias, resolver);
+    }
+
+    @BackwardsCompatibility(version = "6.10.1")
+    private String inferRecipeOutputType(ConfigurationSection config) {
+        if (config.contains("source")) return config.getString("source");
+        if (config.contains("type") && config.contains("id")) return "mmoitems";
+        return null;
+    }
+
+    @NotNull
+    public RecipeOutput getRecipeOutput(Object obj) {
+
+        // From string
+        if (obj instanceof String) {
+            MMOLineConfig lineConfig = new MMOLineConfig(obj.toString());
+            String type = Objects.requireNonNull(lineConfig.getKey(), "Could not find recipe output type");
+            Function<ConfigObject, RecipeOutput> resolver = Objects.requireNonNull(outputTypes.get(type), String.format("Could not match recipe output type to '%s'", type));
+            return resolver.apply(lineConfig);
+        }
+
+        // From config section
+        else if (obj instanceof ConfigurationSection) {
+            ConfigurationSection config = (ConfigurationSection) obj;
+            String type = Objects.requireNonNull(inferRecipeOutputType(config), "Could not find recipe output type");
+            Function<ConfigObject, RecipeOutput> resolver = Objects.requireNonNull(outputTypes.get(type), String.format("Could not match recipe output type to '%s'", type));
+            return resolver.apply(new ConfigSectionObject(config));
+        }
+
+        // Error
+        else throw new IllegalArgumentException("Either provide a string or config section");
     }
 
     /**

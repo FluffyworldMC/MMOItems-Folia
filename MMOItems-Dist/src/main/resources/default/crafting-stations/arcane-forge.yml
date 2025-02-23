@@ -10,20 +10,14 @@ max-queue-size: 10
 # Station recipes
 recipes:
   magic-essence:
-    output:
-      type: MATERIAL
-      id: MAGIC_ESSENCE
-      amount: 1
+    output: 'mmoitems{type=MATERIAL,id=MAGIC_ESSENCE}'
     crafting-time: 5
     conditions:
       - 'level{level=5}'
     ingredients:
-      - mmoitem{type=MATERIAL,id=MAGIC_FRAGMENT,amount=3,display="Magic Fragments"}
+      - 'mmoitem{type=MATERIAL,id=MAGIC_FRAGMENT,amount=3,display="Magic Fragments"}'
   arcane-helmet:
-    output:
-      type: ARMOR
-      id: ARCANE_HELM
-      amount: 1
+    output: 'mmoitem{type=ARMOR,id=ARCANE_HELM}'
     crafting-time: 7
     lore:
       - '&7This armor is super unique, though it takes'
@@ -31,13 +25,10 @@ recipes:
     conditions:
       - 'level{level=4}'
     ingredients:
-      - mmoitem{type=MATERIAL,id=MAGIC_ESSENCE,amount=7,display="Magic Essences"}
-      - vanilla{type=LEATHER,amount=5,display="Leather Pieces"}
+      - 'mmoitem{type=MATERIAL,id=MAGIC_ESSENCE,amount=7,display="Magic Essences"}'
+      - 'vanilla{type=LEATHER,amount=5,display="Leather Pieces"}'
   arcane-chestplate:
-    output:
-      type: ARMOR
-      id: ARCANE_CHESTPLATE
-      amount: 1
+    output: 'mmoitems{type=ARMOR,id=ARCANE_CHESTPLATE}'
     crafting-time: 7
     lore:
       - '&7This armor is super unique, though it takes'
@@ -45,13 +36,10 @@ recipes:
     conditions:
       - 'level{level=4}'
     ingredients:
-      - mmoitem{type=MATERIAL,id=MAGIC_ESSENCE,amount=7,display="Magic Essences"}
-      - vanilla{type=LEATHER,amount=8,display="Leather Pieces"}
+      - 'mmoitem{type=MATERIAL,id=MAGIC_ESSENCE,amount=7,display="Magic Essences"}'
+      - 'vanilla{type=LEATHER,amount=8,display="Leather Pieces"}'
   arcane-leggings:
-    output:
-      type: ARMOR
-      id: ARCANE_LEGGINGS
-      amount: 1
+    output: 'mmoitems{type=ARMOR,id=ARCANE_LEGGINGS}'
     crafting-time: 7
     lore:
       - '&7This armor is super unique, though it takes'
@@ -59,13 +47,10 @@ recipes:
     conditions:
       - 'level{level=4}'
     ingredients:
-      - mmoitem{type=MATERIAL,id=MAGIC_ESSENCE,amount=7,display="Magic Essences"}
-      - vanilla{type=LEATHER,amount=7,display="Leather Pieces"}
+      - 'mmoitem{type=MATERIAL,id=MAGIC_ESSENCE,amount=7,display="Magic Essences"}'
+      - 'vanilla{type=LEATHER,amount=7,display="Leather Pieces"}'
   arcane-boots:
-    output:
-      type: ARMOR
-      id: ARCANE_BOOTS
-      amount: 1
+    output: 'mmoitems{type=ARMOR,id=ARCANE_BOOTS}'
     crafting-time: 7
     lore:
       - '&7This armor is super unique, though it takes'
@@ -73,8 +58,8 @@ recipes:
     conditions:
       - 'level{level=4}'
     ingredients:
-      - mmoitem{type=MATERIAL,id=MAGIC_ESSENCE,amount=7,display="Magic Essences"}
-      - vanilla{type=LEATHER,amount=4,display="Leather Pieces"}
+      - 'mmoitem{type=MATERIAL,id=MAGIC_ESSENCE,amount=7,display="Magic Essences"}'
+      - 'vanilla{type=LEATHER,amount=4,display="Leather Pieces"}'
 
 gui-layout:
   # GUI display name
