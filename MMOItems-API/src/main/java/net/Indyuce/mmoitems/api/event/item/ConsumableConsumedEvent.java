@@ -33,15 +33,9 @@ public class ConsumableConsumedEvent extends PlayerDataEvent {
         this.useItem = useItem;
     }
 
-    /**
-     * @deprecated Use the other constructor instead
-     */
     @Deprecated
-    public ConsumableConsumedEvent(@NotNull VolatileMMOItem mmo, @NotNull Player player, @NotNull Consumable useItem) {
-        super(PlayerData.get(player));
-
-        this.mmoitem = mmo;
-        this.useItem = useItem;
+    public ConsumableConsumedEvent(VolatileMMOItem mmo, Player player, Consumable useItem) {
+        this(PlayerData.get(player), mmo, useItem);
     }
 
     @NotNull
@@ -64,7 +58,7 @@ public class ConsumableConsumedEvent extends PlayerDataEvent {
 
     /**
      * @return If the consumable will be consumed. If the event is
-     * canceled, the item will not be consumed whatever happens.
+     *         canceled, the item will not be consumed whatever happens.
      */
     public boolean isConsumed() {
         return consumed;
@@ -95,5 +89,7 @@ public class ConsumableConsumedEvent extends PlayerDataEvent {
         return handlers;
     }
 
-    public static HandlerList getHandlerList() { return handlers; }
+    public static HandlerList getHandlerList() {
+        return handlers;
+    }
 }
