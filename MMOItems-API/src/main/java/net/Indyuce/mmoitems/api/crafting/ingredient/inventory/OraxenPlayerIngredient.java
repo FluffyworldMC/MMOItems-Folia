@@ -1,7 +1,7 @@
 package net.Indyuce.mmoitems.api.crafting.ingredient.inventory;
 
-import dev.lone.itemsadder.api.CustomStack;
 import io.lumine.mythic.lib.api.item.NBTItem;
+import io.th0rgal.oraxen.api.OraxenItems;
 import org.apache.commons.lang.Validate;
 
 public class OraxenPlayerIngredient extends PlayerIngredient {
@@ -10,9 +10,9 @@ public class OraxenPlayerIngredient extends PlayerIngredient {
     public OraxenPlayerIngredient(NBTItem item) {
         super(item);
 
-        CustomStack stack = CustomStack.byItemStack(item.getItem());
-        Validate.notNull(stack, "Not a custom item");
-        id = stack.getId();
+        String id = OraxenItems.getIdByItem(item.getItem());
+        Validate.notNull(id, "Not an Oraxen item");
+        this.id = id;
     }
 
     public String getId() {

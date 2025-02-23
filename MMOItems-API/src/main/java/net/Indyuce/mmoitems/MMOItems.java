@@ -159,6 +159,9 @@ public class MMOItems extends MMOPlugin {
         PluginUtils.hookDependencyIfPresent("Oraxen", true, unused -> {
             new OraxenCompatibility();
         });
+        PluginUtils.hookDependencyIfPresent("Nexo", true, unused -> {
+            new NexoCompatibility();
+        });
         PluginUtils.hookDependencyIfPresent("MMOInventory", true, unused -> new MMOInventorySupport());
 
         // This needs to be before modifier registration (MMOCore)
