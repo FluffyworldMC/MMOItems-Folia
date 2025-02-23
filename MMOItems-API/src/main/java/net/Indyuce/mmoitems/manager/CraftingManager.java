@@ -17,8 +17,6 @@ import net.Indyuce.mmoitems.api.crafting.ingredient.inventory.MMOItemPlayerIngre
 import net.Indyuce.mmoitems.api.crafting.ingredient.inventory.PlayerIngredient;
 import net.Indyuce.mmoitems.api.crafting.ingredient.inventory.VanillaPlayerIngredient;
 import net.Indyuce.mmoitems.api.crafting.trigger.*;
-import net.Indyuce.mmoitems.comp.mythicmobs.crafting.MythicMobsSkillTrigger;
-import net.Indyuce.mmoitems.util.PluginUtils;
 import org.bukkit.configuration.file.YamlConfiguration;
 import org.jetbrains.annotations.NotNull;
 
@@ -61,14 +59,6 @@ public class CraftingManager implements Reloadable {
 		// Ingredients
 		registerIngredient("vanilla", VanillaIngredient::new, new ConditionalDisplay("&8" + AltChar.check + " &7#amount# #item#", "&c" + AltChar.cross + " &7#amount# #item#"), nbt -> true, VanillaPlayerIngredient::new);
 		registerIngredient("mmoitem", MMOItemIngredient::new, new ConditionalDisplay("&8" + AltChar.check + " &7#amount# #level##item#", "&c" + AltChar.cross + " &7#amount# #level##item#"), NBTItem::hasType, MMOItemPlayerIngredient::new);
-
-		// MythicMobs native compatibility
-		PluginUtils.isDependencyPresent("MythicMobs", unused -> {
-			/*registerIngredient("mythicitem", MythicItemIngredient::new,
-					new ConditionalDisplay("&8" + AltChar.check + " &7#amount# #item#", "&c" + AltChar.cross + " &7#amount# #item#"),
-					nbt -> nbt.hasTag("MYTHIC_TYPE"), MythicItemPlayerIngredient::new);*/
-			registerTrigger("mmskill", MythicMobsSkillTrigger::new);
-		});
 	}
 
 	public void reload() {
