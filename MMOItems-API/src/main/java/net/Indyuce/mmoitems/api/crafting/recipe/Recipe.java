@@ -11,14 +11,12 @@ import net.Indyuce.mmoitems.api.player.PlayerData;
 import org.apache.commons.lang.Validate;
 import org.bukkit.configuration.ConfigurationSection;
 
-import java.util.ArrayList;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
+import java.util.*;
 
 @SuppressWarnings("unused")
 public abstract class Recipe {
     private final String id;
+    private final List<String> lore;
     private final Map<RecipeOption, Boolean> options = new HashMap<>();
 
     private final List<Ingredient> ingredients = new ArrayList<>();
@@ -43,13 +41,15 @@ public abstract class Recipe {
      * @param config Config section to load data from
      */
     public Recipe(ConfigurationSection config) {
-        this(config.getName());
+        this.id = Objects.requireNonNull(config.getName(), "Recipe ID cannot be null");
 
         // Load recipe options
         if (config.contains("options"))
             for (RecipeOption option : RecipeOption.values())
                 if (config.getConfigurationSection("options").contains(option.getConfigPath()))
                     options.put(option, config.getBoolean("options." + option.getConfigPath()));
+
+        lore = config.getStringList("lore");
 
         // Load ingredients
         for (String format : config.getStringList("ingredients"))
@@ -90,14 +90,12 @@ public abstract class Recipe {
             }
     }
 
-    private Recipe(String id) {
-        Validate.notNull(id, "Recipe ID must not be null");
-
-        this.id = id;
-    }
-
     public String getId() {
         return id;
+    }
+
+    public List<String> getLore() {
+        return lore;
     }
 
     public List<Ingredient> getIngredients() {

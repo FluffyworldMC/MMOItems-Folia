@@ -25,6 +25,9 @@ recipes:
       id: ARCANE_HELM
       amount: 1
     crafting-time: 7
+    lore:
+      - '&7This armor is super unique, though it takes'
+      - '&7quite some materials to craft a full set.'
     conditions:
       - 'level{level=4}'
     ingredients:
@@ -36,6 +39,9 @@ recipes:
       id: ARCANE_CHESTPLATE
       amount: 1
     crafting-time: 7
+    lore:
+      - '&7This armor is super unique, though it takes'
+      - '&7quite some materials to craft a full set.'
     conditions:
       - 'level{level=4}'
     ingredients:
@@ -47,6 +53,9 @@ recipes:
       id: ARCANE_LEGGINGS
       amount: 1
     crafting-time: 7
+    lore:
+      - '&7This armor is super unique, though it takes'
+      - '&7quite some materials to craft a full set.'
     conditions:
       - 'level{level=4}'
     ingredients:
@@ -58,6 +67,9 @@ recipes:
       id: ARCANE_BOOTS
       amount: 1
     crafting-time: 7
+    lore:
+      - '&7This armor is super unique, though it takes'
+      - '&7quite some materials to craft a full set.'
     conditions:
       - 'level{level=4}'
     ingredients:
@@ -146,6 +158,7 @@ gui-layout:
           - '{crafting_time}&7Crafting Time: &c{crafting_time}'
           - '{ingredients}'
           - '{ingredients}&8Ingredients:'
+          - '{lore}'
           - ''
           - '&e► Left click to craft!'
           - '&e► Right click to preview!'
@@ -158,6 +171,7 @@ gui-layout:
           - '{conditions}&8Conditions:'
           - '{ingredients}'
           - '{ingredients}&8Ingredients:'
+          - '{lore}'
           - ''
           - '&e► Left click to upgrade!'
           - '&e► Right click to preview!'

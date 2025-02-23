@@ -176,6 +176,7 @@ public class EditableCraftingStationView extends EditableInventory {
          */
         int conditionsIndex = -1;
         int ingredientsIndex = -1;
+        int loreIndex = -1;
 
         List<String> newLore = new ArrayList<>();
         int counter = -1;
@@ -197,6 +198,13 @@ public class EditableCraftingStationView extends EditableInventory {
                 currentLine = currentLine.substring(12);
             }
 
+            // Recipe lore
+            else if (currentLine.startsWith("{lore}")) {
+                if (recipe.getRecipe().getLore().isEmpty()) continue;
+                loreIndex = counter + 1;
+                currentLine = currentLine.substring(6);
+            }
+
             // Ingredients
             else if (currentLine.startsWith("{ingredients}")) {
                 if (recipe.getIngredients().isEmpty()) continue;
@@ -209,8 +217,18 @@ public class EditableCraftingStationView extends EditableInventory {
 
         // Display ingredients
         if (ingredientsIndex >= 0) {
+            if (loreIndex > ingredientsIndex) loreIndex += recipe.getIngredients().size();
+            if (conditionsIndex > ingredientsIndex) conditionsIndex += recipe.getIngredients().size();
+
             for (CheckedIngredient ingredient : recipe.getIngredients())
                 newLore.add(ingredientsIndex++, ingredient.format());
+        }
+
+        // Display lore
+        if (loreIndex >= 0) {
+            if (conditionsIndex > loreIndex) conditionsIndex += recipe.getRecipe().getLore().size();
+
+            newLore.addAll(loreIndex, recipe.getRecipe().getLore());
         }
 
         // Display conditions
