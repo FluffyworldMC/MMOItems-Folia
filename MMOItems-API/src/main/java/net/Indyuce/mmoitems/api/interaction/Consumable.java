@@ -20,6 +20,7 @@ import org.bukkit.entity.Player;
 import org.bukkit.event.inventory.InventoryClickEvent;
 import org.bukkit.inventory.EquipmentSlot;
 import org.bukkit.inventory.ItemStack;
+import org.bukkit.inventory.meta.ItemMeta;
 import org.jetbrains.annotations.NotNull;
 
 public class Consumable extends UseItem {
@@ -76,49 +77,62 @@ public class Consumable extends UseItem {
         if (event.isCancelled())
             return ConsumableConsumeResult.CANCEL;
 
-        /*
-         * If the item does not have a maximum amount of uses, this will always
-         * return 0 and that portion will just skip.
-         * If the item does have a max amount of uses but it's the last
-         * use, this portion will skip and the item will be consumed anyways.
-         */
-        int usesLeft = nbtItem.getInteger(ItemStats.MAX_CONSUME.getNBTPath());
+        final boolean disableRightClickConsume = nbtItem.getBoolean(ItemStats.DISABLE_RIGHT_CLICK_CONSUME.getNBTPath());
+        final boolean consumeItem; // Should item be consumed
 
-        // Run through all
-        final boolean vanillaConsumption = vanillaEating
-                && (usesLeft <= 1 || event.isConsumed())
-                && !nbtItem.getBoolean(ItemStats.DISABLE_RIGHT_CLICK_CONSUME.getNBTPath());
+        if (!disableRightClickConsume) {
+
+            /*
+             * If the item does not have a maximum amount of uses, this will always
+             * return 0 and that portion will just skip.
+             * If the item does have a max amount of uses but it's the last
+             * use, this portion will skip and the item will be consumed anyways.
+             */
+            int usesLeft = nbtItem.getInteger(ItemStats.MAX_CONSUME.getNBTPath());
+
+            // Decrease amount of uses
+            if (usesLeft > 1) {
+
+                // TODO weird MI7 stuff to fix using PDC's
+                ItemStack oldItem = nbtItem.getItem();
+                oldItem.setItemMeta(oldItem.getItemMeta().clone());
+
+                usesLeft -= 1;
+                nbtItem.addTag(new ItemTag(ItemStats.MAX_CONSUME.getNBTPath(), usesLeft));
+
+                // Dynamic lore update
+                final String format = MythicLib.inst().parseColors(ItemStats.MAX_CONSUME.getGeneralStatFormat());
+                final String old = format.replace("{value}", String.valueOf(usesLeft + 1));
+                final String replaced = format.replace("{value}", String.valueOf(usesLeft));
+                ItemStack newItem = new LoreUpdate(nbtItem.toItem(), old, replaced).updateLore();
+
+                // This fixes the issue when players right click stacked consumables
+                if (oldItem.getAmount() > 1) {
+                    newItem.setAmount(1);
+                    player.getInventory().setItem(handUsed, newItem);
+                    oldItem.setAmount(oldItem.getAmount() - 1);
+                    new SmartGive(player).give(oldItem);
+                }
+
+                // Player holding non-stacked item
+                else player.getInventory().setItem(handUsed, newItem);
+
+                consumeItem = event.isConsume(false);
+            }
+
+            // Consume item as it is the last use
+            else consumeItem = event.isConsume(true);
+        }
+
+        // Never consume item
+        else consumeItem = event.isConsume(false);
+
+        // Run through all consumable effects
+        final boolean vanillaConsumption = vanillaEating && consumeItem;
         for (PlayerConsumable sc : MMOItems.plugin.getStats().getPlayerConsumables())
             sc.onConsume(mmoitem, player, vanillaConsumption);
 
-        // Decrease amount of uses
-        if (usesLeft > 1) {
-            usesLeft -= 1;
-            nbtItem.addTag(new ItemTag(ItemStats.MAX_CONSUME.getNBTPath(), usesLeft));
-
-            // Dynamic lore update
-            final String format = MythicLib.inst().parseColors(ItemStats.MAX_CONSUME.getGeneralStatFormat());
-            final String old = format.replace("{value}", String.valueOf(usesLeft + 1));
-            final String replaced = format.replace("{value}", String.valueOf(usesLeft));
-            ItemStack newItem = new LoreUpdate(nbtItem.toItem(), old, replaced).updateLore();
-
-            // This fixes the issue when players right click stacked consumables
-            ItemStack oldItem = nbtItem.getItem();
-            if (oldItem.getAmount() > 1) {
-                newItem.setAmount(1);
-                player.getInventory().setItem(handUsed, newItem);
-                oldItem.setAmount(oldItem.getAmount() - 1);
-                new SmartGive(player).give(oldItem);
-            }
-
-            // Player holding non-stacked item
-            else
-                player.getInventory().setItem(handUsed, newItem);
-
-            return ConsumableConsumeResult.NOT_CONSUME;
-        }
-
-        return vanillaConsumption ? ConsumableConsumeResult.CONSUME : ConsumableConsumeResult.NOT_CONSUME;
+        return consumeItem ? ConsumableConsumeResult.CONSUME : ConsumableConsumeResult.NOT_CONSUME;
     }
 
     /**

@@ -285,7 +285,8 @@ public class ItemUse implements Listener {
                 return;
             }
 
-            Consumable.ConsumableConsumeResult result = ((Consumable) useItem).useOnPlayer(event.getItem().equals(player.getInventory().getItemInMainHand()) ? org.bukkit.inventory.EquipmentSlot.HAND : org.bukkit.inventory.EquipmentSlot.OFF_HAND, true);
+            org.bukkit.inventory.EquipmentSlot consumeSlot = event.getItem().isSimilar(player.getInventory().getItemInMainHand()) ? org.bukkit.inventory.EquipmentSlot.HAND : org.bukkit.inventory.EquipmentSlot.OFF_HAND;
+            Consumable.ConsumableConsumeResult result = ((Consumable) useItem).useOnPlayer(consumeSlot, true);
 
             // No effects are applied and not consumed
             if (result == Consumable.ConsumableConsumeResult.CANCEL) {
