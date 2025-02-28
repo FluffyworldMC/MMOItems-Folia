@@ -41,7 +41,7 @@ public class MMOUtils {
     }
 
     public static boolean isColorable(@NotNull Particle particle) {
-        return particle.getDataType() == Particle.DustOptions.class;
+        return particle.getDataType() == Particle.DustOptions.class || particle.getDataType() == Color.class;
     }
 
     /**
