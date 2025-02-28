@@ -55,9 +55,8 @@ public class RepairPower extends DoubleStat implements ConsumableItemInteraction
         }
 
         // Custom durability
-        final boolean customDurability = target.hasTag("MMOITEMS_DURABILITY");
-        if (customDurability) {
-            final DurabilityItem durItem = DurabilityItem.from(player, target);
+        final DurabilityItem durItem = DurabilityItem.from(player, target);
+        if (durItem != null) {
             if (durItem.getDurability() >= durItem.getMaxDurability()) return false;
 
             final int repairPower = repairAmountSupplier.apply(durItem);
