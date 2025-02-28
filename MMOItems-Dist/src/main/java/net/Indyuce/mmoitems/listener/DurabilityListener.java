@@ -77,7 +77,11 @@ public class DurabilityListener implements Listener {
             DamageCause.FIRE_TICK, DamageCause.SUFFOCATION, DamageCause.POISON, DamageCause.WITHER, DamageCause.STARVATION, DamageCause.MAGIC);
     private static final EquipmentSlot[] ARMOR_SLOTS = {EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET};
 
-    @EventHandler(ignoreCancelled = true)
+    /*
+     * Using priority HIGHEST to run after the attack event which takes
+     * place at priority HIGH
+     */
+    @EventHandler(ignoreCancelled = true, priority = EventPriority.HIGHEST)
     public void playerDamage(EntityDamageEvent event) {
         if (event.getEntityType() != EntityType.PLAYER || IGNORED_CAUSES.contains(event.getCause()))
             return;
@@ -89,7 +93,11 @@ public class DurabilityListener implements Listener {
                 handleCustomDurability(player, player.getInventory().getItem(slot), slot, damage);
     }
 
-    @EventHandler(ignoreCancelled = true)
+    /*
+     * Using priority HIGHEST to run after the attack event which takes
+     * place at priority HIGH
+     */
+    @EventHandler(ignoreCancelled = true, priority = EventPriority.HIGHEST)
     public void playerMeleeAttack(EntityDamageByEntityEvent event) {
         if (event.getDamage() == 0 || event.getCause() != DamageCause.ENTITY_ATTACK || !(event.getEntity() instanceof LivingEntity)
                 || !(event.getDamager() instanceof Player) || event.getEntity().hasMetadata("NPC") || event.getDamager().hasMetadata("NPC"))
