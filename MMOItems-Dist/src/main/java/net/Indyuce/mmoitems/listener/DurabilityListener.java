@@ -3,6 +3,7 @@ package net.Indyuce.mmoitems.listener;
 import io.lumine.mythic.lib.version.Sounds;
 import net.Indyuce.mmoitems.api.event.item.VanillaDurabilityDamage;
 import net.Indyuce.mmoitems.api.interaction.util.DurabilityItem;
+import net.Indyuce.mmoitems.api.interaction.util.VanillaDurabilityItem;
 import org.bukkit.Material;
 import org.bukkit.entity.EntityType;
 import org.bukkit.entity.LivingEntity;
@@ -26,7 +27,7 @@ public class DurabilityListener implements Listener {
     /**
      * Bukkit-MMOItems interface
      * <p>
-     * Handles durability loss for ANY damageable items.
+     * Handles custom durability loss for ANY damageable items.
      */
     @EventHandler(ignoreCancelled = true)
     public void itemDamage(PlayerItemDamageEvent event) {
@@ -47,10 +48,28 @@ public class DurabilityListener implements Listener {
          */
         final ItemStack newVersion = item.toItem();
         if (newVersion == null) {
-            event.setDamage(999);
+            event.setDamage(BIG_DAMAGE);
         } else {
             event.setCancelled(true);
             event.getItem().setItemMeta(newVersion.getItemMeta());
+        }
+    }
+
+    private static final int BIG_DAMAGE = 1000000;
+
+    @EventHandler(ignoreCancelled = true, priority = EventPriority.HIGHEST)
+    public void vanillaItemDamage(PlayerItemDamageEvent event) {
+
+        // Ignore events called by MMOItems
+        if (event instanceof VanillaDurabilityDamage) return;
+
+        // Only apply to custom durability
+        final DurabilityItem item = DurabilityItem.vanilla(event.getPlayer(), event.getItem());
+        if (item == null) return;
+
+        if (((VanillaDurabilityItem) item).wouldBreak(event.getDamage()) && !item.isLostWhenBroken()) {
+            event.setCancelled(true);
+            item.decreaseDurability(BIG_DAMAGE).updateInInventory();
         }
     }
 
@@ -67,7 +86,7 @@ public class DurabilityListener implements Listener {
         int damage = Math.max((int) event.getDamage() / 4, 1);
         for (EquipmentSlot slot : ARMOR_SLOTS)
             if (hasItem(player, slot))
-                handleUndamageableItem(player.getInventory().getItem(slot), player, slot, damage);
+                handleCustomDurability(player, player.getInventory().getItem(slot), slot, damage);
     }
 
     @EventHandler(ignoreCancelled = true)
@@ -78,10 +97,13 @@ public class DurabilityListener implements Listener {
         Player player = (Player) event.getDamager();
         ItemStack item = player.getInventory().getItemInMainHand();
 
-        handleUndamageableItem(item, player, EquipmentSlot.HAND, 1);
+        handleCustomDurability(player, item, EquipmentSlot.HAND, 1);
     }
 
     /*
+    All bows are damageable so this event should be 100% useless.
+    Seems to work as of MI 6.10.1 snapshots, Spigot 1.21.4
+
     @EventHandler(ignoreCancelled = true)
     public void playerBowAttack(EntityShootBowEvent event) {
         if (!(event.getEntity() instanceof Player)) return;
@@ -116,20 +138,16 @@ public class DurabilityListener implements Listener {
      * This method is for all the items which have 0 max durability i.e
      * which are not breakable hence the {@link Material#getMaxDurability()}
      */
-    private void handleUndamageableItem(ItemStack stack, Player player, EquipmentSlot slot, int damage) {
-        final DurabilityItem item = DurabilityItem.custom(player, stack);
+    private void handleCustomDurability(Player player, ItemStack stack, EquipmentSlot slot, int damage) {
+        final DurabilityItem item = DurabilityItem.custom(player, slot, stack);
         if (item == null) return;
 
         item.decreaseDurability(damage);
 
-        ItemStack newVersion = item.toItem();
-        if (newVersion == null) {
-            player.getInventory().setItem(slot, null);
-            player.getWorld().playSound(player.getLocation(), Sounds.ENTITY_ITEM_BREAK, 1.0f, 1.0f);
-            return;
+        if (item.updateInInventory().toItem() == null) {
+            // Play break sound
+            player.getWorld().playSound(player.getLocation(), Sounds.ENTITY_ITEM_BREAK, 1, 1);
         }
-
-        player.getInventory().getItem(slot).setItemMeta(newVersion.getItemMeta());
     }
 
     private boolean hasItem(Player player, EquipmentSlot slot) {

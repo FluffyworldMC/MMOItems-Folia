@@ -242,7 +242,6 @@ public class ItemUse implements Listener {
                 return;
             }
 
-            // Have to get hand manually because 1.15 and below does not have event.getHand()
             EquipmentSlot bowSlot = EquipmentSlot.fromBukkit(MMOUtils.getHand(event, playerData.getPlayer()));
             final ProjectileMetadata proj = ProjectileMetadata.create(playerData.getMMOPlayerData(), bowSlot, ProjectileType.ARROW, event.getProjectile());
             proj.setSourceItem(item);

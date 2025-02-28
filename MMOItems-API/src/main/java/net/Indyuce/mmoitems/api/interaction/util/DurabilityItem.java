@@ -35,16 +35,14 @@ import java.util.Random;
 public abstract class DurabilityItem {
     protected final ItemStack item;
     protected final NBTItem nbtItem;
-
     @Nullable
     protected final Player player;
-
     @Nullable
     protected final EquipmentSlot slot;
-
     private final int unbreakingLevel;
 
-    private boolean generated = false;
+    @Nullable
+    private ItemStack itemOutput;
 
     protected static final Random RANDOM = new Random();
 
@@ -69,12 +67,15 @@ public abstract class DurabilityItem {
 
     @NotNull
     public DurabilityItem addDurability(int gain) {
+        Validate.isTrue(itemOutput == null, "Item already generated");
+
         if (gain > 0) onDurabilityAdd(gain);
         return this;
     }
 
     @NotNull
     public DurabilityItem decreaseDurability(int loss) {
+        Validate.isTrue(itemOutput == null, "Item already generated");
 
         // This happens when Unbreaking applies for a damageable item
         if (loss == 0) return this;
@@ -95,7 +96,9 @@ public abstract class DurabilityItem {
 
     @Nullable
     public ItemStack toItem() {
-        Validate.isTrue(!generated, "Item already generated");
+
+        // Cache result
+        if (itemOutput != null) return itemOutput;
 
         if (isBroken()) {
 
@@ -103,12 +106,12 @@ public abstract class DurabilityItem {
             if (isLostWhenBroken()) {
 
                 // Play sound when item breaks
-                if (isBroken() && player != null) {
+                if (player != null) {
                     player.getWorld().playSound(player.getLocation(), Sounds.ENTITY_ITEM_BREAK, 1, 1);
                     PlayerData.get(player).getInventory().scheduleUpdate();
                 }
 
-                return null;
+                return itemOutput = null;
             }
 
             // Checks for possible downgrade
@@ -132,7 +135,7 @@ public abstract class DurabilityItem {
                     item.addDurability(item.getMaxDurability());
 
                     // Return
-                    return item.toItem();
+                    return itemOutput = item.toItem();
 
                 } catch (JsonSyntaxException | IllegalStateException ignored) {
                     // Nothing
@@ -140,10 +143,10 @@ public abstract class DurabilityItem {
             }
         }
 
-        return applyChanges();
+        return itemOutput = applyChanges();
     }
 
-    private boolean isLostWhenBroken() {
+    public boolean isLostWhenBroken() {
         return nbtItem.getBoolean("MMOITEMS_WILL_BREAK");
     }
 
@@ -195,9 +198,23 @@ public abstract class DurabilityItem {
     }
 
     @Nullable
+    public static DurabilityItem vanilla(@Nullable Player player, @NotNull ItemStack item) {
+        try {
+            return new VanillaDurabilityItem(player, NBTItem.get(item), null);
+        } catch(Throwable ignored) {
+            return null;
+        }
+    }
+
+    @Nullable
     public static DurabilityItem custom(@Nullable Player player, @NotNull ItemStack item) {
+        return custom(player, null, item);
+    }
+
+    @Nullable
+    public static DurabilityItem custom(@Nullable Player player, @Nullable EquipmentSlot slot, @NotNull ItemStack item) {
         NBTItem nbtItem = NBTItem.get(item);
-        return nbtItem.hasTag(ItemStats.MAX_DURABILITY.getNBTPath()) ? new CustomDurabilityItem(player, nbtItem, null) : null;
+        return nbtItem.hasTag(ItemStats.MAX_DURABILITY.getNBTPath()) ? new CustomDurabilityItem(player, nbtItem, slot) : null;
     }
 
     @Nullable

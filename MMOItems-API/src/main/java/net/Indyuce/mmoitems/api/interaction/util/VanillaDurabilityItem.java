@@ -1,6 +1,5 @@
 package net.Indyuce.mmoitems.api.interaction.util;
 
-import io.lumine.mythic.lib.MythicLib;
 import io.lumine.mythic.lib.api.item.NBTItem;
 import net.Indyuce.mmoitems.api.event.item.VanillaDurabilityDamage;
 import org.apache.commons.lang.Validate;
@@ -37,8 +36,8 @@ public class VanillaDurabilityItem extends DurabilityItem {
 
         if (damage == initialDamage) return item;
 
-        // Will throw an error if damage is too high
-        ((Damageable) meta).setDamage(damage);
+        // #setDamage throws an error if damage is too high
+        ((Damageable) meta).setDamage(Math.min(damage, maxDamage));
         item.setItemMeta(meta);
         return item;
     }
@@ -46,6 +45,10 @@ public class VanillaDurabilityItem extends DurabilityItem {
     @Override
     public boolean isBroken() {
         return damage >= maxDamage;
+    }
+
+    public boolean wouldBreak(int extraDamage) {
+        return damage + extraDamage >= maxDamage;
     }
 
     @Override
