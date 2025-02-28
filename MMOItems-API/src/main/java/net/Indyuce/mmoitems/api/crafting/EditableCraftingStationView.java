@@ -169,19 +169,17 @@ public class EditableCraftingStationView extends EditableInventory {
 
     private static List<String> preprocessAnyRecipeLore(CheckedRecipe recipe, Recipe registeredRecipe, List<String> _lore, DelayFormat delayFormat) {
 
-        /*
-         * Used to calculate the last index for conditions. if there are no
-         * conditions, just clean up all {conditions}, otherwise replace all
-         * {conditions} and display conditions at the last index
-         */
-        int conditionsIndex = -1;
-        int ingredientsIndex = -1;
-        int loreIndex = -1;
+        boolean ingredientsDisplayed = false,
+                conditionsDisplayed = false,
+                loreDisplayed = false;
 
+        /*
+         * Backwards pass is preferable for inserting lists while
+         * preserving O(n) complexity
+         */
         List<String> newLore = new ArrayList<>();
-        int counter = -1;
-        for (String currentLine : _lore) {
-            counter++;
+        for (int lineIndex = _lore.size() - 1; lineIndex >= 0; lineIndex--) {
+            String currentLine = _lore.get(lineIndex);
 
             // Crafting time
             if (registeredRecipe instanceof CraftingRecipe && currentLine.startsWith("{crafting_time}")) {
@@ -194,51 +192,51 @@ public class EditableCraftingStationView extends EditableInventory {
             // Conditions
             else if (currentLine.startsWith("{conditions}")) {
                 if (recipe.getConditions().isEmpty()) continue;
-                conditionsIndex = counter + 1;
                 currentLine = currentLine.substring(12);
+
+                if (!conditionsDisplayed) {
+                    conditionsDisplayed = true;
+
+                    for (ListIterator<CheckedCondition> it = MMOUtils.backwards(recipe.getConditions()); it.hasPrevious(); ) {
+                        CheckedCondition condition = it.previous();
+                        if (condition.getCondition().hiddenFromLore()) continue;
+                        ConditionalDisplay display = condition.getCondition().getDisplay();
+                        if (display != null) newLore.add(condition.format());
+                    }
+                }
             }
 
             // Recipe lore
             else if (currentLine.startsWith("{lore}")) {
                 if (recipe.getRecipe().getLore().isEmpty()) continue;
-                loreIndex = counter + 1;
                 currentLine = currentLine.substring(6);
+
+                if (!loreDisplayed) {
+                    loreDisplayed = true;
+
+                    MMOUtils.addAllBackwards(newLore, recipe.getRecipe().getLore());
+                }
             }
 
             // Ingredients
             else if (currentLine.startsWith("{ingredients}")) {
                 if (recipe.getIngredients().isEmpty()) continue;
-                ingredientsIndex = counter + 1;
                 currentLine = currentLine.substring(13);
+
+                if (!ingredientsDisplayed) {
+                    ingredientsDisplayed = true;
+
+                    for (ListIterator<CheckedIngredient> it = MMOUtils.backwards(recipe.getIngredients()); it.hasPrevious(); ) {
+                        CheckedIngredient ingredient = it.previous();
+                        newLore.add(ingredient.format());
+                    }
+                }
             }
 
             newLore.add(currentLine);
         }
 
-        // Display ingredients
-        if (ingredientsIndex >= 0) {
-            if (loreIndex > ingredientsIndex) loreIndex += recipe.getIngredients().size();
-            if (conditionsIndex > ingredientsIndex) conditionsIndex += recipe.getIngredients().size();
-
-            for (CheckedIngredient ingredient : recipe.getIngredients())
-                newLore.add(ingredientsIndex++, ingredient.format());
-        }
-
-        // Display lore
-        if (loreIndex >= 0) {
-            if (conditionsIndex > loreIndex) conditionsIndex += recipe.getRecipe().getLore().size();
-
-            newLore.addAll(loreIndex, recipe.getRecipe().getLore());
-        }
-
-        // Display conditions
-        if (conditionsIndex >= 0) for (CheckedCondition condition : recipe.getConditions()) {
-            ConditionalDisplay display = condition.getCondition().getDisplay();
-            if (display != null)
-                // ++ allows to sort displays in the same order as in the config
-                newLore.add(conditionsIndex++, condition.format());
-        }
-
+        Collections.reverse(newLore);
         return newLore;
     }
 

@@ -57,6 +57,17 @@ public class MMOUtils {
         }
     }
 
+    public static <T> ListIterator<T> backwards(@NotNull List<T> list) {
+        return list.listIterator(list.size());
+    }
+
+    public static <T> void addAllBackwards(@NotNull List<T> base, List<T> arg) {
+        ListIterator<T> iterator = arg.listIterator(arg.size());
+        while (iterator.hasPrevious()) {
+            base.add(iterator.previous());
+        }
+    }
+
     @NotNull
     @BackwardsCompatibility(version = "v1_19_r2")
     public static EquipmentSlot getHand(PlayerItemConsumeEvent event) {
