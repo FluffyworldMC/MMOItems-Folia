@@ -207,8 +207,15 @@ public class PlayerListener implements Listener {
     @EventHandler
     public void registerInventoryUpdates4(InventoryCloseEvent event) {
         // TODO
-        if (event.getPlayer() instanceof Player)
-            PlayerData.get((Player) event.getPlayer()).getInventory().scheduleUpdate();
+        if (event.getPlayer() instanceof Player) {
+            try {
+                // Sometimes the event is called after the player logs off?
+                PlayerData playerData = PlayerData.get((Player) event.getPlayer());
+                playerData.getInventory().scheduleUpdate();
+            } catch (Exception exception) {
+                // Ignore for now
+            }
+        }
     }
 
     /**

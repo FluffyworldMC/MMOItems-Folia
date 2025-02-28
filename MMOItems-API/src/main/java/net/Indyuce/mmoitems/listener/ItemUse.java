@@ -69,7 +69,7 @@ public class ItemUse implements Listener {
             return;
         }
 
-        // Commands & consummables
+        // Commands & Consumables
         final boolean rightClick = event.getAction() == Action.RIGHT_CLICK_AIR || event.getAction() == Action.RIGHT_CLICK_BLOCK;
         if (rightClick) {
             if (useItem.getPlayerData().getMMOPlayerData().getCooldownMap().isOnCooldown(useItem.getMMOItem())) {
