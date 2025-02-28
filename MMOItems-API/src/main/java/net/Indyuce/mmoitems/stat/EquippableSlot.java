@@ -18,7 +18,7 @@ import org.jetbrains.annotations.NotNull;
 public class EquippableSlot extends StringStat implements GemStoneStat {
     public EquippableSlot() {
         super("EQUIPPABLE_SLOT", Material.LEATHER_LEGGINGS, "Equippable Slot",
-                new String[]{"Slot where the item is supposed to be equipped.", "Possible values are FEET, LEGS BODY, HEAD, HAND, OFFHAND.", "Available only on MC 1.21.2+"}, new String[0]);
+                new String[]{"Slot where the item is supposed to be equipped.", "Possible values are FEET, LEGS, CHEST, HEAD, HAND, OFFHAND.", "Setting this value will prevent your item from", "being used in other slots.", "Available only on MC 1.21.2+"}, new String[0]);
     }
 
     @Override
