@@ -13,7 +13,6 @@ import org.bukkit.event.Listener;
 import org.bukkit.event.entity.EntityDamageByEntityEvent;
 import org.bukkit.event.entity.EntityDamageEvent;
 import org.bukkit.event.entity.EntityDamageEvent.DamageCause;
-import org.bukkit.event.entity.EntityShootBowEvent;
 import org.bukkit.event.player.PlayerItemDamageEvent;
 import org.bukkit.event.player.PlayerItemMendEvent;
 import org.bukkit.inventory.EquipmentSlot;
@@ -82,15 +81,17 @@ public class DurabilityListener implements Listener {
         handleUndamageableItem(item, player, EquipmentSlot.HAND, 1);
     }
 
+    /*
     @EventHandler(ignoreCancelled = true)
     public void playerBowAttack(EntityShootBowEvent event) {
-        if (!(event.getEntity() instanceof Player))
-            return;
+        if (!(event.getEntity() instanceof Player)) return;
+
         Player player = (Player) event.getEntity();
         ItemStack item = event.getBow();
-
-        handleUndamageableItem(item, player, EquipmentSlot.HAND, 1);
+        EquipmentSlot slotUsed = MMOUtils.getHand(event, player);
+        handleUndamageableItem(item, player, slotUsed, 1);
     }
+    */
 
     /**
      * Bukkit-MMOItems interface

@@ -243,8 +243,7 @@ public class ItemUse implements Listener {
             }
 
             // Have to get hand manually because 1.15 and below does not have event.getHand()
-            final ItemStack itemInMainHand = playerData.getPlayer().getInventory().getItemInMainHand();
-            final EquipmentSlot bowSlot = itemInMainHand.isSimilar(event.getBow()) ? EquipmentSlot.MAIN_HAND : EquipmentSlot.OFF_HAND;
+            EquipmentSlot bowSlot = EquipmentSlot.fromBukkit(MMOUtils.getHand(event, playerData.getPlayer()));
             final ProjectileMetadata proj = ProjectileMetadata.create(playerData.getMMOPlayerData(), bowSlot, ProjectileType.ARROW, event.getProjectile());
             proj.setSourceItem(item);
             proj.setCustomDamage(true);
@@ -285,7 +284,7 @@ public class ItemUse implements Listener {
                 return;
             }
 
-            org.bukkit.inventory.EquipmentSlot consumeSlot = event.getItem().isSimilar(player.getInventory().getItemInMainHand()) ? org.bukkit.inventory.EquipmentSlot.HAND : org.bukkit.inventory.EquipmentSlot.OFF_HAND;
+            org.bukkit.inventory.EquipmentSlot consumeSlot = MMOUtils.getHand(event);
             Consumable.ConsumableConsumeResult result = ((Consumable) useItem).useOnPlayer(consumeSlot, true);
 
             // No effects are applied and not consumed
