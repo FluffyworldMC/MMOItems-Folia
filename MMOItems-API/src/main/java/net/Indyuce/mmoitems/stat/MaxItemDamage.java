@@ -103,6 +103,10 @@ public class MaxItemDamage extends DoubleStat implements GemStoneStat, ItemRestr
         if (item.getItem().getItemMeta() instanceof Damageable) {
             Damageable meta = ((Damageable) item.getItem().getItemMeta());
             int maxDamage = meta.hasMaxDamage() ? meta.getMaxDamage() : item.getItem().getType().getMaxDurability();
+
+            // Some "non-damageable" item metas appear to be Damageable in recent versions
+            if (maxDamage == 0) return true;
+
             if (meta.getDamage() >= maxDamage) {
                 if (message) {
                     Message.ZERO_DURABILITY.format(ChatColor.RED).send(player.getPlayer());
