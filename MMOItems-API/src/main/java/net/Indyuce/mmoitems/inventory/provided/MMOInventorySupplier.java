@@ -11,7 +11,6 @@ import net.Indyuce.mmoitems.inventory.EquippedItem;
 import net.Indyuce.mmoitems.inventory.InventorySupplier;
 import net.Indyuce.mmoitems.inventory.InventoryWatcher;
 import net.Indyuce.mmoitems.inventory.ItemUpdate;
-import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
@@ -67,7 +66,6 @@ public class MMOInventorySupplier implements InventorySupplier, Listener {
 
     @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
     public void click(ItemEquipEvent event) {
-        Bukkit.broadcastMessage("Equipping item " + Optional.ofNullable(event.getItem()).map(i -> i.getType().name()).orElse("null"));
         ItemStack equipped = event.getItem();
         final int accessoryIndex = event.getSlot().getIndex();
         PlayerData.get(event.getPlayer()).getInventory().watchSingle(EquipmentSlot.ACCESSORY, accessoryIndex, optionalOf(equipped));

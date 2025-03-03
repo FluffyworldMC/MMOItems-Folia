@@ -124,9 +124,9 @@ public class InventoryResolver implements Closeable {
     }
 
     public void resolveInventory() {
-        playerData.getMMOPlayerData().getStatMap().bufferUpdates();
-        for (InventoryWatcher watcher : watchers) watcher.watchAll(this::processUpdate);
-        playerData.getMMOPlayerData().getStatMap().releaseUpdates();
+        playerData.getMMOPlayerData().getStatMap().bufferUpdates(() -> {
+            for (InventoryWatcher watcher : watchers) watcher.watchAll(this::processUpdate);
+        });
     }
 
     private void registerItem(@NotNull EquippedItem equippedItem) {

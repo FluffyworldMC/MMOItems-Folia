@@ -103,10 +103,10 @@ public class VanillaInventorySupplier implements InventorySupplier, Listener {
         EntityEquipment equipment = event.getPlayer().getEquipment();
 
         // Items are not swapped yet
-        playerData.getMMOPlayerData().getStatMap().bufferUpdates();
-        playerData.getInventory().watchSingle(EquipmentSlot.MAIN_HAND, optionalOf(equipment.getItemInOffHand()));
-        playerData.getInventory().watchSingle(EquipmentSlot.OFF_HAND, optionalOf(equipment.getItemInMainHand()));
-        playerData.getMMOPlayerData().getStatMap().releaseUpdates();
+        playerData.getMMOPlayerData().getStatMap().bufferUpdates(() -> {
+            playerData.getInventory().watchSingle(EquipmentSlot.MAIN_HAND, optionalOf(equipment.getItemInOffHand()));
+            playerData.getInventory().watchSingle(EquipmentSlot.OFF_HAND, optionalOf(equipment.getItemInMainHand()));
+        });
     }
 
     @EventHandler(ignoreCancelled = true, priority = EventPriority.MONITOR)
