@@ -23,7 +23,7 @@ import java.util.Optional;
 public class GrantedPermissions extends StringListStat implements GemStoneStat {
 	public GrantedPermissions() {
 		super("GRANTED_PERMISSIONS", Material.NAME_TAG, "Granted Permissions",
-				new String[] { "A list of permissions that will,", "be granted by the item." }, new String[0]);
+				new String[] { "A list of permissions that will,", "be granted by the item." }, null);
 	}
 
 	@Override

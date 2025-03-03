@@ -108,7 +108,7 @@ public abstract class DurabilityItem {
                 // Play sound when item breaks
                 if (player != null) {
                     player.getWorld().playSound(player.getLocation(), Sounds.ENTITY_ITEM_BREAK, 1, 1);
-                    PlayerData.get(player).getInventory().scheduleUpdate();
+                    PlayerData.get(player).getInventory().watchSingle(io.lumine.mythic.lib.api.player.EquipmentSlot.fromBukkit(slot));
                 }
 
                 return itemOutput = null;

@@ -1,30 +1,48 @@
-package net.Indyuce.mmoitems.comp.inventory;
+package net.Indyuce.mmoitems.inventory.provided;
 
-import io.lumine.mythic.lib.MythicLib;
-import io.lumine.mythic.lib.api.item.NBTItem;
 import io.lumine.mythic.lib.api.player.EquipmentSlot;
-import net.Indyuce.mmoitems.api.Type;
 import net.Indyuce.mmoitems.api.player.PlayerData;
-import net.Indyuce.mmoitems.api.player.inventory.EquippedItem;
-import org.bukkit.Material;
-import org.bukkit.entity.EntityType;
-import org.bukkit.entity.Player;
-import org.bukkit.event.EventHandler;
-import org.bukkit.event.EventPriority;
-import org.bukkit.event.Listener;
-import org.bukkit.event.entity.EntityPickupItemEvent;
-import org.bukkit.event.player.PlayerDropItemEvent;
+import net.Indyuce.mmoitems.inventory.InventorySupplier;
+import net.Indyuce.mmoitems.inventory.InventoryWatcher;
+import net.Indyuce.mmoitems.inventory.ItemUpdate;
 import org.bukkit.inventory.ItemStack;
+import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
-import java.util.ArrayList;
-import java.util.List;
+import java.util.Optional;
+import java.util.function.Consumer;
 
-/**
- * Tells MMOItems where to find additional equipment.
- * <p></p>
- * Ornaments - Found in any inventory slot.
- */
+public class OrnamentInventorySupplier implements InventorySupplier {
+
+    @NotNull
+    @Override
+    public InventoryWatcher supply(@NotNull PlayerData playerData) {
+        return new Watcher(playerData);
+    }
+
+    private static class Watcher implements InventoryWatcher {
+        private final PlayerData playerData;
+
+        public Watcher(PlayerData playerData) {
+            this.playerData = playerData;
+        }
+
+        @Override
+        public void watchAll(@NotNull Consumer<ItemUpdate> callback) {
+
+        }
+
+        @Nullable
+        @Override
+        public ItemUpdate watchSingle(@NotNull EquipmentSlot slot, int index, @NotNull Optional<ItemStack> newItem) {
+            throw new IllegalArgumentException("TODO");
+        }
+    }
+}
+
+/*
+
+@Deprecated
 public class OrnamentPlayerInventory implements PlayerInventory, Listener {
 
     @Override
@@ -63,3 +81,6 @@ public class OrnamentPlayerInventory implements PlayerInventory, Listener {
             PlayerData.get(event.getPlayer()).updateInventory();
     }
 }
+
+
+ */
