@@ -12,6 +12,7 @@ import io.lumine.mythic.lib.player.particle.ParticleEffect;
 import io.lumine.mythic.lib.player.permission.PermissionModifier;
 import io.lumine.mythic.lib.player.potion.PermanentPotionEffect;
 import io.lumine.mythic.lib.player.skill.PassiveSkill;
+import io.lumine.mythic.lib.util.Closeable;
 import io.lumine.mythic.lib.util.annotation.BackwardsCompatibility;
 import net.Indyuce.mmoitems.ItemStats;
 import net.Indyuce.mmoitems.MMOItems;
@@ -51,7 +52,7 @@ import static net.Indyuce.mmoitems.inventory.InventoryWatcher.callbackIfNotNull;
  *
  * @author jules
  */
-public class InventoryResolver {
+public class InventoryResolver implements Closeable {
     private final PlayerData playerData;
     private final InventoryWatcher[] watchers;
 
@@ -73,6 +74,16 @@ public class InventoryResolver {
     public InventoryResolver(PlayerData playerData) {
         this.playerData = playerData;
         this.watchers = MMOItems.plugin.getInventory().getWatchers(playerData);
+
+        // TODO reset all item modifiers on join? extra safety
+    }
+
+    @Override
+    public void close() {
+        // Empty all registered modifiers from items and item set
+        for (EquippedItem equipped : activeItems)
+            equipped.getModifierCache().forEach(mod -> mod.unregister(playerData.getMMOPlayerData()));
+        setModifierSupplier.getModifierCache().forEach(mod -> mod.unregister(playerData.getMMOPlayerData()));
     }
 
     @NotNull

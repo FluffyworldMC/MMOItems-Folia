@@ -73,7 +73,7 @@ public interface InventoryWatcher {
     }
 
     @NotNull
-    static Optional<ItemStack> optionalOf(ItemStack stack) {
+    static Optional<ItemStack> optionalOf(@Nullable ItemStack stack) {
         return Optional.of(stack == null ? new ItemStack(Material.AIR) : stack);
     }
 

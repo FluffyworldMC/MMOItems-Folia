@@ -144,6 +144,15 @@
             <scope>provided</scope>
             <optional>true</optional>
         </dependency>
+
+        <!-- MMOCore API -->
+        <dependency>
+            <groupId>net.Indyuce</groupId>
+            <artifactId>MMOInventory</artifactId>
+            <version>1.9.1-SNAPSHOT</version>
+            <scope>provided</scope>
+            <optional>true</optional>
+        </dependency>
         <!-- MythicEnchants -->
         <dependency>
             <groupId>io.lumine</groupId>

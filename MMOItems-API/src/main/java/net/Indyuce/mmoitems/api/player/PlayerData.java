@@ -8,6 +8,7 @@ import io.lumine.mythic.lib.player.PlayerMetadata;
 import io.lumine.mythic.lib.player.permission.PermissionModifier;
 import io.lumine.mythic.lib.player.potion.PermanentPotionEffect;
 import io.lumine.mythic.lib.skill.trigger.TriggerMetadata;
+import io.lumine.mythic.lib.util.Closeable;
 import io.lumine.mythic.lib.version.VPotionEffectType;
 import net.Indyuce.mmoitems.MMOItems;
 import net.Indyuce.mmoitems.api.crafting.CraftingStatus;
@@ -30,7 +31,7 @@ import java.util.Set;
 import java.util.UUID;
 import java.util.stream.Collectors;
 
-public class PlayerData extends SynchronizedDataHolder {
+public class PlayerData extends SynchronizedDataHolder implements Closeable {
     // Reloaded everytime the player reconnects in case of major change.
     private RPGPlayer rpgPlayer;
 
@@ -41,6 +42,11 @@ public class PlayerData extends SynchronizedDataHolder {
         super(MMOItems.plugin, mmoData);
 
         rpgPlayer = MMOItems.plugin.getMainRPG().getInfo(this);
+    }
+
+    @Override
+    public void close() {
+        inventoryResolver.close();
     }
 
     public boolean isOnline() {
