@@ -1,5 +1,6 @@
 package net.Indyuce.mmoitems.listener;
 
+import io.lumine.mythic.lib.UtilityMethods;
 import io.lumine.mythic.lib.version.Sounds;
 import net.Indyuce.mmoitems.api.event.item.VanillaDurabilityDamage;
 import net.Indyuce.mmoitems.api.interaction.util.DurabilityItem;
@@ -16,18 +17,17 @@ import org.bukkit.event.entity.EntityDamageEvent;
 import org.bukkit.event.entity.EntityDamageEvent.DamageCause;
 import org.bukkit.event.player.PlayerItemDamageEvent;
 import org.bukkit.event.player.PlayerItemMendEvent;
+import org.bukkit.event.player.PlayerQuitEvent;
 import org.bukkit.inventory.EquipmentSlot;
 import org.bukkit.inventory.ItemStack;
+import org.jetbrains.annotations.Nullable;
 
-import java.util.Arrays;
-import java.util.List;
+import java.util.*;
 
 public class DurabilityListener implements Listener {
 
     /**
-     * Bukkit-MMOItems interface
-     * <p>
-     * Handles custom durability loss for ANY damageable items.
+     * Handles durability loss for DAMAGEABLE items, CUSTOM durability
      */
     @EventHandler(ignoreCancelled = true)
     public void itemDamage(PlayerItemDamageEvent event) {
@@ -57,6 +57,9 @@ public class DurabilityListener implements Listener {
 
     private static final int BIG_DAMAGE = 1000000;
 
+    /**
+     * Handles item breaks for DAMAGEABLE items, VANILLA durability
+     */
     @EventHandler(ignoreCancelled = true, priority = EventPriority.HIGHEST)
     public void vanillaItemDamage(PlayerItemDamageEvent event) {
 
@@ -77,9 +80,11 @@ public class DurabilityListener implements Listener {
             DamageCause.FIRE_TICK, DamageCause.SUFFOCATION, DamageCause.POISON, DamageCause.WITHER, DamageCause.STARVATION, DamageCause.MAGIC, DamageCause.KILL);
     private static final EquipmentSlot[] ARMOR_SLOTS = {EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET};
 
-    /*
-     * Using priority HIGHEST to run after the attack event which takes
-     * place at priority HIGH
+    /**
+     * Handles durability loss for NON-DAMAGEABLE items, CUSTOM durability.
+     * <p>
+     * Using priority HIGHEST to run after the attack
+     * event which takes place at priority HIGH
      */
     @EventHandler(ignoreCancelled = true, priority = EventPriority.HIGHEST)
     public void playerDamage(EntityDamageEvent event) {
@@ -87,46 +92,44 @@ public class DurabilityListener implements Listener {
             return;
 
         Player player = (Player) event.getEntity();
-        int damage = Math.max((int) event.getDamage() / 4, 1);
+        int damage = Math.max((int) event.getDamage() / 4, 1); // Vanilla formula for durability loss
         for (EquipmentSlot slot : ARMOR_SLOTS)
-            if (hasItem(player, slot))
-                handleCustomDurability(player, player.getInventory().getItem(slot), slot, damage);
+            handleUndamageableItem(player, player.getInventory().getItem(slot), slot, damage);
     }
 
-    /*
-     * Using priority HIGHEST to run after the attack event which takes
-     * place at priority HIGH
+    private final Map<UUID, Long> lastAttack = new HashMap<>();
+    private static final long ATTACK_TIMEOUT = 50;
+
+    // Safeguard to have the map not blow up with time
+    @EventHandler
+    public void flushMap(PlayerQuitEvent event) {
+        lastAttack.remove(event.getPlayer().getUniqueId());
+    }
+
+    /**
+     * Handles durability loss for NON-DAMAGEABLE items, CUSTOM durability.
+     * <p>
+     * Using priority HIGHEST to run after the attack
+     * event which takes place at priority HIGH
      */
     @EventHandler(ignoreCancelled = true, priority = EventPriority.HIGHEST)
     public void playerMeleeAttack(EntityDamageByEntityEvent event) {
-        if (event.getDamage() == 0 || event.getCause() != DamageCause.ENTITY_ATTACK || !(event.getEntity() instanceof LivingEntity)
-                || !(event.getDamager() instanceof Player) || event.getEntity().hasMetadata("NPC") || event.getDamager().hasMetadata("NPC"))
+        if (event.getDamage() == 0 || event.getCause() != DamageCause.ENTITY_ATTACK
+                || !(event.getEntity() instanceof LivingEntity) || !UtilityMethods.isRealPlayer(event.getDamager()))
             return;
+
+        // [NOT SUPER SAFE] No multiple durability loss within 1 tick
+        @Nullable Long lastAttackLong = this.lastAttack.get(event.getDamager().getUniqueId());
+        if (lastAttackLong != null && lastAttackLong + ATTACK_TIMEOUT > System.currentTimeMillis()) return;
+        this.lastAttack.put(event.getDamager().getUniqueId(), System.currentTimeMillis());
+
         Player player = (Player) event.getDamager();
         ItemStack item = player.getInventory().getItemInMainHand();
-
-        handleCustomDurability(player, item, EquipmentSlot.HAND, 1);
+        handleUndamageableItem(player, item, EquipmentSlot.HAND, 1);
     }
-
-    /*
-    All bows are damageable so this event should be 100% useless.
-    Seems to work as of MI 6.10.1 snapshots, Spigot 1.21.4
-
-    @EventHandler(ignoreCancelled = true)
-    public void playerBowAttack(EntityShootBowEvent event) {
-        if (!(event.getEntity() instanceof Player)) return;
-
-        Player player = (Player) event.getEntity();
-        ItemStack item = event.getBow();
-        EquipmentSlot slotUsed = MMOUtils.getHand(event, player);
-        handleUndamageableItem(item, player, slotUsed, 1);
-    }
-    */
 
     /**
-     * Bukkit-MMOItems interface
-     * <p>
-     * Enables Mending event to work on custom-durability items.
+     * Handles mending exp for DAMAGEABLE items, CUSTOM durability.
      */
     @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true)
     public void mendEvent(PlayerItemMendEvent event) {
@@ -143,10 +146,13 @@ public class DurabilityListener implements Listener {
     }
 
     /**
-     * This method is for all the items which have 0 max durability i.e
-     * which are not breakable hence the {@link Material#getMaxDurability()}
+     * This method is for all the items which have 0 max durability, which
+     * are not breakable, hence the call to {@link Material#getMaxDurability()}
      */
-    private void handleCustomDurability(Player player, ItemStack stack, EquipmentSlot slot, int damage) {
+    private void handleUndamageableItem(Player player, @Nullable ItemStack stack, EquipmentSlot slot, int damage) {
+        if (stack == null || stack.getType() == Material.AIR) return;
+        if (stack.getType().getMaxDurability() > 0) return;
+
         final DurabilityItem item = DurabilityItem.custom(player, slot, stack);
         if (item == null) return;
 
@@ -156,10 +162,5 @@ public class DurabilityListener implements Listener {
             // Play break sound
             player.getWorld().playSound(player.getLocation(), Sounds.ENTITY_ITEM_BREAK, 1, 1);
         }
-    }
-
-    private boolean hasItem(Player player, EquipmentSlot slot) {
-        ItemStack found = player.getInventory().getItem(slot);
-        return found != null && found.getType() != Material.AIR;
     }
 }

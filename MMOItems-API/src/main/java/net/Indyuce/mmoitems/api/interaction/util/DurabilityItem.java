@@ -200,8 +200,10 @@ public abstract class DurabilityItem {
     @Nullable
     public static DurabilityItem vanilla(@Nullable Player player, @NotNull ItemStack item) {
         try {
-            return new VanillaDurabilityItem(player, NBTItem.get(item), null);
-        } catch(Throwable ignored) {
+            NBTItem nbtItem = NBTItem.get(item);
+            Validate.isTrue(!nbtItem.hasTag(ItemStats.MAX_DURABILITY.getNBTPath()), "Custom durability detected");
+            return new VanillaDurabilityItem(player, nbtItem, null);
+        } catch (Throwable ignored) {
             return null;
         }
     }

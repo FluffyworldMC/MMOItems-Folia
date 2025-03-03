@@ -273,6 +273,7 @@ public class MMOItem implements ItemReference {
 
             // Scale damage
             Material mat = hasData(ItemStats.MATERIAL) ? ((MaterialData) getData(ItemStats.MATERIAL)).getMaterial() : Material.GOLD_INGOT;
+            // TODO does not take into account 1.20.5+ max durability
             double multiplier = ((double) damage) * ((double) mat.getMaxDurability()) / ((double) maxDurability);
             if (multiplier == 0) return;
 
