@@ -32,13 +32,11 @@ public class VanillaInventorySupplier implements InventorySupplier, Listener {
     }
 
     private static class Watcher implements InventoryWatcher {
-        private final PlayerData playerData;
         private final Player player;
 
         private EquippedItem helmet, chestplate, leggings, boots, mainhand, offhand;
 
         public Watcher(PlayerData playerData) {
-            this.playerData = playerData;
             this.player = playerData.getPlayer();
         }
 
@@ -92,7 +90,7 @@ public class VanillaInventorySupplier implements InventorySupplier, Listener {
                     return update;
                 }
 
-                // No updates
+                // Not my job
                 default:
                     return null;
             }

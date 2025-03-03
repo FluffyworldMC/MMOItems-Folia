@@ -125,7 +125,6 @@ public class EquippedItem implements ModifierSupplier {
         // TODO MI7 optimize. (Type, ID) are checked too many times
         final @Nullable String typeFormat = item.getString("MMOITEMS_ITEM_TYPE");
         if (typeFormat == null) return placementLegal = false;
-
         final @Nullable Type type = MMOItems.plugin.getTypes().get(typeFormat);
         if (type == null) return placementLegal = false;
 

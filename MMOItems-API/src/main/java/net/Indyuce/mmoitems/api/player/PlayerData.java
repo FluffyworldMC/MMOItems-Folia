@@ -79,6 +79,7 @@ public class PlayerData extends SynchronizedDataHolder {
         inventoryResolver.resolveInventory();
 
         // Update stats from external plugins
+        // TODO improve?
         MMOItems.plugin.getRPGs().forEach(rpg -> rpg.refreshStats(this));
     }
 
@@ -232,6 +233,15 @@ public class PlayerData extends SynchronizedDataHolder {
     public void cast(@Nullable AttackMetadata attack, @Nullable LivingEntity target, @NotNull AbilityData ability) {
         PlayerMetadata caster = getMMOPlayerData().getStatMap().cache(EquipmentSlot.MAIN_HAND);
         ability.cast(new TriggerMetadata(caster, target, attack));
+    }
+
+    /**
+     * @see #resolveInventory()
+     * @deprecated
+     */
+    @Deprecated
+    public void updateInventory() {
+        resolveInventory();
     }
 
     //endregion

@@ -68,6 +68,7 @@ public class InventoryResolver {
     private @Nullable Boolean encumbered;
 
     private static final String MODIFIER_KEY = "MMOItems";
+    public static boolean ENABLE_ORNAMENTS = false;
 
     public InventoryResolver(PlayerData playerData) {
         this.playerData = playerData;

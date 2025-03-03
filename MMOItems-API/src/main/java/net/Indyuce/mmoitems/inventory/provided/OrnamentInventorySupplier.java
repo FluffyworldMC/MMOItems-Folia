@@ -1,10 +1,17 @@
 package net.Indyuce.mmoitems.inventory.provided;
 
+import io.lumine.mythic.lib.api.item.NBTItem;
 import io.lumine.mythic.lib.api.player.EquipmentSlot;
+import net.Indyuce.mmoitems.api.Type;
 import net.Indyuce.mmoitems.api.player.PlayerData;
-import net.Indyuce.mmoitems.inventory.InventorySupplier;
-import net.Indyuce.mmoitems.inventory.InventoryWatcher;
-import net.Indyuce.mmoitems.inventory.ItemUpdate;
+import net.Indyuce.mmoitems.inventory.*;
+import org.bukkit.entity.EntityType;
+import org.bukkit.entity.Player;
+import org.bukkit.event.EventHandler;
+import org.bukkit.event.EventPriority;
+import org.bukkit.event.Listener;
+import org.bukkit.event.entity.EntityPickupItemEvent;
+import org.bukkit.event.player.PlayerDropItemEvent;
 import org.bukkit.inventory.ItemStack;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
@@ -12,7 +19,10 @@ import org.jetbrains.annotations.Nullable;
 import java.util.Optional;
 import java.util.function.Consumer;
 
-public class OrnamentInventorySupplier implements InventorySupplier {
+public class OrnamentInventorySupplier implements InventorySupplier, Listener {
+    public OrnamentInventorySupplier() {
+        InventoryResolver.ENABLE_ORNAMENTS = true;
+    }
 
     @NotNull
     @Override
@@ -21,66 +31,52 @@ public class OrnamentInventorySupplier implements InventorySupplier {
     }
 
     private static class Watcher implements InventoryWatcher {
-        private final PlayerData playerData;
+        private final Player player;
+
+        private final EquippedItem[] matrixEquipped;
 
         public Watcher(PlayerData playerData) {
-            this.playerData = playerData;
+            this.player = playerData.getPlayer();
+            int inventorySize = playerData.getPlayer().getInventory().getContents().length;
+            this.matrixEquipped = new EquippedItem[inventorySize];
         }
 
         @Override
         public void watchAll(@NotNull Consumer<ItemUpdate> callback) {
-
+            for (int i = 0; i < matrixEquipped.length; i++)
+                InventoryWatcher.callbackIfNotNull(watchSingle(EquipmentSlot.INVENTORY, i), callback);
         }
 
         @Nullable
         @Override
         public ItemUpdate watchSingle(@NotNull EquipmentSlot slot, int index, @NotNull Optional<ItemStack> newItem) {
-            throw new IllegalArgumentException("TODO");
+
+            // Not my job
+            if (slot != EquipmentSlot.INVENTORY) return null;
+
+            ItemStack stack = newItem.orElse(player.getInventory().getContents()[index]);
+            ItemUpdate update = InventoryWatcher.checkForUpdate(stack, matrixEquipped[index], EquipmentSlot.INVENTORY, index);
+            if (update != null) matrixEquipped[index] = update.getNew();
+            return update;
         }
     }
-}
 
-/*
-
-@Deprecated
-public class OrnamentPlayerInventory implements PlayerInventory, Listener {
-
-    @Override
-    public List<EquippedItem> getInventory(Player player) {
-        final List<EquippedItem> list = new ArrayList<>();
-
-        // Find ornaments
-        final ItemStack[] matrix = player.getInventory().getContents();
-        for (int i = 0; i < matrix.length; i++) {
-            final ItemStack curr = matrix[i];
-            if (curr == null || curr.getType() == Material.AIR)
-                continue;
-
-            final NBTItem nbtItem = MythicLib.plugin.getVersion().getWrapper().getNBTItem(curr);
-            final @Nullable Type itemType = Type.get(nbtItem.getType());
-            if (itemType != null && itemType.getSupertype().equals(Type.ORNAMENT))
-                list.add(new SlotEquippedItem(player, i, nbtItem, EquipmentSlot.OTHER));
-        }
-
-        return list;
-    }
-
-    @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
+    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
     public void updateOnItemPickup(EntityPickupItemEvent event) {
-        if (event.getEntityType() == EntityType.PLAYER) {
-            final NBTItem nbt = NBTItem.get(event.getItem().getItemStack());
-            if (nbt.hasType() && Type.get(nbt.getType()).getSupertype().equals(Type.ORNAMENT))
-                PlayerData.get((Player) event.getEntity()).getInventory().scheduleUpdate();
-        }
+        if (event.getEntityType() != EntityType.PLAYER) return;
+
+        // TODO can be further optimized
+        final Type type = Type.get(NBTItem.get(event.getItem().getItemStack()));
+        if (type != null && type.corresponds(Type.ORNAMENT))
+            PlayerData.get((Player) event.getEntity()).resolveInventory();
     }
 
     @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
     public void updateOnItemDrop(PlayerDropItemEvent event) {
-        final NBTItem nbt = NBTItem.get(event.getItemDrop().getItemStack());
-        if (nbt.hasType() && Type.get(nbt.getType()).getSupertype().equals(Type.ORNAMENT))
-            PlayerData.get(event.getPlayer()).updateInventory();
+        // TODO can be further optimized
+        final Type type = Type.get(NBTItem.get(event.getItemDrop().getItemStack()));
+        if (type != null && type.corresponds(Type.ORNAMENT))
+            PlayerData.get(event.getPlayer()).resolveInventory();
     }
 }
 
-
- */

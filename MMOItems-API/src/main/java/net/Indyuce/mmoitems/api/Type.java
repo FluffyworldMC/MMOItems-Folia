@@ -62,7 +62,7 @@ public class Type implements CooldownObject, PreloadedObject {
     public static final Type MAIN_CATALYST = new Type("MAIN_CATALYST", ModifierSource.MAINHAND_ITEM);
 
     // Other
-    public static final Type ORNAMENT = new Type("ORNAMENT", ModifierSource.VOID);
+    public static final Type ORNAMENT = new Type("ORNAMENT", ModifierSource.ORNAMENT);
     public static final Type ARMOR = new Type("ARMOR", ModifierSource.ARMOR);
     public static final Type CONSUMABLE = new Type("CONSUMABLE", ModifierSource.MAINHAND_ITEM, Consumable::new);
     public static final Type MISCELLANEOUS = new Type("MISCELLANEOUS", ModifierSource.MAINHAND_ITEM);

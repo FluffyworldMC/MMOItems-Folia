@@ -32,6 +32,7 @@ import net.Indyuce.mmoitems.comp.rpg.McMMOHook;
 import net.Indyuce.mmoitems.comp.rpg.RPGHandler;
 import net.Indyuce.mmoitems.gui.edition.recipe.RecipeTypeListGUI;
 import net.Indyuce.mmoitems.inventory.PlayerInventoryManager;
+import net.Indyuce.mmoitems.inventory.provided.OrnamentInventorySupplier;
 import net.Indyuce.mmoitems.inventory.provided.VanillaInventorySupplier;
 import net.Indyuce.mmoitems.manager.*;
 import net.Indyuce.mmoitems.manager.data.PlayerDataManager;
@@ -215,12 +216,9 @@ public class MMOItems extends MMOPlugin {
          * of items to search for when doing inventory updates.
          */
         getInventory().register(new VanillaInventorySupplier());
-        /*
-        PluginUtils.hookDependencyIfPresent("RPGInventory", true, unused -> getInventory().register(new RPGInventoryHook()));
-        TODO nicely re-implement ornaments and RPGInventory support
         if (MMOItems.plugin.getConfig().getBoolean("iterate-whole-inventory"))
-            getInventory().register(new OrnamentPlayerInventory());
-         */
+            getInventory().register(new OrnamentInventorySupplier());
+        // TODO PluginUtils.hookDependencyIfPresent("RPGInventory", true, unused -> getInventory().register(new RPGInventoryHook()));
 
         PluginUtils.hookDependencyIfPresent("CrazyEnchantments", true, unused -> getStats().register(new CrazyEnchantsStat()));
         PluginUtils.hookDependencyIfPresent("AdvancedEnchantments", true, plugin -> Bukkit.getPluginManager().registerEvents(new AdvancedEnchantmentsHook(), this));
