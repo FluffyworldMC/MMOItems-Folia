@@ -47,11 +47,15 @@ public class ItemUse implements Listener {
 
     @EventHandler
     public void rightClickEffects(PlayerInteractEvent event) {
-        if (!event.hasItem())
-            // || event.getHand() != EquipmentSlot.HAND
-            return;
 
-        final NBTItem item = MythicLib.plugin.getVersion().getWrapper().getNBTItem(event.getItem());
+        // [WTF BUKKIT] When hitting entities, `event.getItem()` is set to `null`
+        ItemStack eventItem;
+        if (event.hasItem()) eventItem = event.getItem();
+        else if (event.getHand() != null) eventItem = event.getPlayer().getInventory().getItem(event.getHand());
+        else return;
+        if (UtilityMethods.isAir(eventItem)) return;
+
+        final NBTItem item = NBTItem.get(eventItem);
         final Type itemType = Type.get(item);
         if (itemType == null) return;
 
@@ -63,7 +67,7 @@ public class ItemUse implements Listener {
         final UseItem useItem = itemType.toUseItem(player, item);
         if (useItem instanceof Consumable && ((Consumable) useItem).hasVanillaEating()) return;
 
-        // (BUG FIX) Cancel the event to prevent things like shield blocking
+        // Disable most interactions (shield blocking, eating...)
         if (!useItem.checkItemRequirements()) {
             event.setUseItemInHand(Event.Result.DENY);
             return;
