@@ -33,13 +33,8 @@ public class DeathDowngrading {
      *     find those that can be death-downgraded.
      *
      *  #2 Roll for death downgrade chances, downgrading the items
-     *
-     * @param player Player whose inventory is to be death-downgraded.
      */
-    public static void playerDeathDowngrade(@NotNull Player player) {
-
-        // Get Player
-        final PlayerData data = PlayerData.get(player);
+    public static void playerDeathDowngrade(@NotNull PlayerData data, @NotNull Player player) {
 
         // Get total downgrade chance, anything less than zero is invalid
         double deathChance = data.getStat(ItemStats.DOWNGRADE_ON_DEATH_CHANCE) / 100;

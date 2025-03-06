@@ -49,8 +49,11 @@ public class PlayerListener implements Listener {
         // Supports NPCs
         if (!PlayerData.has(event.getEntity())) return;
 
+        final PlayerData playerData = PlayerData.get(event.getEntity());
+        final Player player = event.getPlayer();
+
         // See description of DelayedDeathDowngrade child class for full explanation
-        new DelayedDeathDowngrade(event).runTaskLater(MMOItems.plugin, 3L);
+        new DelayedDeathDowngrade(playerData, player).runTaskLater(MMOItems.plugin, 3L);
     }
 
     /**
@@ -173,18 +176,19 @@ public class PlayerListener implements Listener {
      */
     private static class DelayedDeathDowngrade extends BukkitRunnable {
 
-        @NotNull
-        final PlayerDeathEvent event;
+        final PlayerData playerData;
+        final Player player;
 
-        DelayedDeathDowngrade(@NotNull PlayerDeathEvent event) {
-            this.event = event;
+        DelayedDeathDowngrade(@NotNull PlayerData playerData, @NotNull Player player) {
+            this.player = player;
+            this.playerData = playerData;
         }
 
         @Override
         public void run() {
 
             // Downgrade player's inventory
-            DeathDowngrading.playerDeathDowngrade(event.getEntity());
+            DeathDowngrading.playerDeathDowngrade(playerData, player);
         }
     }
 }
