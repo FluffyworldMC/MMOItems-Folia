@@ -70,7 +70,8 @@ public class DurabilityListener implements Listener {
         final DurabilityItem item = DurabilityItem.vanilla(event.getPlayer(), event.getItem());
         if (item == null) return;
 
-        if (((VanillaDurabilityItem) item).wouldBreak(event.getDamage()) && !item.isLostWhenBroken()) {
+        // [BACKWARDS COMPATIBILITY] Switch the state of lost_when_broken
+        if (((VanillaDurabilityItem) item).wouldBreak(event.getDamage()) && item.isLostWhenBroken()) {
             event.setCancelled(true);
             item.decreaseDurability(BIG_DAMAGE).updateInInventory();
         }

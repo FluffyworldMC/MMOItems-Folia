@@ -1,16 +1,10 @@
 package net.Indyuce.mmoitems.stat;
 
-import org.bukkit.Material;
-
-import net.Indyuce.mmoitems.api.item.build.ItemStackBuilder;
-import net.Indyuce.mmoitems.stat.data.BooleanData;
-import net.Indyuce.mmoitems.stat.data.type.StatData;
 import net.Indyuce.mmoitems.stat.type.BooleanStat;
-import io.lumine.mythic.lib.api.item.ItemTag;
-import org.jetbrains.annotations.NotNull;
+import org.bukkit.Material;
 
 public class LostWhenBroken extends BooleanStat {
 	public LostWhenBroken() {
-		super("WILL_BREAK", Material.SHEARS, "Lost when Broken?", new String[] { "If set to true, the item will be lost", "once it reaches 0 durability." }, new String[] { "!block", "all" });
+		super("WILL_BREAK", Material.SHEARS, "Lost when Broken?", new String[] { "Items with custom durability do not break", "by default when reaching 0 durability.", "Toggle this option on to have your item break.", "", "By default, vanilla items break when reaching", "0 durability. Toggle this option on to have it not break instead." }, new String[] { "!block", "all" });
 	}
 }
