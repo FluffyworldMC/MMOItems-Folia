@@ -45,6 +45,14 @@ inventory-update-delay: 10
 # interval [playerLevel - spread, playerLevel + spread]
 item-level-spread: 2
 
+consumables:
+
+    # Toggled off by default. When set to true, right-clicking
+    # a consumable will NOT consume it if the player is looking
+    # at an interactable block (chests, crafting tables...).
+    # Only available in Spigot 1.21+
+    disable_clicks_on_blocks: false
+
 # There is currently a client-side Minecraft issue
 # where left clicking a
 fix-left-click-interact: false

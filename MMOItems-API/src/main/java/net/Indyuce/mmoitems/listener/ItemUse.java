@@ -13,6 +13,7 @@ import io.lumine.mythic.lib.skill.SimpleSkill;
 import io.lumine.mythic.lib.skill.handler.SkillHandler;
 import io.lumine.mythic.lib.skill.trigger.TriggerMetadata;
 import io.lumine.mythic.lib.skill.trigger.TriggerType;
+import net.Indyuce.mmoitems.MMOItems;
 import net.Indyuce.mmoitems.api.Type;
 import net.Indyuce.mmoitems.api.event.item.SpecialWeaponAttackEvent;
 import net.Indyuce.mmoitems.api.interaction.*;
@@ -65,7 +66,16 @@ public class ItemUse implements Listener {
          */
         final Player player = event.getPlayer();
         final UseItem useItem = itemType.toUseItem(player, item);
-        if (useItem instanceof Consumable && ((Consumable) useItem).hasVanillaEating()) return;
+        if (useItem instanceof Consumable) {
+
+            // Vanilla eating is handled within another event
+            if (((Consumable) useItem).hasVanillaEating()) return;
+
+            // Disable clicks on interactable blocks
+            if (event.hasBlock()
+                    && MMOItems.plugin.getLanguage().disableConsumableBlockClicks
+                    && MMOUtils.isInteractable(event.getClickedBlock())) return;
+        }
 
         // Disable most interactions (shield blocking, eating...)
         if (!useItem.checkItemRequirements()) {

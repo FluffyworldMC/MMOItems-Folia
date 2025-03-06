@@ -43,6 +43,7 @@ public class ConfigManager implements Reloadable {
 
     // Cached config options
     public boolean replaceMushroomDrops, worldGenEnabled, upgradeRequirementsCheck, keepSoulboundOnDeath, rerollOnItemUpdate, opStatsEnabled, disableRemovedItems;
+    public boolean disableConsumableBlockClicks;
     public double soulboundBaseDamage, soulboundPerLvlDamage, levelSpread;
     public NumericStatFormula defaultItemCapacity;
     public ReforgeOptions revisionOptions, gemRevisionOptions, phatLootsOptions;
@@ -174,6 +175,7 @@ public class ConfigManager implements Reloadable {
         levelSpread = MMOItems.plugin.getConfig().getDouble("item-level-spread");
         disableRemovedItems = MMOItems.plugin.getConfig().getBoolean("disable-removed-items");
         defaultTierName = MMOItems.plugin.getConfig().getString("default-tier-name");
+        disableConsumableBlockClicks = MMOItems.plugin.getConfig().getBoolean("consumables.disable_clicks_on_blocks");
 
         NumericStatFormula.RELATIVE_SPREAD = !MMOItems.plugin.getConfig().getBoolean("additive-spread-formula", false);
 

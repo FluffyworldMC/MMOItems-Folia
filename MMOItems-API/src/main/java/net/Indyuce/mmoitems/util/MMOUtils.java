@@ -15,6 +15,7 @@ import net.Indyuce.mmoitems.MMOItems;
 import net.Indyuce.mmoitems.api.Type;
 import org.apache.commons.lang.Validate;
 import org.bukkit.*;
+import org.bukkit.block.Block;
 import org.bukkit.enchantments.Enchantment;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.LivingEntity;
@@ -213,6 +214,12 @@ public class MMOUtils {
         if (nbtPickaxePower > 0) return nbtPickaxePower;
 
         return MMOItems.plugin.getLanguage().getDefaultPickaxePower(item);
+    }
+
+    public static boolean isInteractable(@NotNull Block block) {
+        // BlockTypes don't exist until 1.21
+        if (MythicLib.plugin.getVersion().isUnder(1, 21)) return false;
+        return block.getType().asBlockType().isInteractable();
     }
 
     /**
