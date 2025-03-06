@@ -56,14 +56,18 @@ public class UseItem {
         return mmoitem.getNBT().getItem();
     }
 
+    public boolean checkItemRequirements() {
+        return checkItemRequirements(true);
+    }
+
     /**
      * Apply item costs and requirements. This method should be overriden to
      * check for WorldGuard flags as well as the two-handed restriction.
      *
      * @return If the item can be used
      */
-    public boolean checkItemRequirements() {
-        return playerData.getRPG().canUse(mmoitem.getNBT(), true);
+    public boolean checkItemRequirements(boolean message) {
+        return playerData.getRPG().canUse(mmoitem.getNBT(), message);
     }
 
     /**

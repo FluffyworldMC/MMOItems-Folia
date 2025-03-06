@@ -43,7 +43,7 @@ public class Weapon extends UseItem {
     }
 
     @Override
-    public boolean checkItemRequirements() {
+    public boolean checkItemRequirements(boolean message) {
 
         // Light checks first
         if (playerData.isEncumbered()) {
@@ -52,7 +52,7 @@ public class Weapon extends UseItem {
         }
 
         // Check for class, level... then flags
-        return playerData.getRPG().canUse(getNBTItem(), true) && MythicLib.plugin.getFlags().isFlagAllowed(getPlayer(), getUseFlag());
+        return playerData.getRPG().canUse(getNBTItem(), message) && MythicLib.plugin.getFlags().isFlagAllowed(getPlayer(), getUseFlag());
     }
 
     public CustomFlag getUseFlag() {

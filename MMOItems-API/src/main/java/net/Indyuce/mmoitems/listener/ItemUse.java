@@ -164,9 +164,14 @@ public class ItemUse implements Listener {
         final LivingEntity target = (LivingEntity) event.getRightClicked();
         if (!UtilityMethods.canTarget(player, target, InteractionType.OFFENSE_ACTION)) return;
 
-        // Check for usability
+        /*
+         * Checks for usability
+         *
+         * This is actually a silent check, because Spigot always calls PlayerInteractEvent at the same
+         * time. If the item is not usable, this event will already send a message. Fixes MMOItems#1680
+         */
         final UseItem usableItem = itemType.toUseItem(player, item);
-        if (!usableItem.checkItemRequirements()) return;
+        if (!usableItem.checkItemRequirements(false)) return;
 
         // Apply type-specific entity interactions
         final SkillHandler<?> onEntityInteract = usableItem.getMMOItem().getType().onEntityInteract();

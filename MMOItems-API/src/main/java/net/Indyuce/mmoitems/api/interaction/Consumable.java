@@ -34,8 +34,8 @@ public class Consumable extends UseItem {
     }
 
     @Override
-    public boolean checkItemRequirements() {
-        return MythicLib.plugin.getFlags().isFlagAllowed(player, CustomFlag.MI_CONSUMABLES) && playerData.getRPG().canUse(getNBTItem(), true);
+    public boolean checkItemRequirements(boolean message) {
+        return MythicLib.plugin.getFlags().isFlagAllowed(player, CustomFlag.MI_CONSUMABLES) && playerData.getRPG().canUse(getNBTItem(), message);
     }
 
     /**
