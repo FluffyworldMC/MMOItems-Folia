@@ -221,10 +221,7 @@ public class MMOUtils {
      * @throws IllegalArgumentException If this does not match any trigger type
      */
     @NotNull
-    @Deprecated
     public static TriggerType backwardsCompatibleTriggerType(@NotNull String name) throws IllegalArgumentException {
-        if (name == null) throw new IllegalArgumentException("Trigger cannot be null");
-
         switch (name) {
             case "ON_HIT":
                 return TriggerType.ATTACK;
