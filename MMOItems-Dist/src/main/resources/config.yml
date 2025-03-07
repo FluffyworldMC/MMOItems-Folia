@@ -45,6 +45,19 @@ inventory-update-delay: 10
 # interval [playerLevel - spread, playerLevel + spread]
 item-level-spread: 2
 
+# When using WorldGuard, these flag checks can sometimes be
+# performance expensive. If you are running WorldGuard but are
+# not using some of these flags, you can toggle off checks here
+# to increase performance.
+#
+# More information about WorldGuard flags:
+# https://gitlab.com/phoenix-dvpmt/mythiclib/-/wikis/Plugin-Compatibility#flag-plugins
+enable_flag_checks:
+    commands: true
+    weapons: true
+    consumables: true
+    tools: true
+
 consumables:
 
     # Toggled off by default. When set to true, right-clicking
@@ -72,7 +85,7 @@ default-item-capacity:
 # Changes the default value for some stats. This mainly
 # accounts for untargeted weapons like staffs, muskets...
 default:
-    attack-speed: 0.67
+    attack-speed: 0.67 # For legacy ranged weapons only (lutes and muskets...). Will be removed in the future
     range: 16
     recoil: 0.1
 

@@ -43,7 +43,7 @@ public class ConfigManager implements Reloadable {
 
     // Cached config options
     public boolean replaceMushroomDrops, worldGenEnabled, upgradeRequirementsCheck, keepSoulboundOnDeath, rerollOnItemUpdate, opStatsEnabled, disableRemovedItems;
-    public boolean disableConsumableBlockClicks;
+    public boolean disableConsumableBlockClicks, weaponFlagChecks, consumableFlagChecks, toolFlagChecks, commandFlagChecks;
     public double soulboundBaseDamage, soulboundPerLvlDamage, levelSpread;
     public NumericStatFormula defaultItemCapacity;
     public ReforgeOptions revisionOptions, gemRevisionOptions, phatLootsOptions;
@@ -177,6 +177,11 @@ public class ConfigManager implements Reloadable {
         defaultTierName = MMOItems.plugin.getConfig().getString("default-tier-name");
         disableConsumableBlockClicks = MMOItems.plugin.getConfig().getBoolean("consumables.disable_clicks_on_blocks");
 
+        commandFlagChecks = MMOItems.plugin.getConfig().getBoolean("enable_flag_checks.commands");
+        weaponFlagChecks = MMOItems.plugin.getConfig().getBoolean("enable_flag_checks.weapons");
+        consumableFlagChecks = MMOItems.plugin.getConfig().getBoolean("enable_flag_checks.consumables");
+        toolFlagChecks = MMOItems.plugin.getConfig().getBoolean("enable_flag_checks.tools");
+
         NumericStatFormula.RELATIVE_SPREAD = !MMOItems.plugin.getConfig().getBoolean("additive-spread-formula", false);
 
         opStatsEnabled = MMOItems.plugin.getConfig().getBoolean("op-item-stats.enabled");
@@ -191,6 +196,8 @@ public class ConfigManager implements Reloadable {
         revisionOptions = keepData != null ? new ReforgeOptions(keepData) : new ReforgeOptions();
         gemRevisionOptions = gemKeepData != null ? new ReforgeOptions(gemKeepData) : new ReforgeOptions();
         phatLootsOptions = phatLoots != null ? new ReforgeOptions(phatLoots) : new ReforgeOptions();
+
+
 
         List<String> exemptedPhatLoots = MMOItems.plugin.getConfig().getStringList("item-revision.disable-phat-loot");
         for (String epl : exemptedPhatLoots)

@@ -52,11 +52,7 @@ public class Weapon extends UseItem {
         }
 
         // Check for class, level... then flags
-        return playerData.getRPG().canUse(getNBTItem(), message) && MythicLib.plugin.getFlags().isFlagAllowed(getPlayer(), getUseFlag());
-    }
-
-    public CustomFlag getUseFlag() {
-        return CustomFlag.MI_WEAPONS;
+        return playerData.getRPG().canUse(getNBTItem(), message) && flagCheck(MMOItems.plugin.getLanguage().weaponFlagChecks, CustomFlag.MI_WEAPONS);
     }
 
     /**
