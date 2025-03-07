@@ -46,8 +46,12 @@ import org.bukkit.inventory.ItemStack;
 
 public class ItemUse implements Listener {
 
-    @EventHandler
+    @EventHandler(ignoreCancelled = true)
     public void rightClickEffects(PlayerInteractEvent event) {
+
+        // [WTF BUKKIT] Ignore interacts that are due to pressing Q (dropping items)
+        final PlayerData playerData = PlayerData.get(event.getPlayer());
+        if (playerData.getMMOPlayerData().lastDrop + 50 > System.currentTimeMillis()) return;
 
         // [WTF BUKKIT] When hitting entities, `event.getItem()` is set to `null`
         ItemStack eventItem;
@@ -65,7 +69,7 @@ public class ItemUse implements Listener {
          * animation and are handled there {@link #handleVanillaEatenConsumables(PlayerItemConsumeEvent)}
          */
         final Player player = event.getPlayer();
-        final UseItem useItem = itemType.toUseItem(player, item);
+        final UseItem useItem = itemType.toUseItem(playerData, item);
         if (useItem instanceof Consumable) {
 
             // Vanilla eating is handled within another event
