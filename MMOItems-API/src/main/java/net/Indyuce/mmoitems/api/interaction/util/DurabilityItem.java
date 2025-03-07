@@ -260,4 +260,23 @@ public abstract class DurabilityItem {
 
         return null;
     }
+
+    //region Deprecated
+
+    @Deprecated
+    public boolean isValid() {
+        return true;
+    }
+
+    @Deprecated
+    public boolean isBarHidden() {
+        return true;
+    }
+
+    @Deprecated
+    public int getUnbreakingLevel() {
+        return unbreakingLevel;
+    }
+
+    //endregion
 }
