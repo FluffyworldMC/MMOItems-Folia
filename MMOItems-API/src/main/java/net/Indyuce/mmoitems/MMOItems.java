@@ -38,7 +38,7 @@ import net.Indyuce.mmoitems.inventory.provided.VanillaInventorySupplier;
 import net.Indyuce.mmoitems.manager.*;
 import net.Indyuce.mmoitems.manager.data.PlayerDataManager;
 import net.Indyuce.mmoitems.util.PluginUtils;
-import org.apache.commons.lang.Validate;
+import io.lumine.mythic.lib.util.lang3.Validate;
 import org.bukkit.Bukkit;
 import org.bukkit.ChatColor;
 import org.bukkit.command.ConsoleCommandSender;

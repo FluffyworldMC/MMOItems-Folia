@@ -8,7 +8,7 @@ import net.Indyuce.mmoitems.api.ItemTier;
 import net.Indyuce.mmoitems.api.item.mmoitem.MMOItem;
 import net.Indyuce.mmoitems.tooltip.TooltipTexture;
 import net.Indyuce.mmoitems.util.Buildable;
-import org.apache.commons.lang.StringUtils;
+import net.Indyuce.mmoitems.util.MMOUtils;
 import org.bukkit.ChatColor;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
@@ -214,7 +214,7 @@ public class LoreBuilder extends Buildable<List<String>> {
                 currentLine = (j < linesIgnored ? tooltip.getAlignText() : (lineType.isBar() ? tooltip.getBar() : tooltip.getMiddle())) + currentLine;
 
             // Deprecated math. PAPI math expansion is now recommended
-            final String match = StringUtils.substringBetween(currentLine, "MATH%", "%");
+            final String match = MMOUtils.substringBetween(currentLine, "MATH%", "%");
             if (match != null) currentLine = currentLine.replaceFirst("MATH\\%[^%]*\\%", evaluate(match));
 
             // Apply PAPI placeholders
