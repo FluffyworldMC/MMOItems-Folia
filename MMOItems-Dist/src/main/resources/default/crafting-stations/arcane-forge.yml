@@ -147,6 +147,12 @@ gui-layout:
       function: recipe
       slots: [ 10, 11, 12, 13, 14, 15, 16, 19, 20, 21, 22, 23, 24, 25 ]
       delay_format: 'smhdMy'
+      #delay_format:
+      #  format: 'smhdMy' # Format of time left
+      #  threshold: '<1 second' # When the time left is less than 1 second
+      #  each: '%s%s ' # First %s is for the amount, second %s is for the unit
+      #  translate: 'sec min hours days months years' # Translation of the units
+      #  #translate: 'smhdMy' #This format works too
 
       # How a crafting recipe is displayed
       craft:
