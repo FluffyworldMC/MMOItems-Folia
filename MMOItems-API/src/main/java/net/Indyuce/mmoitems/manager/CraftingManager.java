@@ -78,6 +78,7 @@ public class CraftingManager implements Reloadable {
     public void reload() {
         stations.clear();
 
+        // Load language files
         ConfigFile language = new ConfigFile("/language", "crafting-stations");
 
         for (LoadedCraftingObject<Condition> condition : getConditions()) {
@@ -103,15 +104,11 @@ public class CraftingManager implements Reloadable {
         language.save();
 
         // Initialize crafting stations
-        for (File file : new File(MMOItems.plugin.getDataFolder() + "/crafting-stations").listFiles())
-            try {
-                CraftingStation station = new CraftingStation(file.getName().substring(0, file.getName().length() - 4), YamlConfiguration.loadConfiguration(file));
-                stations.put(station.getId(), station);
-            } catch (RuntimeException exception) {
-                MMOItems.plugin.getLogger().log(Level.SEVERE, "Could not load station '" + file.getName() + "': " + exception.getMessage());
-            }
+        FileUtils.loadObjectsFromFolder(MMOItems.plugin, "crafting-stations", true, (name, config) -> {
+            registerStation(new CraftingStation(name, config));
+        }, "Could not load crafting station '%s': %s");
 
-        // Load crafting stations
+        // Post-load crafting stations
         for (CraftingStation station : stations.values())
             try {
                 station.getPostLoadAction().performAction();
