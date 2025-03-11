@@ -46,8 +46,11 @@ import org.bukkit.inventory.ItemStack;
 
 public class ItemUse implements Listener {
 
-    @EventHandler(ignoreCancelled = true)
+    @EventHandler
     public void rightClickEffects(PlayerInteractEvent event) {
+
+        // PlayerInteracts cancellability are a little bit trickier
+        if (event.useItemInHand() == Event.Result.DENY) return;
 
         // [WTF BUKKIT] Ignore interacts that are due to pressing Q (dropping items)
         final PlayerData playerData = PlayerData.get(event.getPlayer());
