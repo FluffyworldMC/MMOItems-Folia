@@ -10,6 +10,11 @@ max-queue-size: 10
 # Optional. Defines a command to open the crafting station UI.
 # Remove this config section to disable.
 #
+# These commands have a known limitation. If you change the command
+# name or remove the crafting station, you will need to restart the
+# server to unregister/remove the unused/previous command, as Bukkit
+# does not allow to unregister commands while the server is running.
+#
 # Unless it is some high-end perk, we don't recommend using this,
 # using the `/mi stations open <station> <player>` command from a NPC
 # usually works better from a gameplay perspective.
