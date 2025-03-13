@@ -16,6 +16,7 @@ import net.Indyuce.mmoitems.stat.data.UpgradeData;
 import net.Indyuce.mmoitems.util.MMOUtils;
 import org.bukkit.GameMode;
 import org.bukkit.entity.Player;
+import org.bukkit.event.player.PlayerItemDamageEvent;
 import org.bukkit.inventory.EquipmentSlot;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.Damageable;
@@ -166,6 +167,21 @@ public abstract class DurabilityItem {
     public abstract void onDurabilityAdd(int gain);
 
     public abstract void onDurabilityDecrease(int loss);
+
+    private static final int BIG_DAMAGE = 1000000;
+
+    @NotNull
+    public DurabilityItem updateInInventory(@NotNull PlayerItemDamageEvent event) {
+        ItemStack resultingItem = toItem();
+
+        if (resultingItem == null)
+            event.setDamage(BIG_DAMAGE);
+        else {
+            updateInInventory();
+        }
+
+        return this;
+    }
 
     @NotNull
     public DurabilityItem updateInInventory() {

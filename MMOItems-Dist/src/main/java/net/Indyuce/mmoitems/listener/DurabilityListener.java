@@ -42,20 +42,9 @@ public class DurabilityListener implements Listener {
         // Calculate item durability loss
         item.onDurabilityDecrease(event.getDamage());
 
-        /*
-         * If the item is broken and if it is meant to be lost when broken,
-         * do NOT cancel the event and make sure the item is destroyed
-         */
-        final ItemStack newVersion = item.toItem();
-        if (newVersion == null) {
-            event.setDamage(BIG_DAMAGE);
-        } else {
-            event.setCancelled(true);
-            event.getItem().setItemMeta(newVersion.getItemMeta());
-        }
+        // Update item
+        item.updateInInventory(event);
     }
-
-    private static final int BIG_DAMAGE = 1000000;
 
     /**
      * Handles item breaks for DAMAGEABLE items, VANILLA durability
@@ -72,8 +61,7 @@ public class DurabilityListener implements Listener {
 
         // [BACKWARDS COMPATIBILITY] Switch the state of lost_when_broken
         if (((VanillaDurabilityItem) item).wouldBreak(event.getDamage()) && item.isLostWhenBroken()) {
-            event.setCancelled(true);
-            item.decreaseDurability(BIG_DAMAGE).updateInInventory();
+            item.updateInInventory(event);
         }
     }
 
