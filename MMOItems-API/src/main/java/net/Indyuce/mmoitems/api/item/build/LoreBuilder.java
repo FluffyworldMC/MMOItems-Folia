@@ -2,10 +2,14 @@ package net.Indyuce.mmoitems.api.item.build;
 
 import com.google.common.collect.Lists;
 import io.lumine.mythic.lib.MythicLib;
+import io.lumine.mythic.lib.util.annotation.BackwardsCompatibility;
 import io.lumine.mythic.lib.util.formula.NumericalExpression;
+import net.Indyuce.mmoitems.ItemStats;
 import net.Indyuce.mmoitems.MMOItems;
 import net.Indyuce.mmoitems.api.ItemTier;
+import net.Indyuce.mmoitems.api.Type;
 import net.Indyuce.mmoitems.api.item.mmoitem.MMOItem;
+import net.Indyuce.mmoitems.stat.data.type.StatData;
 import net.Indyuce.mmoitems.tooltip.TooltipTexture;
 import net.Indyuce.mmoitems.util.Buildable;
 import net.Indyuce.mmoitems.util.MMOUtils;
@@ -18,7 +22,7 @@ import java.util.*;
 /**
  * There are three types of lore placeholders.
  * - Classic placeholders are like #attack-damage# are called static placeholders.
- * - Special placeholders are {placeholder-name}, they can be used inside of
+ * - Special placeholders are {placeholder-name}, they can be used inside
  * the item lore, the one you get with {@link net.Indyuce.mmoitems.stat.Lore}
  * - Dynamic placeholders are %placeholder-name%, they are used by custom durability, consumable uses left, etc.
  *
@@ -38,11 +42,29 @@ public class LoreBuilder extends Buildable<List<String>> {
 
     public LoreBuilder(@NotNull MMOItem mmoitem) {
         lore.addAll(MMOItems.plugin.getLore().getFormat(mmoitem));
-        tooltip = mmoitem.getTooltip();
+        tooltip = resolveTooltip(mmoitem);
 
         registerPlaceholder("type", mmoitem.getType().getName());
         final ItemTier tier = mmoitem.getTier();
         registerPlaceholder("tier", tier != null ? tier.getName() : MMOItems.plugin.getLanguage().defaultTierName);
+    }
+
+    @Nullable
+    private TooltipTexture resolveTooltip(MMOItem mmoitem) {
+
+        // Check item first
+        StatData data = mmoitem.getData(ItemStats.TOOLTIP);
+        if (data != null) return MMOItems.plugin.getLore().getTooltip(data.toString());
+
+        // Check item tier
+        ItemTier tier = mmoitem.getTier();
+        if (tier != null && tier.getTooltip() != null) return tier.getTooltip();
+
+        // Check item type
+        Type type = mmoitem.getType();
+        if (type.getTooltip() != null) return type.getTooltip();
+
+        return null;
     }
 
     /**
@@ -117,8 +139,8 @@ public class LoreBuilder extends Buildable<List<String>> {
      *
      * @param str String with {..} unformatted placeholders
      * @return Same string with replaced placeholders. Placeholders which
-     * couldn't be found are marked with PHE which means
-     * PlaceHolderError
+     *         couldn't be found are marked with PHE which means
+     *         PlaceHolderError
      */
     @NotNull
     public String applySpecialPlaceholders(String str) {
@@ -156,9 +178,13 @@ public class LoreBuilder extends Buildable<List<String>> {
     private static final String LINE_PREFIX = ChatColor.WHITE.toString();
 
     /**
+     * TODO improve on complexity by precompiling the lore format, which will allow
+     * TODO for better lore formatting in the future "en passant". This is O(n^2) and
+     * TODO therefore extra shit because of the amount of List#remove calls being made.
+     *
      * @return A built item lore. This method must be called after all lines
-     * have been inserted in the lore. It cleans all unused static placeholders
-     * as well as lore bars. The dynamic placeholders still remain however.
+     *         have been inserted in the lore. It cleans all unused static placeholders
+     *         as well as lore bars. The dynamic placeholders still remain however.
      */
     @Override
     protected List<String> whenBuilt() {
@@ -184,9 +210,8 @@ public class LoreBuilder extends Buildable<List<String>> {
         }
 
         // Apply extra lore lines from tooltip
-        final String tooltipSuffix = tooltip != null ? tooltip.getSuffix() : "";
         if (tooltip != null) {
-            lore.add(tooltip.getBottom() + tooltipSuffix);
+            lore.add(tooltip.getBottom());
             if (tooltip.getLoreHeader() != null) lore.addAll(0, tooltip.getLoreHeader());
         }
 
@@ -209,42 +234,34 @@ public class LoreBuilder extends Buildable<List<String>> {
             if (lineType.isNormalBar()) currentLine = currentLine.substring(5);
             if (lineType.isSuperBar()) currentLine = currentLine.substring(6);
 
-            // Apply tooltip prefixes if necessary
-            if (tooltip != null && !lineType.isBottom())
-                currentLine = (j < linesIgnored ? tooltip.getAlignText() : (lineType.isBar() ? tooltip.getBar() : tooltip.getMiddle())) + currentLine;
+            currentLine = MythicLib.plugin.getPlaceholderParser().parse(null, currentLine); // Apply PAPI placeholders
+            currentLine = applySpecialPlaceholders(currentLine); // Apply internal placeholders
 
-            // Deprecated math. PAPI math expansion is now recommended
+            // [BACKWARDS COMPATIBILITY] PAPI math expansion is now recommended
             final String match = MMOUtils.substringBetween(currentLine, "MATH%", "%");
-            if (match != null) currentLine = currentLine.replaceFirst("MATH\\%[^%]*\\%", evaluate(match));
-
-            // Apply PAPI placeholders
-            currentLine = MythicLib.plugin.getPlaceholderParser().parse(null, currentLine);
-
-            // Apply internal placeholders
-            currentLine = applySpecialPlaceholders(currentLine);
+            if (match != null) currentLine = currentLine.replaceFirst("MATH\\%[^%]*\\%", evaluateMathFormula(match));
 
             // Need to break down the line into multiple
+            final boolean skipTooltipTexture = j < linesIgnored;
             final String[] split = currentLine.split("\n", -1);
             if (split.length > 1) {
-                for (int k = split.length - 1; k >= 0; k -= 1)
-                    lore.add(j, LINE_PREFIX + split[k] + (j < linesIgnored ? "" : tooltipSuffix));
+                for (int k = split.length - 1; k >= 0; k -= 1) {
+                    String subline = split[k];
+                    if (tooltip != null && !lineType.isBottom())
+                        subline = tooltip.bakeLoreLine(j, lineType, subline, skipTooltipTexture, k != split.length - 1);
+                    lore.add(j, LINE_PREFIX + subline);
+                }
+                lore.remove(j + split.length); // Remove the old element
+                j += split.length; // Increment by the right amount
+            }
 
-                // Remove the old element
-                lore.remove(j + split.length);
-
-                // Increment by the right amount
-                j += split.length;
-
-            } else
-
-                // Simple line
-                lore.set(j++, LINE_PREFIX + currentLine + tooltipSuffix);
+            // Simple line
+            else {
+                if (tooltip != null && !lineType.isBottom())
+                    currentLine = tooltip.bakeLoreLine(j, lineType, currentLine, skipTooltipTexture, false);
+                lore.set(j++, LINE_PREFIX + currentLine);
+            }
         }
-
-        // Center lines
-        if (tooltip != null && tooltip.getCenteringOptions() != null)
-            for (int j = 0; j < tooltip.getCenteringOptions().getLoreLines(); j++)
-                lore.set(j, tooltip.getCenteringOptions().centerLore(j, lore.get(j)));
 
         lore.addAll(end);
         return lore;
@@ -256,44 +273,45 @@ public class LoreBuilder extends Buildable<List<String>> {
     }
 
     /**
-     * @param index Current line counter
-     * @param line  Current line
+     * @param lineIndex   Current line counter
+     * @param lineContent Current line
      * @return Type of current line lore.
      */
     @NotNull
-    private LineType getType(int index, String line) {
-        if (index == lore.size() - 1) {
-            if (line.startsWith("{bar}")) return LineType.BAR;
-            if (line.startsWith("{sbar}")) return LineType.SUPERBAR;
+    private LineType getType(int lineIndex, String lineContent) {
+        if (lineIndex == lore.size() - 1) {
+            if (lineContent.startsWith("{bar}")) return LineType.BOTTOM_BAR;
+            if (lineContent.startsWith("{sbar}")) return LineType.BOTTOM_SUPERBAR;
             return LineType.BOTTOM;
         }
-        if (line.startsWith("{bar}")) return LineType.BAR;
-        if (line.startsWith("{sbar}")) return LineType.SUPERBAR;
+        if (lineContent.startsWith("{bar}")) return LineType.BAR;
+        if (lineContent.startsWith("{sbar}")) return LineType.SUPERBAR;
         return LineType.MIDDLE;
     }
 
-    private enum LineType {
+    public static enum LineType {
         MIDDLE, BAR, SUPERBAR, BOTTOM, BOTTOM_BAR, BOTTOM_SUPERBAR;
 
-        boolean isBar() {
+        public boolean isBar() {
             return isNormalBar() || isSuperBar();
         }
 
-        boolean isBottom() {
+        public boolean isBottom() {
             return this == BOTTOM || this == BOTTOM_BAR || this == BOTTOM_SUPERBAR;
         }
 
-        boolean isSuperBar() {
+        public boolean isSuperBar() {
             return this == SUPERBAR || this == BOTTOM_SUPERBAR;
         }
 
-        boolean isNormalBar() {
+        public boolean isNormalBar() {
             return this == BAR || this == BOTTOM_BAR;
         }
     }
 
     @Deprecated
-    private String evaluate(String formula) {
+    @BackwardsCompatibility(version = "unspecified")
+    private String evaluateMathFormula(String formula) {
         try {
             return String.valueOf(NumericalExpression.eval(formula));
         } catch (Throwable throwable) {

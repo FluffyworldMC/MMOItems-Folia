@@ -247,7 +247,6 @@ public class ModifierNode implements PreloadedObject {
         return node;
     }
 
-    @NotNull
     private int rollModifier(@NotNull List<ModifierNode> children) {
 
         // Calculate cumulated weights and total weight

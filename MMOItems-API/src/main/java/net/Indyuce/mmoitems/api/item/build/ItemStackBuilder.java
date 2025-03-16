@@ -90,10 +90,10 @@ public class ItemStackBuilder {
 
     /**
      * @return Does NOT return the built item stack. It returns only returns the
-     * default item stack with material applied. Built item stack is given
-     * by build(). This method should only be used to check if the item is
-     * of a specific material (like the Shield Pattern stat which checks if
-     * the item is a shield)
+     *         default item stack with material applied. Built item stack is given
+     *         by build(). This method should only be used to check if the item is
+     *         of a specific material (like the Shield Pattern stat which checks if
+     *         the item is a shield)
      */
     @NotNull
     public ItemStack getItemStack() {
@@ -231,13 +231,14 @@ public class ItemStackBuilder {
         AdventureUtils.setLore(meta, event.getParsedLore());
         if (meta.hasDisplayName()) {
 
-            // Apply tooltip top
+            // Display name with NO texture
             String displayName = meta.getDisplayName();
-            if (lore.hasTooltip()) displayName = lore.getTooltip().getTop() + displayName;
             displayName = MythicLib.plugin.getPlaceholderParser().parse(null, displayName);
             displayName = lore.applySpecialPlaceholders(displayName);
-            if (lore.hasTooltip() && lore.getTooltip().getCenteringOptions() != null && lore.getTooltip().getCenteringOptions().displayName())
-                displayName = lore.getTooltip().getCenteringOptions().centerName(displayName);
+
+            // Apply tooltip (centering?)
+            if (lore.hasTooltip()) displayName = lore.getTooltip().bakeItemName(displayName);
+
             AdventureUtils.setDisplayName(meta, ChatColor.WHITE + displayName);
         }
 

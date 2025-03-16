@@ -209,10 +209,8 @@ public class MMOItem implements ItemReference {
         return found != null ? MMOItems.plugin.getTiers().get(found.toString()) : null;
     }
 
-    /**
-     * @return Tooltip texture of this item, if it has any
-     */
     @Nullable
+    @Deprecated
     public TooltipTexture getTooltip() {
         final StatData found = stats.get(ItemStats.TOOLTIP);
         return found != null ? MMOItems.plugin.getLore().getTooltip(found.toString()) : null;

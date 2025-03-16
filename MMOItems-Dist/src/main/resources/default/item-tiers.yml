@@ -16,6 +16,14 @@ TRASH:
 COMMON:
     name: '&7&lCOMMON'
     parent: TRASH
+
+    # Any item with this tier will inherit from this tooltip
+    # Has precedence over type-specific tooltip
+    # Does not have precedence over item-specific tooltip
+    # https://gitlab.com/phoenix-dvpmt/mmoitems/-/wikis/Item-Tooltips
+    # This tooltip does not exist
+    #tooltip: COMMON
+
     unidentification:
         range: 6
         name: 'Common'
@@ -26,6 +34,8 @@ UNCOMMON:
 
     # Tier name displayed in the item lore. 
     name: '&8&lUNCOMMON'
+
+    #tooltip: UNCOMMON # Does not exist
     
     # Unidentified items display the item tier.
     unidentification:
@@ -80,6 +90,7 @@ RARE:
         name: 'Rare'
         range: 6
         prefix: '&6'
+    #tooltip: RARE # Does not exist
     generation:
         chance: 0.06
         capacity:
@@ -104,6 +115,7 @@ VERY_RARE:
         name: 'Very Rare'
         prefix: '&e'
         range: 6
+    #tooltip: VERY_RARE # Does not exist
     deconstruct-item:
         success:
             coef: 1
@@ -128,6 +140,7 @@ LEGENDARY:
         name: 'Legendary'
         prefix: '&b'
         range: 6
+    #tooltip: LEGENDARY # Does not exist
     deconstruct-item:
         success:
             coef: 1

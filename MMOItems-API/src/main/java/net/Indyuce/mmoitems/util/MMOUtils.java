@@ -8,12 +8,12 @@ import io.lumine.mythic.lib.api.item.NBTItem;
 import io.lumine.mythic.lib.api.item.SupportedNBTTagValues;
 import io.lumine.mythic.lib.skill.trigger.TriggerType;
 import io.lumine.mythic.lib.util.annotation.BackwardsCompatibility;
+import io.lumine.mythic.lib.util.lang3.Validate;
 import io.lumine.mythic.lib.version.Attributes;
 import io.lumine.mythic.lib.version.VPotionEffectType;
 import net.Indyuce.mmoitems.ItemStats;
 import net.Indyuce.mmoitems.MMOItems;
 import net.Indyuce.mmoitems.api.Type;
-import io.lumine.mythic.lib.util.lang3.Validate;
 import org.bukkit.*;
 import org.bukkit.block.Block;
 import org.bukkit.enchantments.Enchantment;
@@ -54,7 +54,7 @@ public class MMOUtils {
         try {
             return valueOfFunction.apply(input);
         } catch (Exception exception) {
-            throw new RuntimeException(String.format(messageFormat, input));
+            throw new IllegalArgumentException(String.format(messageFormat, input));
         }
     }
 

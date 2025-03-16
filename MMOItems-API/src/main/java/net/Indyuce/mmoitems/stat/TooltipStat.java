@@ -12,17 +12,17 @@ import net.Indyuce.mmoitems.stat.type.StringStat;
 import io.lumine.mythic.lib.util.lang3.Validate;
 import org.bukkit.Material;
 import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
 
 public class TooltipStat extends StringStat implements GemStoneStat {
     public TooltipStat() {
-        super("TOOLTIP", Material.BIRCH_SIGN, "Tooltip", new String[]{"The identifier of the custom tooltip texture", "you'd like to use. Check the wiki for usage!",
-                "&9Tooltips are setup in the tooltips.yml file"}, new String[0]);
+        super("TOOLTIP", Material.BIRCH_SIGN, "Tooltip", new String[]{"The identifier of the custom tooltip texture", "you'd like to use. Check the wiki for usage!"}, new String[0]);
     }
 
     @Override
     public void whenApplied(@NotNull ItemStackBuilder item, @NotNull StringData data) {
         final String format = UtilityMethods.enumName(data.toString());
-        final TooltipTexture texture = MMOItems.plugin.getLore().getTooltip(format);
+        final @Nullable TooltipTexture texture = MMOItems.plugin.getLore().getTooltip(format);
         Validate.notNull(texture, "Could not find tooltip with ID '" + format + "'");
         item.addItemTag(new ItemTag("MMOITEMS_TOOLTIP", texture.getId()));
     }

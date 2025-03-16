@@ -1,0 +1,39 @@
+
+copper:
+  align_texture: -44
+  top:    "\u4076%mythiclib_space_-166%"
+  middle: "\u4077%mythiclib_space_-165%"
+  bottom: "\u4078"
+  center_top:
+    display_name: true
+    span: 161
+    default_char_size: 5
+    char_size: [f4, i1, k4, l2, t3, I3, "'1", ' 3', ',1', '(3', ')3']
+    regex: "[a-zA-Z0-9 ',()+]"
+
+silver:
+  align_texture: -44
+  top:    "\u4073%mythiclib_space_-166%"
+  middle: "\u4074%mythiclib_space_-165%"
+  bottom: "\u4075"
+  center_top:
+    display_name: true
+    span: 161
+    default_char_size: 5
+    char_size: [f4, i1, k4, l2, t3, I3, "'1", ' 3', ',1', '(3', ')3']
+    regex: "[a-zA-Z0-9 ',()+]"
+
+gold:
+  align_texture: -44
+  top:    "\u4070%mythiclib_space_-166%"
+  middle: "\u4071%mythiclib_space_-165%"
+  bottom: "\u4072"
+  lore_header:
+    - '&6{tier} {type}'
+  center_top:
+    display_name: true
+    span: 161
+    default_char_size: 5
+    lore_lines: 1
+    char_size: [f4, i1, k4, l2, t3, I3, "'1", ' 3', ',1', '(3', ')3']
+    regex: "[a-zA-Z0-9 ',()+]"
