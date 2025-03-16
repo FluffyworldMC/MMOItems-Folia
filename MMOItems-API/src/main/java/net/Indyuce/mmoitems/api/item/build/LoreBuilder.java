@@ -203,8 +203,7 @@ public class LoreBuilder extends Buildable<List<String>> {
             if (line.startsWith("#")) lore.remove(n);
 
                 // Remove empty stat categories
-            else if (line.startsWith("{bar}") && (j == 0 || getType(n + 1).isBar()))
-                lore.remove(n);
+            else if (line.startsWith("{bar}") && (j == 0 || getType(n + 1).isBar())) lore.remove(n);
 
             else j++;
         }
@@ -223,7 +222,6 @@ public class LoreBuilder extends Buildable<List<String>> {
          * - Apply placeholders and math
          * - Apply \n line breaks
          * - Apply tooltip middle/bar and suffix
-         * - Ignore the N first lines of the item lore
          */
         final int linesIgnored = tooltip != null ? tooltip.getFirstIgnored() : 0;
         for (int j = 0; j < lore.size(); ) {

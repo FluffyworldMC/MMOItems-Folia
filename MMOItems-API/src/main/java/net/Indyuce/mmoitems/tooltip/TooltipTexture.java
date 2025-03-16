@@ -10,6 +10,7 @@ import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
 import java.util.regex.Pattern;
+import java.util.stream.Collectors;
 
 public class TooltipTexture {
     private final String id;
@@ -38,7 +39,7 @@ public class TooltipTexture {
         bottom = resolveTexture(alignTexture, config.getString("bottom")) + ALIGN_HIDE;
         debug = config.getBoolean("debug");
 
-        loreHeader = config.getStringList("lore_header");
+        loreHeader = config.getStringList("lore_header").stream().map(this::resolveSpaces).collect(Collectors.toList());
         ignoreFirst = config.getInt("ignore_first");
 
         try {
@@ -54,8 +55,12 @@ public class TooltipTexture {
 
     private static final Pattern SPACE_PLACEHOLDER = Pattern.compile("\\{(-?\\d+)sp}");
 
+    private String resolveSpaces(String texture) {
+        return SPACE_PLACEHOLDER.matcher(texture).replaceAll(match -> UtilityMethods.getSpaceFont(Integer.parseInt(match.group(1))));
+    }
+
     private String resolveTexture(String alignTexture, String texture) {
-        texture = SPACE_PLACEHOLDER.matcher(texture).replaceAll(match -> UtilityMethods.getSpaceFont(Integer.parseInt(match.group(1)))); // Internal space placeholders
+        texture = resolveSpaces(texture); // Space fonts
         texture = MythicLib.plugin.getPlaceholderParser().parse(null, texture); // Precompute static PAPI placeholders
         texture = MythicLib.plugin.parseColors(texture); // Precompute colors
         return alignTexture + texture;
