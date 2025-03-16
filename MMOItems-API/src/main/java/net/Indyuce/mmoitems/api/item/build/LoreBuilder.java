@@ -263,6 +263,8 @@ public class LoreBuilder extends Buildable<List<String>> {
             }
         }
 
+        if (tooltip != null && tooltip.debug) lore.add(0, LINE_PREFIX + "| <= Vanilla Text Aligns Here");
+
         lore.addAll(end);
         return lore;
     }

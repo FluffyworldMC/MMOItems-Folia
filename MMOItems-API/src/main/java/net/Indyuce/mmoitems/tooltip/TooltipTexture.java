@@ -9,6 +9,7 @@ import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
+import java.util.regex.Pattern;
 
 public class TooltipTexture {
     private final String id;
@@ -21,18 +22,21 @@ public class TooltipTexture {
     private final int ignoreFirst;
     private final CenteringOptions centering;
 
+    public final boolean debug;
+
     private static final String ALIGN_HIDE = UtilityMethods.getSpaceFont(-8192);
 
     public TooltipTexture(@NotNull ConfigurationSection config) {
         id = UtilityMethods.enumName(config.getName());
 
-        final String alignTexture = UtilityMethods.getSpaceFont(config.getInt("align_texture"));
+        String alignTexture = UtilityMethods.getSpaceFont(config.getInt("align_texture"));
         alignText = UtilityMethods.getSpaceFont(config.getInt("align_text"));
 
-        top = alignTexture + staticPlaceholders(config.getString("top")) + alignText;
-        middle = alignTexture + staticPlaceholders(config.getString("middle")) + alignText;
-        bar = config.get("bar") != null ? alignTexture + staticPlaceholders(config.getString("bar")) : middle;
-        bottom = alignTexture + staticPlaceholders(config.getString("bottom")) + ALIGN_HIDE;
+        top = resolveTexture(alignTexture, config.getString("top")) + alignText;
+        middle = resolveTexture(alignTexture, config.getString("middle")) + alignText;
+        bar = config.get("bar") != null ? resolveTexture(alignTexture, config.getString("bar")) : middle;
+        bottom = resolveTexture(alignTexture, config.getString("bottom")) + ALIGN_HIDE;
+        debug = config.getBoolean("debug");
 
         loreHeader = config.getStringList("lore_header");
         ignoreFirst = config.getInt("ignore_first");
@@ -48,8 +52,13 @@ public class TooltipTexture {
         Validate.notNull(bottom, "Tooltip bottom portion cannot be null");
     }
 
-    private String staticPlaceholders(String str) {
-        return MythicLib.plugin.getPlaceholderParser().parse(null, str);
+    private static final Pattern SPACE_PLACEHOLDER = Pattern.compile("\\{(-?\\d+)sp}");
+
+    private String resolveTexture(String alignTexture, String texture) {
+        texture = SPACE_PLACEHOLDER.matcher(texture).replaceAll(match -> UtilityMethods.getSpaceFont(Integer.parseInt(match.group(1)))); // Internal space placeholders
+        texture = MythicLib.plugin.getPlaceholderParser().parse(null, texture); // Precompute static PAPI placeholders
+        texture = MythicLib.plugin.parseColors(texture); // Precompute colors
+        return alignTexture + texture;
     }
 
     @NotNull

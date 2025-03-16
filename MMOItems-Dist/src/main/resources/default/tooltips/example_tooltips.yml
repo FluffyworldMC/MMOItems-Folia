@@ -1,9 +1,8 @@
 
 copper:
-  align_texture: -44
-  top:    "\u4076%mythiclib_space_-166%"
-  middle: "\u4077%mythiclib_space_-165%"
-  bottom: "\u4078"
+  top:    "{-41sp}\u4076{-166sp}"
+  middle: "{-41sp}\u4077{-166sp}"
+  bottom: "{-41sp}\u4078"
   center_top:
     display_name: true
     span: 161
@@ -12,10 +11,9 @@ copper:
     regex: "[a-zA-Z0-9 ',()+]"
 
 silver:
-  align_texture: -44
-  top:    "\u4073%mythiclib_space_-166%"
-  middle: "\u4074%mythiclib_space_-165%"
-  bottom: "\u4075"
+  top:    "{-41sp}\u4073{-166sp}"
+  middle: "{-41sp}\u4074{-166sp}"
+  bottom: "{-41sp}\u4075"
   center_top:
     display_name: true
     span: 161
@@ -24,10 +22,9 @@ silver:
     regex: "[a-zA-Z0-9 ',()+]"
 
 gold:
-  align_texture: -44
-  top:    "\u4070%mythiclib_space_-166%"
-  middle: "\u4071%mythiclib_space_-165%"
-  bottom: "\u4072"
+  top:    "{-41sp}\u4070{-166sp}"
+  middle: "{-41sp}\u4071{-166sp}"
+  bottom: "{-41sp}\u4072"
   lore_header:
     - '&6{tier} {type}'
   center_top:
