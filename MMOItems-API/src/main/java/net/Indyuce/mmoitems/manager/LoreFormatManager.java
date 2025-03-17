@@ -30,7 +30,7 @@ public class LoreFormatManager implements Reloadable {
 
         // Initialize tooltips folder
         if (!FileUtils.getFile(MMOItems.plugin, "tooltips").exists()) {
-            FileUtils.copyDefaultFile(MMOItems.plugin, "tooltips/put_tooltips_here.yml");
+            FileUtils.copyDefaultFile(MMOItems.plugin, "tooltips/example_tooltips.yml");
         }
 
         // Load tooltips
