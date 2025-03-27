@@ -97,6 +97,11 @@ public class CustomDurabilityItem extends DurabilityItem {
         durability = Math.max(0, Math.min(durability - loss, maxDurability));
     }
 
+    @Override
+    public boolean isLostWhenBroken() {
+        return nbtItem.getBoolean(ItemStats.WILL_BREAK.getNBTPath());
+    }
+
     @NotNull
     @Override
     protected ItemStack applyChanges() {

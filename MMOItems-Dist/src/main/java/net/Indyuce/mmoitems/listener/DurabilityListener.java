@@ -2,9 +2,7 @@ package net.Indyuce.mmoitems.listener;
 
 import io.lumine.mythic.lib.UtilityMethods;
 import io.lumine.mythic.lib.version.Sounds;
-import net.Indyuce.mmoitems.api.event.item.VanillaDurabilityDamage;
 import net.Indyuce.mmoitems.api.interaction.util.DurabilityItem;
-import net.Indyuce.mmoitems.api.interaction.util.VanillaDurabilityItem;
 import org.bukkit.Material;
 import org.bukkit.entity.EntityType;
 import org.bukkit.entity.LivingEntity;
@@ -27,42 +25,15 @@ import java.util.*;
 public class DurabilityListener implements Listener {
 
     /**
-     * Handles durability loss for DAMAGEABLE items, CUSTOM durability
-     */
-    @EventHandler(ignoreCancelled = true)
-    public void itemDamage(PlayerItemDamageEvent event) {
-
-        // Ignore events called by MMOItems
-        if (event instanceof VanillaDurabilityDamage) return;
-
-        // Only apply to custom durability
-        final DurabilityItem item = DurabilityItem.custom(event.getPlayer(), event.getItem());
-        if (item == null) return;
-
-        // Calculate item durability loss
-        item.onDurabilityDecrease(event.getDamage());
-
-        // Update item
-        item.updateInInventory(event);
-    }
-
-    /**
-     * Handles item breaks for DAMAGEABLE items, VANILLA durability
+     * Handles durability loss and item breaks for DAMAGEABLE items, VANILLA/CUSTOM durability
      */
     @EventHandler(ignoreCancelled = true, priority = EventPriority.HIGHEST)
-    public void vanillaItemDamage(PlayerItemDamageEvent event) {
-
-        // Ignore events called by MMOItems
-        if (event instanceof VanillaDurabilityDamage) return;
-
-        // Only apply to custom durability
-        final DurabilityItem item = DurabilityItem.vanilla(event.getPlayer(), event.getItem());
+    public void itemDamage(PlayerItemDamageEvent event) {
+        final DurabilityItem item = DurabilityItem.from(event.getPlayer(), event.getItem());
         if (item == null) return;
 
-        // [BACKWARDS COMPATIBILITY] Switch the state of lost_when_broken
-        if (((VanillaDurabilityItem) item).wouldBreak(event.getDamage()) && item.isLostWhenBroken()) {
-            item.updateInInventory(event);
-        }
+        item.onDurabilityDecrease(event.getDamage()); // Calculate item durability loss
+        item.updateInInventory(event); // Update item
     }
 
     private static final List<DamageCause> IGNORED_CAUSES = Arrays.asList(DamageCause.DROWNING, DamageCause.SUICIDE, DamageCause.FALL, DamageCause.VOID,
