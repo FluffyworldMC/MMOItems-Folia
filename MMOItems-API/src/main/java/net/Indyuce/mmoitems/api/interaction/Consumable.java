@@ -92,7 +92,7 @@ public class Consumable extends UseItem {
             // Decrease amount of uses
             if (usesLeft > 1) {
 
-                // TODO weird MI7 stuff to fix using PDC's
+                // TODO weird MI7 stuff to fix when switching to using PDC's
                 ItemStack oldItem = nbtItem.getItem();
                 oldItem.setItemMeta(oldItem.getItemMeta().clone());
 
@@ -103,7 +103,7 @@ public class Consumable extends UseItem {
                 final String format = MythicLib.inst().parseColors(ItemStats.MAX_CONSUME.getGeneralStatFormat());
                 final String old = format.replace("{value}", String.valueOf(usesLeft + 1));
                 final String replaced = format.replace("{value}", String.valueOf(usesLeft));
-                ItemStack newItem = new LoreUpdate(nbtItem.toItem(), old, replaced).updateLore();
+                ItemStack newItem = new LoreUpdate(nbtItem.toItem(), null, nbtItem, old, replaced).updateLore();
 
                 // This fixes the issue when players right click stacked consumables
                 if (oldItem.getAmount() > 1) {
