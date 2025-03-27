@@ -28,7 +28,7 @@ import java.util.List;
 public class LoreUpdate {
     private final ItemStack item;
     private final ItemMeta meta;
-    private final String old, replace;
+    private final String pattern, replace;
     private final List<String> lore;
 
     @ApiStatus.Experimental
@@ -38,14 +38,14 @@ public class LoreUpdate {
      * Used to handle live lore updates.
      *
      * @param item    The NBTItem to update
-     * @param old     The old lore line that needs to be replaced
+     * @param pattern The old lore line that needs to be replaced
      * @param replace The new lore line
      */
-    public LoreUpdate(ItemStack item, @Nullable ItemMeta meta, @Nullable NBTItem nbtItem, String old, String replace) {
+    public LoreUpdate(ItemStack item, @Nullable ItemMeta meta, @Nullable NBTItem nbtItem, String pattern, String replace) {
         this.item = item;
         this.meta = meta == null ? item.getItemMeta() : meta;
         this.replace = replace;
-        this.old = old.toLowerCase();
+        this.pattern = pattern.toLowerCase();
         this.lore = item.getItemMeta().getLore();
         this.hasTooltip = nbtItem.hasTag(ItemStats.TOOLTIP.getNBTPath());
     }
@@ -66,8 +66,7 @@ public class LoreUpdate {
          * codes are now UPPERCASE, which make the strings not match
          * anymore unless we use equalsIgnoreCase().
          */
-        if (!line.equalsIgnoreCase(pattern)) return null;
-        return pattern;
+        return line.equalsIgnoreCase(pattern) ? replace : null;
     }
 
     public ItemStack updateLore() {
@@ -76,7 +75,7 @@ public class LoreUpdate {
         if (lore == null || lore.isEmpty()) return item;
 
         for (int i = 0; i < lore.size(); i++) {
-            String lineResult = getResult(lore.get(i), old);
+            String lineResult = getResult(lore.get(i), pattern);
             if (lineResult != null) {
                 lore.set(i, lineResult);
 
