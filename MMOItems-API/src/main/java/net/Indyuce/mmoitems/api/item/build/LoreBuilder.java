@@ -4,12 +4,8 @@ import com.google.common.collect.Lists;
 import io.lumine.mythic.lib.MythicLib;
 import io.lumine.mythic.lib.util.annotation.BackwardsCompatibility;
 import io.lumine.mythic.lib.util.formula.NumericalExpression;
-import net.Indyuce.mmoitems.ItemStats;
 import net.Indyuce.mmoitems.MMOItems;
 import net.Indyuce.mmoitems.api.ItemTier;
-import net.Indyuce.mmoitems.api.Type;
-import net.Indyuce.mmoitems.api.item.mmoitem.MMOItem;
-import net.Indyuce.mmoitems.stat.data.type.StatData;
 import net.Indyuce.mmoitems.tooltip.TooltipTexture;
 import net.Indyuce.mmoitems.util.Buildable;
 import net.Indyuce.mmoitems.util.MMOUtils;
@@ -29,42 +25,19 @@ import java.util.*;
  * @author Jules
  */
 public class LoreBuilder extends Buildable<List<String>> {
+    private final ItemStackBuilder parent;
     private final List<String> lore = new ArrayList<>();
     private final List<String> end = new ArrayList<>();
     private final Map<String, String> placeholders = new HashMap<>();
-    private final TooltipTexture tooltip;
 
-    @Deprecated
-    public LoreBuilder(@NotNull Collection<String> format) {
-        lore.addAll(format);
-        tooltip = null;
-    }
+    public LoreBuilder(@NotNull ItemStackBuilder builder) {
+        this.parent = builder;
 
-    public LoreBuilder(@NotNull MMOItem mmoitem) {
-        lore.addAll(MMOItems.plugin.getLore().getFormat(mmoitem));
-        tooltip = resolveTooltip(mmoitem);
+        lore.addAll(MMOItems.plugin.getLore().getFormat(builder.getMMOItem()));
 
-        registerPlaceholder("type", mmoitem.getType().getName());
-        final ItemTier tier = mmoitem.getTier();
+        registerPlaceholder("type", builder.getMMOItem().getType().getName());
+        final ItemTier tier = builder.getMMOItem().getTier();
         registerPlaceholder("tier", tier != null ? tier.getName() : MMOItems.plugin.getLanguage().defaultTierName);
-    }
-
-    @Nullable
-    private TooltipTexture resolveTooltip(MMOItem mmoitem) {
-
-        // Check item first
-        StatData data = mmoitem.getData(ItemStats.TOOLTIP);
-        if (data != null) return MMOItems.plugin.getLore().getTooltip(data.toString());
-
-        // Check item tier
-        ItemTier tier = mmoitem.getTier();
-        if (tier != null && tier.getTooltip() != null) return tier.getTooltip();
-
-        // Check item type
-        Type type = mmoitem.getType();
-        if (type.getTooltip() != null) return type.getTooltip();
-
-        return null;
     }
 
     /**
@@ -188,6 +161,8 @@ public class LoreBuilder extends Buildable<List<String>> {
      */
     @Override
     protected List<String> whenBuilt() {
+        // [BACKWARDS COMPATIBILITY] See Deprecated constructor. parent should not be null!
+        TooltipTexture tooltip = parent != null ? parent.getTooltip() : null;
 
         /*
          * First, filtering iteration.
@@ -309,28 +284,9 @@ public class LoreBuilder extends Buildable<List<String>> {
         }
     }
 
-    @Deprecated
-    @BackwardsCompatibility(version = "unspecified")
-    private String evaluateMathFormula(String formula) {
-        try {
-            return String.valueOf(NumericalExpression.eval(formula));
-        } catch (Throwable throwable) {
-            return "<ParsingError>";
-        }
-    }
-
     @NotNull
     public List<String> getLore() {
         return lore;
-    }
-
-    public boolean hasTooltip() {
-        return tooltip != null;
-    }
-
-    @NotNull
-    public TooltipTexture getTooltip() {
-        return Objects.requireNonNull(tooltip);
     }
 
     public void setLore(List<String> lore) {
@@ -349,4 +305,34 @@ public class LoreBuilder extends Buildable<List<String>> {
     public List<String> build() {
         return super.build();
     }
+
+    //region Deprecated
+
+    @Deprecated
+    public LoreBuilder(@NotNull Collection<String> format) {
+        lore.addAll(format);
+        parent = null;
+    }
+
+    @Deprecated
+    @BackwardsCompatibility(version = "unspecified")
+    private String evaluateMathFormula(String formula) {
+        try {
+            return String.valueOf(NumericalExpression.eval(formula));
+        } catch (Throwable throwable) {
+            return "<ParsingError>";
+        }
+    }
+
+    @Deprecated
+    public boolean hasTooltip() {
+        return parent != null && parent.getTooltip() != null;
+    }
+
+    @Deprecated
+    public TooltipTexture getTooltip() {
+        return parent != null ? parent.getTooltip() : null;
+    }
+
+    //endregion
 }
