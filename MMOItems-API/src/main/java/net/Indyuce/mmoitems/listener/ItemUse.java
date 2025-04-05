@@ -49,8 +49,20 @@ public class ItemUse implements Listener {
     @EventHandler
     public void rightClickEffects(PlayerInteractEvent event) {
 
+        final NBTItem item = NBTItem.get(event.getItem());
+
         // PlayerInteracts cancellability are a little bit trickier
         if (event.useItemInHand() == Event.Result.DENY) return;
+
+        /*
+         * Disables both clicks if corresponding option is found on the item.
+         * Also disabled interactions with unidentified items.
+         *
+         * This does NOT prevent further MMOItems interactions, which is why this
+         * flag set is located here and not in another event listener.
+         */
+        if (item.getBoolean("MMOITEMS_DISABLE_INTERACTION") || item.hasTag("MMOITEMS_UNIDENTIFIED_ITEM"))
+            event.setUseItemInHand(Event.Result.DENY);
 
         // [WTF BUKKIT] Ignore interacts that are due to pressing Q (dropping items)
         final PlayerData playerData = PlayerData.get(event.getPlayer());
@@ -63,7 +75,6 @@ public class ItemUse implements Listener {
         else return;
         if (UtilityMethods.isAir(eventItem)) return;
 
-        final NBTItem item = NBTItem.get(eventItem);
         final Type itemType = Type.get(item);
         if (itemType == null) return;
 
