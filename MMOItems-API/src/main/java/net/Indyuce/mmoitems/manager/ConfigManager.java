@@ -2,6 +2,7 @@ package net.Indyuce.mmoitems.manager;
 
 import io.lumine.mythic.lib.UtilityMethods;
 import io.lumine.mythic.lib.skill.trigger.TriggerType;
+import io.lumine.mythic.lib.util.lang3.Validate;
 import net.Indyuce.mmoitems.MMOItems;
 import net.Indyuce.mmoitems.api.ConfigFile;
 import net.Indyuce.mmoitems.api.ReforgeOptions;
@@ -10,7 +11,6 @@ import net.Indyuce.mmoitems.api.util.message.Message;
 import net.Indyuce.mmoitems.stat.GemUpgradeScaling;
 import net.Indyuce.mmoitems.stat.LuteAttackEffectStat.LuteAttackEffect;
 import net.Indyuce.mmoitems.util.LanguageFile;
-import io.lumine.mythic.lib.util.lang3.Validate;
 import org.bukkit.Material;
 import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.configuration.file.FileConfiguration;
@@ -44,6 +44,7 @@ public class ConfigManager implements Reloadable {
     // Cached config options
     public boolean replaceMushroomDrops, worldGenEnabled, upgradeRequirementsCheck, keepSoulboundOnDeath, rerollOnItemUpdate, opStatsEnabled, disableRemovedItems;
     public boolean disableConsumableBlockClicks, weaponFlagChecks, consumableFlagChecks, toolFlagChecks, commandFlagChecks;
+    public int itemDurabilityLossCap;
     public double soulboundBaseDamage, soulboundPerLvlDamage, levelSpread;
     public NumericStatFormula defaultItemCapacity;
     public ReforgeOptions revisionOptions, gemRevisionOptions, phatLootsOptions;
@@ -176,6 +177,7 @@ public class ConfigManager implements Reloadable {
         disableRemovedItems = MMOItems.plugin.getConfig().getBoolean("disable-removed-items");
         defaultTierName = MMOItems.plugin.getConfig().getString("default-tier-name");
         disableConsumableBlockClicks = MMOItems.plugin.getConfig().getBoolean("consumables.disable_clicks_on_blocks");
+        itemDurabilityLossCap = MMOItems.plugin.getConfig().getInt("durability.loss_cap");
 
         commandFlagChecks = MMOItems.plugin.getConfig().getBoolean("enable_flag_checks.commands");
         weaponFlagChecks = MMOItems.plugin.getConfig().getBoolean("enable_flag_checks.weapons");
@@ -196,8 +198,6 @@ public class ConfigManager implements Reloadable {
         revisionOptions = keepData != null ? new ReforgeOptions(keepData) : new ReforgeOptions();
         gemRevisionOptions = gemKeepData != null ? new ReforgeOptions(gemKeepData) : new ReforgeOptions();
         phatLootsOptions = phatLoots != null ? new ReforgeOptions(phatLoots) : new ReforgeOptions();
-
-
 
         List<String> exemptedPhatLoots = MMOItems.plugin.getConfig().getStringList("item-revision.disable-phat-loot");
         for (String epl : exemptedPhatLoots)

@@ -2,6 +2,7 @@ package net.Indyuce.mmoitems.listener;
 
 import io.lumine.mythic.lib.UtilityMethods;
 import io.lumine.mythic.lib.version.Sounds;
+import net.Indyuce.mmoitems.MMOItems;
 import net.Indyuce.mmoitems.api.interaction.util.DurabilityItem;
 import org.bukkit.Material;
 import org.bukkit.entity.EntityType;
@@ -32,6 +33,9 @@ public class DurabilityListener implements Listener {
         final DurabilityItem item = DurabilityItem.from(event.getPlayer(), event.getItem());
         if (item == null) return;
 
+        // Cap durability loss
+        event.setDamage(capDurabilityLoss(event.getDamage()));
+
         item.onDurabilityDecrease(event.getDamage()); // Calculate item durability loss
         item.updateInInventory(event); // Update item
     }
@@ -52,15 +56,21 @@ public class DurabilityListener implements Listener {
             return;
 
         Player player = (Player) event.getEntity();
-        int damage = Math.max((int) event.getDamage() / 4, 1); // Vanilla formula for durability loss
+        int damage = Math.max((int) event.getDamage() / 4, 1);
         for (EquipmentSlot slot : ARMOR_SLOTS)
             handleUndamageableItem(player, player.getInventory().getItem(slot), slot, damage);
+    }
+
+    private int capDurabilityLoss(int value) {
+        final int cap = MMOItems.plugin.getLanguage().itemDurabilityLossCap;
+        if (cap < 1) return value;
+        return Math.min(cap, value);
     }
 
     private final Map<UUID, Long> lastAttack = new HashMap<>();
     private static final long ATTACK_TIMEOUT = 50;
 
-    // Safeguard to have the map not blow up with time
+    // Safeguard to avoid having the map blow up with time
     @EventHandler
     public void flushMap(PlayerQuitEvent event) {
         lastAttack.remove(event.getPlayer().getUniqueId());
@@ -91,7 +101,7 @@ public class DurabilityListener implements Listener {
     /**
      * Handles mending exp for DAMAGEABLE items, CUSTOM durability.
      */
-    @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true)
+    @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
     public void mendEvent(PlayerItemMendEvent event) {
 
         // Useless repair amount
@@ -110,12 +120,12 @@ public class DurabilityListener implements Listener {
      * are not breakable, hence the call to {@link Material#getMaxDurability()}
      */
     private void handleUndamageableItem(Player player, @Nullable ItemStack stack, EquipmentSlot slot, int damage) {
-        if (stack == null || stack.getType() == Material.AIR) return;
-        if (stack.getType().getMaxDurability() > 0) return;
+        if (UtilityMethods.isAir(stack) || stack.getType().getMaxDurability() > 0) return;
 
         final DurabilityItem item = DurabilityItem.custom(player, slot, stack);
         if (item == null) return;
 
+        damage = capDurabilityLoss(damage); // Cap durability loss
         item.decreaseDurability(damage);
 
         if (item.updateInInventory().toItem() == null) {

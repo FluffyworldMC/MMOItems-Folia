@@ -66,6 +66,25 @@ consumables:
     # Only available in Spigot 1.21+
     disable_clicks_on_blocks: false
 
+durability:
+
+    # Armor durability is deduced as follows: for every 4 pts
+    # of damage tanked by the player, one durability point is
+    # taken off the item. There is no upper limit on the amount
+    # of durability points taken off simultaneously. While this is
+    # fine with vanilla Minecraft, when doing super fancy skills that
+    # deal tons of damage, armor pieces can be broken in one hit,
+    # causing major gameplay problems.
+    #
+    # This option sets a cap on the amount of durability lost at once.
+    # Set it to 0 to disable this option. It is disabled by default
+    # to not interfere with the default vanilla behaviour.
+    #
+    # More info on how many durability points are lost when performing
+    # specific actions on the Minecraft Wiki:
+    # https://minecraft.fandom.com/wiki/Durability
+    loss_cap: 0
+
 # There is currently a client-side Minecraft issue
 # where left clicking a
 fix-left-click-interact: false
