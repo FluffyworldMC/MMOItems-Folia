@@ -128,6 +128,7 @@ public class ItemStats {
             REQUIRED_BIOMES = new RequiredBiomes(),
             DROP_ON_DEATH = new DisableDeathDrop(),
             HIDE_DURABILITY_BAR = new HideDurabilityBar(),
+            CAMERA_OVERLAY = new CameraOverlay(),
 
     // Extra Attributes (1.20.2+)
     MAX_ABSORPTION = new MaxAbsorption(),
