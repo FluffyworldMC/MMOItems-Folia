@@ -11,6 +11,7 @@ import org.bukkit.NamespacedKey;
 import org.bukkit.inventory.meta.ItemMeta;
 import org.bukkit.inventory.meta.components.EquippableComponent;
 import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
 
 @VersionDependant(version = {1, 21, 2})
 public class EquippableModel extends StringStat implements GemStoneStat {
@@ -31,7 +32,10 @@ public class EquippableModel extends StringStat implements GemStoneStat {
         ItemMeta meta = mmoitem.getNBT().getItem().getItemMeta();
         if (!meta.hasEquippable()) return;
 
-        EquippableComponent comp = mmoitem.getNBT().getItem().getItemMeta().getEquippable();
-        mmoitem.setData(this, new StringData(comp.getModel().toString()));
+        @NotNull EquippableComponent comp = mmoitem.getNBT().getItem().getItemMeta().getEquippable();
+        @Nullable NamespacedKey model = comp.getModel();
+        if (model == null) return;
+
+        mmoitem.setData(this, new StringData(model.toString()));
     }
 }
