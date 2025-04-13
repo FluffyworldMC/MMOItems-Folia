@@ -1,10 +1,15 @@
 package net.Indyuce.mmoitems.server;
 
 import net.Indyuce.mmoitems.stat.type.DoubleStat;
+import org.bukkit.inventory.ItemStack;
+import org.bukkit.inventory.meta.ItemMeta;
 
 public interface ServerAdapter {
 
     DoubleStat consumableConsumeSeconds();
+
+    @Deprecated
+    public void setDisplayName(ItemStack item, ItemMeta meta, String rawNameFormat);
 
     public static ServerAdapter paper() {
         try {

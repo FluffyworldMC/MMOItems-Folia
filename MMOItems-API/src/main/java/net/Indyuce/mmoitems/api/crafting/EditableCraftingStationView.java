@@ -157,7 +157,7 @@ public class EditableCraftingStationView extends EditableInventory {
 
             ItemStack item = upgradingRecipe.getItem().getPreview();
             ItemMeta meta = item.getItemMeta();
-            AdventureUtils.setDisplayName(meta, this.name.replace("{name}", MMOUtils.getDisplayName(item)));
+            AdventureUtils.setDisplayName(meta, this.name.replace("{name}", MMOUtils.getDisplayName(item, meta)));
             AdventureUtils.setLore(meta, newLore);
             meta.addItemFlags(ItemFlag.values());
             meta.getPersistentDataContainer().set(RECIPE_ID_KEY, PersistentDataType.STRING, upgradingRecipe.getId());
@@ -268,10 +268,12 @@ public class EditableCraftingStationView extends EditableInventory {
             int amount = craftingRecipe.getOutputAmount();
             item.setAmount(Math.min(64, amount));
 
+            Bukkit.broadcastMessage("");
+
             ItemMeta meta = item.getItemMeta();
             meta.addItemFlags(ItemFlag.values());
             String rawNameFormat = amount > 1 ? nameMultiple.replace("{amount}", String.valueOf(amount)) : name; // Item name?
-            AdventureUtils.setDisplayName(meta, rawNameFormat.replace("{name}", MMOUtils.getDisplayName(item)));
+            AdventureUtils.setDisplayName(meta, rawNameFormat.replace("{name}", MMOUtils.getDisplayName(item, meta)));
             AdventureUtils.setLore(meta, newLore);
             meta.getPersistentDataContainer().set(RECIPE_ID_KEY, PersistentDataType.STRING, craftingRecipe.getId());
             item.setItemMeta(meta);
@@ -388,7 +390,7 @@ public class EditableCraftingStationView extends EditableInventory {
             ItemStack item = queueItem.getRecipe().getPreviewItemStack();
             item.setAmount(index + 1);
             ItemMeta meta = item.getItemMeta();
-            AdventureUtils.setDisplayName(meta, this.name.replace("{name}", meta.getDisplayName()));
+            AdventureUtils.setDisplayName(meta, this.name.replace("{name}", MMOUtils.getDisplayName(item)));
             AdventureUtils.setLore(meta, newLore);
             meta.addItemFlags(ItemFlag.values());
             meta.getPersistentDataContainer().set(QUEUE_ITEM_ID_KEY, PersistentDataType.STRING, queueItem.getUniqueId().toString());
