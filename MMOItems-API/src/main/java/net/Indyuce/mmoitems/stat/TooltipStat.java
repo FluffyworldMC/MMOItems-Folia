@@ -16,7 +16,7 @@ import org.jetbrains.annotations.Nullable;
 
 public class TooltipStat extends StringStat implements GemStoneStat {
     public TooltipStat() {
-        super("TOOLTIP", Material.BIRCH_SIGN, "Tooltip", new String[]{"The identifier of the custom tooltip texture", "you'd like to use. Check the wiki for usage!"}, new String[0]);
+        super("TOOLTIP", Material.BIRCH_SIGN, "Custom Tooltip", new String[]{"The identifier of the custom MMOItems tooltip texture", "you'd like to use. Check the wiki for usage!"}, new String[0]);
     }
 
     @Override
