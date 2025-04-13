@@ -20,7 +20,8 @@ public class ItemStats {
             MATERIAL = new MaterialStat(),
             SKULL_TEXTURE = new SkullTextureStat(),
             ITEM_DAMAGE = new ItemDamage(),
-            CUSTOM_MODEL_DATA = new CustomModelData(),
+            CUSTOM_MODEL_DATA = new CustomModelDataFloat(),
+            CUSTOM_MODEL_DATA_STRINGS = new CustomModelDataStrings(),
             MODEL = new ItemModel(),
             EQUIPPABLE_SLOT = new EquippableSlot(),
             EQUIPPABLE_MODEL = new EquippableModel(),
@@ -34,6 +35,7 @@ public class ItemStats {
             CAN_BREAK = new CanBreak(),
             LORE_FORMAT = new LoreFormat(),
             TOOLTIP = new TooltipStat(),
+            TOOLTIP_STYLE = new TooltipStyle(),
 
     // Block Specific Stats
     BLOCK_ID = new BlockID(),
@@ -169,6 +171,7 @@ public class ItemStats {
     ITEM_COOLDOWN = new DoubleStat("ITEM_COOLDOWN", Material.COOKED_CHICKEN, "Item Cooldown", new String[]{"This cooldown applies for consumables", "as well as for item commands."}, new String[]{"!armor", "!gem_stone", "!block", "all"}),
             COOLDOWN_REFERENCE = new StringStat("COOLDOWN_REFERENCE", Material.CHICKEN, "Cooldown Reference", new String[]{"Two items with the same cooldown reference", "will share their cooldowns. This is useful", "for health or mana pots for example."}, new String[]{"!armor", "!gem_stone", "!block", "all"}),
             VANILLA_EATING_ANIMATION = new VanillaEatingAnimation(),
+            CAN_ALWAYS_EAT = new CanAlwaysEat(),
             GEM_COLOR = new GemColor(),
             GEM_UPGRADE_SCALING = new GemUpgradeScaling(),
             ITEM_TYPE_RESTRICTION = new ItemTypeRestriction(),
