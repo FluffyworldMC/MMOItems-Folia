@@ -26,6 +26,6 @@ public class ItemModel extends StringStat implements GemStoneStat {
     @Override
     public void whenLoaded(@NotNull ReadMMOItem mmoitem) {
         ItemMeta meta = mmoitem.getNBT().getItem().getItemMeta();
-        if (meta.hasItemModel()) mmoitem.setData(this, new StringData(meta.getItemModel().asString()));
+        if (meta.hasItemModel()) mmoitem.setData(this, new StringData(meta.getItemModel().toString()));
     }
 }
