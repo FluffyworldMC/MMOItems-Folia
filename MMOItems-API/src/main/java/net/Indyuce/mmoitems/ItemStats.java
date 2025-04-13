@@ -173,7 +173,7 @@ public class ItemStats {
             COOLDOWN_REFERENCE = new StringStat("COOLDOWN_REFERENCE", Material.CHICKEN, "Cooldown Reference", new String[]{"Two items with the same cooldown reference", "will share their cooldowns. This is useful", "for health or mana pots for example."}, new String[]{"!armor", "!gem_stone", "!block", "all"}),
             VANILLA_EATING_ANIMATION = new VanillaEatingAnimation(),
             CAN_ALWAYS_EAT = new CanAlwaysEat(),
-            CONSUME_SECONDS = new ConsumableConsumeSeconds(),
+            CONSUME_SECONDS = MMOItems.plugin.getServerAdapter().consumableConsumeSeconds(),
             GEM_COLOR = new GemColor(),
             GEM_UPGRADE_SCALING = new GemUpgradeScaling(),
             ITEM_TYPE_RESTRICTION = new ItemTypeRestriction(),

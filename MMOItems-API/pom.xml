@@ -130,7 +130,7 @@
             <optional>true</optional>
         </dependency>
 
-        <!-- MMOCore API -->
+        <!-- MMOInventory API -->
         <dependency>
             <groupId>net.Indyuce</groupId>
             <artifactId>MMOInventory</artifactId>
