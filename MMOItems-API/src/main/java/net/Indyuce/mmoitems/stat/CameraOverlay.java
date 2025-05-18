@@ -33,6 +33,9 @@ public class CameraOverlay extends StringStat implements GemStoneStat {
         ItemMeta meta = mmoitem.getNBT().getItem().getItemMeta();
         if (!meta.hasEquippable()) return;
 
-        mmoitem.setData(this, new StringData(meta.getEquippable().getCameraOverlay().toString()));
+        var camOverlay = meta.getEquippable().getCameraOverlay();
+        if (camOverlay == null) return;
+
+        mmoitem.setData(this, new StringData(camOverlay.toString()));
     }
 }
