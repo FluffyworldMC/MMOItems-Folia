@@ -149,7 +149,7 @@ public class EditableCraftingStationView extends EditableInventory {
 
         @Override
         public ItemStack getDisplayedItem(@NotNull Generated inv, int i) {
-            int recipeIndex = (inv.page - 1) * inv.recipeSlots + i;
+            int recipeIndex = inv.getPageIndex(i);
             CheckedRecipe recipe = inv.recipes.get(recipeIndex);
             UpgradingRecipe upgradingRecipe = (UpgradingRecipe) recipe.getRecipe();
 
@@ -256,7 +256,7 @@ public class EditableCraftingStationView extends EditableInventory {
 
         @Override
         public ItemStack getDisplayedItem(@NotNull Generated inv, int i) {
-            int recipeIndex = (inv.page - 1) * inv.recipeSlots + i;
+            int recipeIndex = inv.getPageIndex(i);
             CheckedRecipe recipe = inv.recipes.get(recipeIndex);
             CraftingRecipe craftingRecipe = (CraftingRecipe) recipe.getRecipe();
 
@@ -303,7 +303,7 @@ public class EditableCraftingStationView extends EditableInventory {
 
         @Override
         public ItemStack getDisplayedItem(@NotNull Generated inv, int n) {
-            int index = (inv.page - 1) * inv.recipeSlots + n;
+            int index = inv.getPageIndex(n);
 
             // No recipe at given index
             if (index >= inv.recipes.size()) {
@@ -492,6 +492,8 @@ public class EditableCraftingStationView extends EditableInventory {
                 InventoryItem found = getByFunction("queued_item");
                 if (found != null) displayItem(open, found);
             }, 20);
+
+            enablePagination(recipeSlots);
         }
 
         @Override

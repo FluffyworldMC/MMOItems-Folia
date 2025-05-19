@@ -112,6 +112,9 @@ gui-layout:
       name: '&6Previous Page'
       texture: eyJ0ZXh0dXJlcyI6eyJTS0lOIjp7InVybCI6Imh0dHA6Ly90ZXh0dXJlcy5taW5lY3JhZnQubmV0L3RleHR1cmUvYmQ2OWUwNmU1ZGFkZmQ4NGU1ZjNkMWMyMTA2M2YyNTUzYjJmYTk0NWVlMWQ0ZDcxNTJmZGM1NDI1YmMxMmE5In19fQ==
       slots: [ 9 ]
+      # You may edit custom model data here
+      #custom_model_data_string: 'whatever'
+      #custom_model_data: 1234
     next_page:
       item: PLAYER_HEAD
       name: '&6Next Page'
@@ -143,10 +146,16 @@ gui-layout:
           - ''
           - '{ready}&e► Click to claim!'
           - '{queue}&e► Click to cancel'
+        # You may edit custom model data here
+        #custom_model_data_string: 'whatever'
+        #custom_model_data: 1234
 
       none:
         item: GRAY_STAINED_GLASS_PANE
         name: '&6No Item In Queue'
+        # You may edit custom model data here
+        #custom_model_data_string: 'whatever'
+        #custom_model_data: 1234
 
     recipe:
       function: recipe
@@ -163,6 +172,9 @@ gui-layout:
       craft:
         name: '&a&lCraft&f {name}'
         name_multiple: '&a&lCraft&f {amount}x {name}'
+        # You may edit custom model data here
+        #custom_model_data_string: 'whatever'
+        #custom_model_data: 1234
         lore:
           - '{conditions}'
           - '{conditions}&8Conditions:'
@@ -178,6 +190,9 @@ gui-layout:
       # How an upgrading recipe is displayed
       upgrade:
         name: '&e&lUpgrade&f {name}'
+        # You may edit custom model data here
+        #custom_model_data_string: 'whatever'
+        #custom_model_data: 1234
         lore:
           - '{conditions}'
           - '{conditions}&8Conditions:'
@@ -192,6 +207,9 @@ gui-layout:
       none:
         item: GRAY_STAINED_GLASS_PANE # Can be set to AIR
         name: '&6No Recipe'
+        # You may edit custom model data here
+        #custom_model_data_string: 'whatever'
+        #custom_model_data: 1234
 
 # You can fully delete this config section if you toggled off the option
 # `enable_right_click_preview` in the previous UI layout configuration.
