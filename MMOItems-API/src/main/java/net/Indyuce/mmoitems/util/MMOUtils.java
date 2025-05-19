@@ -346,6 +346,7 @@ public class MMOUtils {
         return null;
     }
 
+    @Deprecated
     public static LivingEntity getDamager(EntityDamageByEntityEvent event) {
 
         // Check direct damager
@@ -387,7 +388,7 @@ public class MMOUtils {
     }
 
     public static String fancyName(Material material) {
-        return caseOnWords(material.name().toLowerCase().replace("_", " "));
+        return UtilityMethods.caseOnWords(material.name().toLowerCase().replace("_", " "));
     }
 
     public static String getDisplayName(@Nullable ItemStack item, @Nullable ItemMeta meta) {

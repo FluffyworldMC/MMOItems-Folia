@@ -11,7 +11,7 @@ import net.Indyuce.mmoitems.stat.type.GemStoneStat;
 import org.bukkit.Material;
 import org.jetbrains.annotations.NotNull;
 
-@VersionDependant(version = {1, 21, 2})
+@VersionDependant(version = {1, 21, 4})
 public class ConsumableConsumeSeconds extends DoubleStat implements GemStoneStat {
     public ConsumableConsumeSeconds() {
         super("CONSUME_SECONDS", Material.CLOCK, "Consume Seconds", new String[]{"Time needed (in seconds) to eat the item.", "Available only on 1.21.4+"}, new String[]{"consumable"});
