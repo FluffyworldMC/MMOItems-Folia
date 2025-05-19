@@ -50,6 +50,7 @@ public class ItemStats {
     DISPLAYED_TYPE = new DisplayedType(),
             ENCHANTS = new Enchants(),
             HIDE_ENCHANTS = new HideEnchants(),
+            HIDE_TOOLTIP = new HideTooltip(),
             PERMISSION = new Permission(),
             ITEM_PARTICLES = new ItemParticles(),
             ARROW_PARTICLES = new ArrowParticles(),
