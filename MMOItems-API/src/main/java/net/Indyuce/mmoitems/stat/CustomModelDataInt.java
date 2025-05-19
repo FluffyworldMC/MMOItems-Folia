@@ -15,8 +15,8 @@ import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
 
-public class CustomModelDataFloat extends DoubleStat implements GemStoneStat {
-	public CustomModelDataFloat() {
+public class CustomModelDataInt extends DoubleStat implements GemStoneStat {
+	public CustomModelDataInt() {
 		super("CUSTOM_MODEL_DATA", Material.PAINTING, "Custom Model Data", new String[] { "Your 1.14+ integer custom model data." }, new String[] { "!block", "all" });
 	}
 
