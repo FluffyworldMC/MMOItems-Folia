@@ -119,6 +119,10 @@ public class StatManager {
      * TODO refactor with stat categories
      */
     public void loadElements() {
+
+        // TODO workaround, remove it with MI7
+        numericStats.removeIf(stat -> stat instanceof FakeElementalStat); // temporary fix, this is for elements TODO improve
+
         for (ElementStatType type : ElementStatType.values())
             for (Element element : MythicLib.plugin.getElements().getAll())
                 numericStats.add(new FakeElementalStat(element, type));
