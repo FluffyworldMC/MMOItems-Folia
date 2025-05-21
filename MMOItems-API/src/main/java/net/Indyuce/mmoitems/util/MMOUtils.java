@@ -313,6 +313,11 @@ public class MMOUtils {
         return vector.getX() == 0 && vector.getY() == 0 ? vector : vector.normalize();
     }
 
+    @NotNull
+    public static String simpleDebug(ItemStack itemStack) {
+        return itemStack == null ? "null" : itemStack.getType().name();
+    }
+
     /**
      * Double.parseDouble(String) cannot be used when asking for player input in
      * stat edition because the exception message is confusing. This method has
