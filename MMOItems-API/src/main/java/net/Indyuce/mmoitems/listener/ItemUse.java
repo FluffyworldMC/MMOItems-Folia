@@ -48,6 +48,9 @@ public class ItemUse implements Listener {
 
     @EventHandler
     public void rightClickEffects(PlayerInteractEvent event) {
+        final var playerData = PlayerData.getOrNull(event.getPlayer());
+        // NPCs sometimes randomly calling click events
+        if (playerData == null) return;
 
         final NBTItem item = NBTItem.get(event.getItem());
 
@@ -65,7 +68,6 @@ public class ItemUse implements Listener {
             event.setUseItemInHand(Event.Result.DENY);
 
         // [WTF BUKKIT] Ignore interacts that are due to pressing Q (dropping items)
-        final PlayerData playerData = PlayerData.get(event.getPlayer());
         if (playerData.getMMOPlayerData().lastDrop + 50 > System.currentTimeMillis()) return;
 
         // [WTF BUKKIT] When hitting entities, `event.getItem()` is set to `null`
