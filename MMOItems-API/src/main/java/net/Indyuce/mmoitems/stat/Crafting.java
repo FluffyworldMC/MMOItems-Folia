@@ -18,6 +18,7 @@ import net.Indyuce.mmoitems.stat.data.StringData;
 import net.Indyuce.mmoitems.stat.data.random.RandomStatData;
 import net.Indyuce.mmoitems.stat.data.type.StatData;
 import net.Indyuce.mmoitems.stat.type.ItemStat;
+import org.bukkit.Bukkit;
 import org.bukkit.ChatColor;
 import org.bukkit.Material;
 import org.bukkit.configuration.ConfigurationSection;
@@ -68,6 +69,8 @@ public class Crafting extends ItemStat<RandomStatData<StatData>, StatData> {
 
 	@Override
 	public void whenInput(@NotNull EditionInventory inv, @NotNull String message, Object... info) {
+
+		Bukkit.broadcastMessage("input = " + message);
 
 		/*
 		 * #1 Type - Is it input, output, or a button being pressed?
@@ -161,18 +164,14 @@ public class Crafting extends ItemStat<RandomStatData<StatData>, StatData> {
 				if (read == null) { throw new IllegalArgumentException(""); }
 				if (!read.isValid(inv.getFFP())) { throw new IllegalArgumentException(""); }
 
-				// Find section
-				ConfigurationSection section = RecipeEditorGUI.getSection(inv.getEditedSection(), "crafting");
-				section = RecipeEditorGUI.getSection(section, ((RecipeEditorGUI) inv).getRecipeRegistry().getRecipeConfigPath());
-				section = RecipeEditorGUI.getSection(section, ((RecipeEditorGUI) inv).getRecipeName());
-
 				// Redirect
+				Bukkit.broadcastMessage("redirecting => " + type);
 				if (type == RecipeEditorGUI.INPUT)  {
-					interpreter.editInput(read, slot);
+					interpreter.editInput( read, slot);
 
 				// It must be output
 				} else {
-					interpreter.editOutput(read, slot); }
+					interpreter.editOutput( read, slot); }
 
 				// Save changes
 				inv.registerTemplateEdition();
@@ -203,6 +202,24 @@ public class Crafting extends ItemStat<RandomStatData<StatData>, StatData> {
 
 			default: inv.registerTemplateEdition(); break;
 		}
+	}
+
+
+	public static String configToString(ConfigurationSection section, int indentLevel) {
+		StringBuilder sb = new StringBuilder();
+		String indent = "  ".repeat(indentLevel);
+
+		for (String key : section.getKeys(false)) {
+			Object value = section.get(key);
+			if (value instanceof ConfigurationSection) {
+				sb.append(indent).append(key).append(":\n");
+				sb.append(configToString((ConfigurationSection) value, indentLevel + 1));
+			} else {
+				sb.append(indent).append(key).append(": ").append(value).append("\n");
+			}
+		}
+
+		return sb.toString();
 	}
 
 	@Nullable

@@ -34,7 +34,7 @@ public class RMG_MegaShaped extends RecipeEditorGUI {
         addButton(new RBA_InputOutput(this));
 
         // Get section and build interpreter
-        interpreter = new RMGRI_MegaShaped(getNameSection());
+        interpreter = new RMGRI_MegaShaped(this, getNameSection());
 
         // Bind inputs
         inputLinks.put(1, 0);

@@ -35,7 +35,7 @@ public class RMG_Shaped extends RecipeEditorGUI {
         addButton(new RBA_HideFromBook(this));
 
         // Get section and build interpreter
-        interpreter = new RMGRI_Shaped(getNameSection());
+        interpreter = new RMGRI_Shaped(this, getNameSection());
 
         // Bind inputs
         inputLinks.put(30, 0);

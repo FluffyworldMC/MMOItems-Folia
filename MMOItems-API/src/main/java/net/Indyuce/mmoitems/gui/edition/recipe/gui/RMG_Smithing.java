@@ -45,7 +45,7 @@ public class RMG_Smithing extends RecipeEditorGUI {
         ConfigurationSection crafting = RecipeEditorGUI.getSection(getEditedSection(), "crafting");
         ConfigurationSection recipe = RecipeEditorGUI.getSection(crafting, getRecipeRegistry().getRecipeConfigPath());
         ConfigurationSection name = RecipeEditorGUI.getSection(recipe, getRecipeName());
-        interpreter = new RMGRI_Smithing(name);
+        interpreter = new RMGRI_Smithing(this, name);
 
         // Bind inputs
         inputLinks.put(39, 0);

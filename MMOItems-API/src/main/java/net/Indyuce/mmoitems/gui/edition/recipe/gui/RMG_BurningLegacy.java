@@ -45,7 +45,7 @@ public class RMG_BurningLegacy extends RecipeEditorGUI {
         }
 
         // Get section and build interpreter
-        interpreter = new RMGRI_LegacyBurning(getNameSection());
+        interpreter = new RMGRI_LegacyBurning(this, getNameSection());
 
         // Bind inputs - Furnace only has which item to smelt
         inputLinks.put(40, 0);

@@ -2,6 +2,8 @@ package net.Indyuce.mmoitems.gui.edition.recipe.interpreter;
 
 import io.lumine.mythic.lib.api.crafting.uimanager.ProvidedUIFilter;
 import net.Indyuce.mmoitems.gui.edition.recipe.gui.RecipeEditorGUI;
+import net.Indyuce.mmoitems.stat.Crafting;
+import org.bukkit.Bukkit;
 import org.bukkit.configuration.ConfigurationSection;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
@@ -56,15 +58,6 @@ public class RMGRI_Smithing implements RMG_RecipeInterpreter {
     @NotNull public ProvidedUIFilter getOutputIngot() { return outputIngot; }
     public void setOutputIngot(@NotNull ProvidedUIFilter outputIngot) { this.outputIngot = outputIngot; }
 
-
-    @NotNull final ConfigurationSection section;
-    /**
-     * @return The recipe name section of this recipe. <br>
-     *         <br>
-     *         Basically <b><code>[ID].base.crafting.shaped.[name]</code></b> section
-     */
-    @NotNull public ConfigurationSection getSection() { return section; }
-
     /**
      * Generate an interpreter from this <i>updated</i> configuration section.
      * <br><br>
@@ -72,12 +65,11 @@ public class RMGRI_Smithing implements RMG_RecipeInterpreter {
      * on this configuration before passing it here</b>, to move the input list from being the recipe name
      * section itself to the 'input' section within.
      *
-     * @param recipeNameSection <b><code>[ID].base.crafting.shaped.[name]</code></b> section
+     * @param section <b><code>[ID].base.crafting.shaped.[name]</code></b> section
      */
-    public RMGRI_Smithing(@NotNull ConfigurationSection recipeNameSection) {
+    public RMGRI_Smithing(RecipeEditorGUI editorGui, @NotNull ConfigurationSection section) {
 
-        // Save
-        section = recipeNameSection;
+        this.editorGui = editorGui;
 
         /*
          * Read input and output from the file
@@ -127,24 +119,41 @@ public class RMGRI_Smithing implements RMG_RecipeInterpreter {
         return null;
     }
 
+    //region Section edition patchup code
+
+    private final RecipeEditorGUI editorGui;
+
     @Override
-    public void editInput(@NotNull ProvidedUIFilter input, int slot) {
+    public RecipeEditorGUI editorUi() {
+        return editorGui;
+    }
+
+    //endregion
+
+    @Override
+    public void editInput( @NotNull ProvidedUIFilter input, int slot) {
+
+        Bukkit.broadcastMessage("Editing input: " + input + " in slot " + slot);
 
         // Just edit bro
         setInput(slot, input);
 
         // Save
-        section.set(RecipeEditorGUI.INPUT_INGREDIENTS, toYML(getInputItem(), getInputIngot()));
+        recipeSection().set(RecipeEditorGUI.INPUT_INGREDIENTS, toYML(getInputItem(), getInputIngot()));
+
+        Bukkit.broadcastMessage("section = \n" + Crafting.configToString( recipeSection(), 0));
+
+        Bukkit.broadcastMessage("keys in section = " +  recipeSection().getKeys(false));
     }
 
     @Override
-    public void editOutput(@NotNull ProvidedUIFilter input, int slot) {
+    public void editOutput( @NotNull ProvidedUIFilter input, int slot) {
 
         // Just edit bro
         setOutput(slot, input);
 
         // Save
-        section.set(RecipeEditorGUI.OUTPUT_INGREDIENTS, toYML(getOutputItem(), getOutputIngot()));
+        recipeSection().set(RecipeEditorGUI.OUTPUT_INGREDIENTS, toYML(getOutputItem(), getOutputIngot()));
     }
 
     @Override public void deleteInput(int slot) { editInput(RecipeEditorGUI.AIR.clone(), slot); }

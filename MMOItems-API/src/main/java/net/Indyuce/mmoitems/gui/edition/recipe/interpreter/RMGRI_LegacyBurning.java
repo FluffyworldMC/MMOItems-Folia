@@ -13,7 +13,18 @@ import org.jetbrains.annotations.Nullable;
  * @author Gunging
  */
 @Deprecated
-public class RMGRI_LegacyBurning implements RMG_RecipeInterpreter{
+public class RMGRI_LegacyBurning implements RMG_RecipeInterpreter {
+
+    //region Section edition patchup code
+
+    private final RecipeEditorGUI editorGui;
+
+    @Override
+    public RecipeEditorGUI editorUi() {
+        return editorGui;
+    }
+
+    //endregion
 
     /**
      * Interestingly enough, they onl require one input.
@@ -31,27 +42,18 @@ public class RMGRI_LegacyBurning implements RMG_RecipeInterpreter{
      */
     public void setInput(@Nullable ProvidedUIFilter input) { this.input = input == null ? RecipeEditorGUI.AIR : input; }
 
-    @NotNull final ConfigurationSection section;
-    /**
-     * @return The recipe name section of this recipe. <br>
-     *         <br>
-     *         Basically <b><code>[ID].base.crafting.shaped.[name]</code></b> section
-     */
-    @NotNull public ConfigurationSection getSection() { return section; }
-
     /**
      * Generate an interpreter from this configuration section.
      *
-     * @param recipeNameSection <b><code>[ID].base.crafting.furnace.[name]</code></b> section
+     * @param section <b><code>[ID].base.crafting.furnace.[name]</code></b> section
      */
-    public RMGRI_LegacyBurning(@NotNull ConfigurationSection recipeNameSection) {
+    public RMGRI_LegacyBurning(RecipeEditorGUI editorGui, @NotNull ConfigurationSection section) {
 
-        // Save
-        section = recipeNameSection;
+        this.editorGui = editorGui;
 
         // Furnaces support only input
         //noinspection ConstantConditions
-        input = ProvidedUIFilter.getFromString(RecipeEditorGUI.poofFromLegacy(recipeNameSection.getString(ITEM)), null);
+        input = ProvidedUIFilter.getFromString(RecipeEditorGUI.poofFromLegacy(section.getString(ITEM)), null);
         if (input == null) { input = RecipeEditorGUI.AIR.clone(); }
     }
 
@@ -64,7 +66,7 @@ public class RMGRI_LegacyBurning implements RMG_RecipeInterpreter{
         setInput(input);
 
         // Save
-        section.set(ITEM, input.toString());
+        recipeSection().set(ITEM, input.toString());
     }
 
     @Override public void editOutput(@NotNull ProvidedUIFilter input, int slot) { }

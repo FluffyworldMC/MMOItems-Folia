@@ -45,7 +45,7 @@ public class RMG_Shapeless extends RecipeEditorGUI {
         ConfigurationSection crafting = RecipeEditorGUI.getSection(getEditedSection(), "crafting");
         ConfigurationSection recipe = RecipeEditorGUI.getSection(crafting, getRecipeRegistry().getRecipeConfigPath());
         ConfigurationSection name = RecipeEditorGUI.getSection(recipe, getRecipeName());
-        interpreter = new RMGRI_Shapeless(name);
+        interpreter = new RMGRI_Shapeless(this, name);
 
         // Bind inputs
         inputLinks.put(30, 0);

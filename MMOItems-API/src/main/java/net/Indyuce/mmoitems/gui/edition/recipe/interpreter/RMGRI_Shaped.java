@@ -151,13 +151,16 @@ public class RMGRI_Shaped implements RMG_RecipeInterpreter {
         return outputRecipe[SilentNumbers.floor(slot / 3.0)][slot - (3 * SilentNumbers.floor(slot / 3.0))];
     }
 
-    @NotNull final ConfigurationSection section;
-    /**
-     * @return The recipe name section of this recipe. <br>
-     *         <br>
-     *         Basically <b><code>[ID].base.crafting.shaped.[name]</code></b> section
-     */
-    @NotNull public ConfigurationSection getSection() { return section; }
+    //region Section edition patchup code
+
+    private final RecipeEditorGUI editorGui;
+
+    @Override
+    public RecipeEditorGUI editorUi() {
+        return editorGui;
+    }
+
+    //endregion
 
     /**
      * Generate an interpreter from this <i>updated</i> configuration section.
@@ -166,12 +169,11 @@ public class RMGRI_Shaped implements RMG_RecipeInterpreter {
      * on this configuration before passing it here</b>, to move the input list from being the recipe name
      * section itself to the 'input' section within.
      *
-     * @param recipeNameSection <b><code>[ID].base.crafting.shaped.[name]</code></b> section
+     * @param section <b><code>[ID].base.crafting.shaped.[name]</code></b> section
      */
-    public RMGRI_Shaped(@NotNull ConfigurationSection recipeNameSection) {
+    public RMGRI_Shaped(RecipeEditorGUI editorGui, @NotNull ConfigurationSection section) {
 
-        // Save
-        section = recipeNameSection;
+        this.editorGui = editorGui;
 
         // Build Input list
         inputRecipe = buildIngredientsFromList(section.getStringList(RecipeEditorGUI.INPUT_INGREDIENTS));
@@ -179,23 +181,23 @@ public class RMGRI_Shaped implements RMG_RecipeInterpreter {
     }
 
     @Override
-    public void editInput(@NotNull ProvidedUIFilter input, int slot) {
+    public void editInput( @NotNull ProvidedUIFilter input, int slot) {
 
         // Just edit bro
         setInput(slot, input);
 
         // Save
-        section.set(RecipeEditorGUI.INPUT_INGREDIENTS, toYML(inputRecipe));
+        recipeSection().set(RecipeEditorGUI.INPUT_INGREDIENTS, toYML(inputRecipe));
     }
 
     @Override
-    public void editOutput(@NotNull ProvidedUIFilter input, int slot) {
+    public void editOutput( @NotNull ProvidedUIFilter input, int slot) {
 
         // Just edit bro
         setOutput(slot, input);
 
         // Save
-        section.set(RecipeEditorGUI.OUTPUT_INGREDIENTS, toYML(outputRecipe));
+        recipeSection().set(RecipeEditorGUI.OUTPUT_INGREDIENTS, toYML(outputRecipe));
     }
 
     @Override public void deleteInput(int slot) { editInput(RecipeEditorGUI.AIR.clone(), slot); }
