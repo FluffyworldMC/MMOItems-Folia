@@ -13,12 +13,10 @@ import net.Indyuce.mmoitems.gui.edition.EditionInventory;
 import net.Indyuce.mmoitems.gui.edition.recipe.RecipeTypeListGUI;
 import net.Indyuce.mmoitems.gui.edition.recipe.button.RecipeButtonAction;
 import net.Indyuce.mmoitems.gui.edition.recipe.gui.RecipeEditorGUI;
-import net.Indyuce.mmoitems.gui.edition.recipe.interpreter.RMG_RecipeInterpreter;
 import net.Indyuce.mmoitems.stat.data.StringData;
 import net.Indyuce.mmoitems.stat.data.random.RandomStatData;
 import net.Indyuce.mmoitems.stat.data.type.StatData;
 import net.Indyuce.mmoitems.stat.type.ItemStat;
-import org.bukkit.Bukkit;
 import org.bukkit.ChatColor;
 import org.bukkit.Material;
 import org.bukkit.configuration.ConfigurationSection;
@@ -69,8 +67,6 @@ public class Crafting extends ItemStat<RandomStatData<StatData>, StatData> {
 
 	@Override
 	public void whenInput(@NotNull EditionInventory inv, @NotNull String message, Object... info) {
-
-		Bukkit.broadcastMessage("input = " + message);
 
 		/*
 		 * #1 Type - Is it input, output, or a button being pressed?
@@ -147,15 +143,9 @@ public class Crafting extends ItemStat<RandomStatData<StatData>, StatData> {
 				//endregion
 
 				/*
-				 * #2 Recipe Interpreter - Correctly edits the configuration section in the files,
-				 *                         depending on how the recipe is supposed to be saved.
-				 */
-				RMG_RecipeInterpreter interpreter = (RMG_RecipeInterpreter) info[1];
-
-				/*
 				 * #3 Slot - Which slot was pressed?
 				 */
-				int slot = (int) info[2];
+				int slot = (int) info[1];
 
 				// Attempt to get
 				ProvidedUIFilter read = UIFilterManager.getUIFilter(message, inv.getFFP());
@@ -165,13 +155,12 @@ public class Crafting extends ItemStat<RandomStatData<StatData>, StatData> {
 				if (!read.isValid(inv.getFFP())) { throw new IllegalArgumentException(""); }
 
 				// Redirect
-				Bukkit.broadcastMessage("redirecting => " + type);
 				if (type == RecipeEditorGUI.INPUT)  {
-					interpreter.editInput( read, slot);
+					((RecipeEditorGUI) inv).editInput( read, slot);
 
 				// It must be output
 				} else {
-					interpreter.editOutput( read, slot); }
+					((RecipeEditorGUI) inv).editOutput( read, slot); }
 
 				// Save changes
 				inv.registerTemplateEdition();
