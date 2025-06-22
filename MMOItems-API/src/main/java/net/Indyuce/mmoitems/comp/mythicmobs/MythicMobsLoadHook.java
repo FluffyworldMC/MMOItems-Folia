@@ -10,7 +10,6 @@ import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
-import java.util.logging.Level;
 
 public class MythicMobsLoadHook implements Listener {
 
@@ -56,7 +55,6 @@ public class MythicMobsLoadHook implements Listener {
     public static void saveTrueMobFactions() {
         var tempConfigFile = new ConfigFile(MMOItems.plugin, "/plugindata", "mm_factions");
         tempConfigFile.getConfig().set("data", new ArrayList<>(collectFactions()));
-        MMOItems.plugin.getLogger().log(Level.INFO, "MythicMobs factions saved = " + collectFactions());
         tempConfigFile.save();
     }
 }
