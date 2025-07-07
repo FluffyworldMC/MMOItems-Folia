@@ -176,33 +176,6 @@ soulbound:
     # Changes apply on server restart.
     can-drop: true
 
-# Enable, disable, and customize the weapon effects here.
-# Weapon effects depend on the item type & type set.
-item-ability:
-    staff:
-        enabled: true
-        cooldown: 30
-        power: 1
-    gauntlet:
-        enabled: true
-        cooldown: 60
-        power: 1
-    blunt:
-        aoe:
-            enabled: true
-            cooldown: 2
-        stun:
-            enabled: true
-            chance: 5
-            cooldown: 30
-            power: 1
-    slashing:
-        enabled: true
-        cooldown: 2
-    piercing:
-        enabled: true
-        cooldown: 4
-
 gem-sockets:
 
     # Define the text you need to enter in the
