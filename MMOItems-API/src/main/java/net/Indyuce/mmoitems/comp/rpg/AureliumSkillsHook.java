@@ -97,7 +97,8 @@ public class AureliumSkillsHook implements RPGHandler, Listener {
         playerData.setRPGPlayer(new PlayerWrapper(playerData, event.getPlayerData()));
     }
 
-    public class PlayerWrapper extends RPGPlayer {
+    @Deprecated
+    public static class PlayerWrapper extends RPGPlayer {
         private final com.archyx.aureliumskills.data.PlayerData info;
 
         public PlayerWrapper(PlayerData playerData, com.archyx.aureliumskills.data.PlayerData rpgPlayerData) {

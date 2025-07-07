@@ -45,32 +45,44 @@ public class RacesAndClassesHook implements RPGHandler, Listener {
 
         @Override
         public int getLevel() {
-            RaCPlayer info = RaCPlayerManager.get().getPlayer(getPlayer().getUniqueId());
+            var info = RaCPlayerManager.get().getPlayer(getPlayer().getUniqueId());
             return info.getCurrentLevel();
         }
 
         @Override
         public String getClassName() {
-            RaCPlayer info = RaCPlayerManager.get().getPlayer(getPlayer().getUniqueId());
+            var info = RaCPlayerManager.get().getPlayer(getPlayer().getUniqueId());
             return info.getclass().getDisplayName();
         }
 
         @Override
         public double getMana() {
-            RaCPlayer info = RaCPlayerManager.get().getPlayer(getPlayer().getUniqueId());
+            var info = RaCPlayerManager.get().getPlayer(getPlayer().getUniqueId());
             return info.getCurrentMana();
         }
 
         @Override
         public double getStamina() {
-            RaCPlayer info = RaCPlayerManager.get().getPlayer(getPlayer().getUniqueId());
-            return info.getPlayer().getFoodLevel();
+            return getPlayer().getFoodLevel();
         }
 
         @Override
         public void setMana(double value) {
-            RaCPlayer info = RaCPlayerManager.get().getPlayer(getPlayer().getUniqueId());
-            info.getManaManager().fillMana(value - info.getManaManager().getCurrentMana());
+            // Bad implementation
+            var info = RaCPlayerManager.get().getPlayer(getPlayer().getUniqueId()).getManaManager();
+            info.fillMana(value - info.getCurrentMana());
+        }
+
+        @Override
+        public void giveMana(double value) {
+            var info = RaCPlayerManager.get().getPlayer(getPlayer().getUniqueId()).getManaManager();
+            info.fillMana(value);
+        }
+
+        @Override
+        public void consumeMana(double value) {
+            var info = RaCPlayerManager.get().getPlayer(getPlayer().getUniqueId()).getManaManager();
+            info.drownMana(value);
         }
 
         @Override

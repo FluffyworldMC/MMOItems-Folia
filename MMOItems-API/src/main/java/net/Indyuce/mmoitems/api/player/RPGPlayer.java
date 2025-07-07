@@ -86,6 +86,14 @@ public abstract class RPGPlayer {
         setStamina(getStamina() + value);
     }
 
+    public void consumeMana(double value) {
+        setMana(getMana() - value);
+    }
+
+    public void consumeStamina(double value) {
+        setStamina(getStamina() - value);
+    }
+
     /**
      * If this item can be used by this player
      *

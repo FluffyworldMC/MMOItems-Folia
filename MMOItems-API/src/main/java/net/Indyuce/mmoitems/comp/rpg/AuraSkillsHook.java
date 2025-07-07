@@ -138,6 +138,15 @@ public class AuraSkillsHook implements RPGHandler, Listener {
         }
 
         @Override
+        public void consumeMana(double value) {
+            // [BUGFIX] AuraSkill has a "Sorcery" skill, which by default can be levelled
+            // up by simply using mana (mana_ability_use xp source). MMOItems's mana usage
+            // does not trigger this XP gain.
+            // Source: https://gitlab.com/phoenix-dvpmt/mmoitems/-/issues/1807
+            info.consumeMana(value);
+        }
+
+        @Override
         public void setMana(double value) {
             info.setMana(value);
         }

@@ -48,8 +48,8 @@ public class ManaCost extends DoubleStat implements ItemRestriction, PlayerConsu
         // Get value
         DoubleData d = (DoubleData) mmo.getData(ItemStats.MANA_COST);
         if (d.getValue() > 0) {
-            final RPGPlayer rpgPlayer = PlayerData.get(player).getRPG();
-            rpgPlayer.setMana(rpgPlayer.getMana() - d.getValue());
+            final var rpgPlayer = PlayerData.get(player).getRPG();
+            rpgPlayer.consumeMana(d.getValue());
         }
     }
 }
