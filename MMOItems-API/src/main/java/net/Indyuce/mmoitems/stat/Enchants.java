@@ -508,14 +508,8 @@ public class Enchants extends ItemStat<RandomEnchantListData, EnchantListData> i
         key = key.toLowerCase().replace("-", "_");
 
         // Vanilla enchant
-        Enchantment enchant = Enchantment.getByKey(NamespacedKey.minecraft(key));
+        Enchantment enchant = Enchantment.getByKey(NamespacedKey.fromString(key));
         if (enchant != null) return enchant;
-
-        // Check for custom enchants
-        for (EnchantPlugin enchPlugin : MMOItems.plugin.getEnchantPlugins()) {
-            enchant = Enchantment.getByKey(enchPlugin.getNamespacedKey(key));
-            if (enchant != null) return enchant;
-        }
 
         // Last try, vanilla enchant with name
         return Enchantment.getByName(key);
