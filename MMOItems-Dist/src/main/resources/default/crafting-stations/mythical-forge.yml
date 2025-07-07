@@ -137,11 +137,23 @@ gui-layout:
       name: '&6Previous Page'
       texture: eyJ0ZXh0dXJlcyI6eyJTS0lOIjp7InVybCI6Imh0dHA6Ly90ZXh0dXJlcy5taW5lY3JhZnQubmV0L3RleHR1cmUvYmQ2OWUwNmU1ZGFkZmQ4NGU1ZjNkMWMyMTA2M2YyNTUzYjJmYTk0NWVlMWQ0ZDcxNTJmZGM1NDI1YmMxMmE5In19fQ==
       slots: [ 9 ]
+      # You may edit custom model data here
+      #custom_model_data_string: 'whatever'
+      #custom_model_data: 1234
+      click_sound: BLOCK_LEVER_CLICK
+      hide_if_no_page: true # Hides pagination item if no previous page available.
+      no_page: # Item displayed if no previous page available.
+        item: AIR
+
     next_page:
       item: PLAYER_HEAD
       name: '&6Next Page'
       texture: eyJ0ZXh0dXJlcyI6eyJTS0lOIjp7InVybCI6Imh0dHA6Ly90ZXh0dXJlcy5taW5lY3JhZnQubmV0L3RleHR1cmUvMTliZjMyOTJlMTI2YTEwNWI1NGViYTcxM2FhMWIxNTJkNTQxYTFkODkzODgyOWM1NjM2NGQxNzhlZDIyYmYifX19
       slots: [ 17 ]
+      click_sound: BLOCK_LEVER_CLICK
+      hide_if_no_page: true # Hides pagination item if no next page available.
+      no_page: # Item displayed if no next page available.
+        item: AIR
 
     # Items relative to crafting queue
     previous_queue_item:
