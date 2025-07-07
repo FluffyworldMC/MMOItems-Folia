@@ -113,8 +113,8 @@ public class EquippedItem extends io.lumine.mythic.lib.player.inventory.Equipped
         if (type == null) return placementLegal = false;
 
         final ModifierSource modSource = type.getModifierSource();
-        // EquipmentSlot.OFF_HAND.isCompatible(modSource, slot) ||
-        return placementLegal = EquipmentSlot.MAIN_HAND.isCompatible(modSource, getEquipmentSlot());
+        // Either compatible with OFF_HAND or MAIN_HAND.
+        return placementLegal = EquipmentSlot.OFF_HAND.isCompatible(modSource, getEquipmentSlot()) ||EquipmentSlot.MAIN_HAND.isCompatible(modSource, getEquipmentSlot());
     }
 
     public void setItem(ItemStack item) {
