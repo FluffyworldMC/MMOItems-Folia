@@ -51,7 +51,7 @@ public class EditableCraftingStationView extends EditableInventory {
 
     public Sound craftSound, upgradeSound, queueCancelSound, queueClaimSound, queueAddSound;
 
-    private boolean rightClickPreview;
+    private boolean rightClickPreview, forcePreviewOnClick;
 
     public EditableCraftingStationView(CraftingStation station) {
         super("view-" + station.getId());
@@ -78,6 +78,7 @@ public class EditableCraftingStationView extends EditableInventory {
         super.reload(plugin, config);
 
         rightClickPreview = config.getBoolean("enable_right_click_preview");
+        forcePreviewOnClick = config.getBoolean("force_preview_on_click");
 
         craftSound = findSound(config, "sound.craft");
         upgradeSound = findSound(config, "sound.upgrade");
@@ -317,12 +318,11 @@ public class EditableCraftingStationView extends EditableInventory {
             String tag = event.getCurrentItem().getItemMeta().getPersistentDataContainer().get(RECIPE_ID_KEY, PersistentDataType.STRING);
             if (tag == null || tag.isEmpty()) return;
 
-            // First re-update the player's inventory
-            // to avoid duplication glitches
+            // First re-update the player's inventory to avoid duplication glitches
             inv.updateData();
 
             final CheckedRecipe recipe = Objects.requireNonNull(inv.getRecipe(tag));
-            if (rightClickPreview && event.isRightClick())
+            if (forcePreviewOnClick || (rightClickPreview && event.isRightClick()))
                 station.getEditablePreview().generate(inv, recipe, event.getCurrentItem()).open();
             else {
                 inv.processRecipe(recipe);

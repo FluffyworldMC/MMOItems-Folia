@@ -141,6 +141,10 @@ gui-layout:
   # being crafted/upgrading. This is referred as the "preview" GUI.
   enable_right_click_preview: true
 
+  # When enabled, preview GUI will be opened on right/left click.
+  # Useful option for Bedrock-friendly servers.
+  force_preview_on_click: false
+
   # Sounds performed on specific actions.
   sound:
     craft: ENTITY_EXPERIENCE_ORB_PICKUP
