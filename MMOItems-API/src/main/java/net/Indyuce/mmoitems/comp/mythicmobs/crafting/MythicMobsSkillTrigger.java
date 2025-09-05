@@ -30,6 +30,6 @@ public class MythicMobsSkillTrigger extends Trigger {
         if (!data.isOnline()) return;
         List<Entity> targets = new ArrayList<>();
         targets.add(data.getPlayer());
-        MythicBukkit.inst().getAPIHelper().castSkill(data.getPlayer(), this.skill.getInternalName(), data.getPlayer(), data.getPlayer().getEyeLocation(), targets, null, 1);
+        MythicBukkit.inst().getAPIHelper().castSkill(data.getPlayer(), this.skill.getInternalName(), data.getPlayer(), data.getPlayer().getLocation(), targets, null, 1);
     }
 }
