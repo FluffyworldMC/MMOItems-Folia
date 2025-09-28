@@ -14,7 +14,6 @@ import io.lumine.mythic.lib.player.particle.ParticleEffect;
 import io.lumine.mythic.lib.player.permission.PermissionModifier;
 import io.lumine.mythic.lib.player.potion.PermanentPotionEffect;
 import io.lumine.mythic.lib.player.skill.PassiveSkill;
-import io.lumine.mythic.lib.util.Closeable;
 import io.lumine.mythic.lib.util.annotation.BackwardsCompatibility;
 import io.lumine.mythic.lib.util.lang3.Validate;
 import net.Indyuce.mmoitems.ItemStats;
@@ -51,13 +50,14 @@ import java.util.stream.Collectors;
  *
  * @author jules
  */
-public class InventoryResolver implements Closeable {
+public class InventoryResolver {
     private final PlayerData playerData;
-    private final List<InventoryWatcher> watchers;
+    private List<InventoryWatcher> watchers;
 
     /**
      * Item registry
      */
+    // TODO is it necessary to have duplicate set that includes all items? already dispatched among all watchers
     private final Set<EquippedItem> activeItems = new HashSet<>();
 
     // Item set logic
@@ -72,17 +72,28 @@ public class InventoryResolver implements Closeable {
 
     public InventoryResolver(PlayerData playerData) {
         this.playerData = playerData;
-        this.watchers = MMOItems.plugin.getInventory().getWatchers(this);
 
         // TODO reset all item modifiers on join? extra safety
     }
 
-    @Override
-    public void close() {
-        // Empty all registered modifiers from items and item set
-        for (EquippedItem equipped : activeItems)
-            equipped.getModifierCache().forEach(mod -> mod.unregister(playerData.getMMOPlayerData()));
-        setModifierSupplier.getModifierCache().forEach(mod -> mod.unregister(playerData.getMMOPlayerData()));
+    public void initialize() {
+        this.watchers = MMOItems.plugin.getInventory().getWatchers(this);
+    }
+
+    public void onClose() {
+
+        // Disable watchers
+        watchers.clear();
+
+        // Clear modifiers from active items
+        playerData.getMMOPlayerData().getStatMap().bufferUpdates(() -> {
+            for (var item : activeItems) if (item.applied) unapplyModifiers(item);
+        });
+        activeItems.clear();
+
+        // Reset item set
+        itemSetCount.clear();
+        resetItemSetModifiers();
     }
 
     @NotNull
@@ -94,18 +105,18 @@ public class InventoryResolver implements Closeable {
 
     public void watchVanillaSlot(@NotNull EquipmentSlot slot, Optional<ItemStack> newItem) {
         for (InventoryWatcher watcher : watchers)
-            InventoryWatcher.callbackIfNotNull(watcher.watchVanillaSlot(slot, newItem), this::processUpdate);
+            InventoryWatcher.callIfNotNull(watcher.watchVanillaSlot(slot, newItem), this::processUpdate);
     }
 
     public void watchInventory(int slotIndex, Optional<ItemStack> newItem) {
         for (InventoryWatcher watcher : watchers)
-            InventoryWatcher.callbackIfNotNull(watcher.watchInventory(slotIndex, newItem), this::processUpdate);
+            InventoryWatcher.callIfNotNull(watcher.watchInventory(slotIndex, newItem), this::processUpdate);
     }
 
     public <T extends InventoryWatcher> void watch(Class<T> instanceOf, Function<T, ItemUpdate> action) {
         for (InventoryWatcher watcher : watchers)
             if (instanceOf.isInstance(watcher))
-                InventoryWatcher.callbackIfNotNull(action.apply(instanceOf.cast(watcher)), this::processUpdate);
+                InventoryWatcher.callIfNotNull(action.apply(instanceOf.cast(watcher)), this::processUpdate);
     }
 
     public void processUpdate(@NotNull ItemUpdate recorded) {
@@ -158,6 +169,10 @@ public class InventoryResolver implements Closeable {
             equippedItem.flushCache();
             resolveModifiers(equippedItem);
         }
+    }
+
+    public void clearItemModifiers(@NotNull EquippedItem equippedItem) {
+        if (equippedItem.applied) unapplyModifiers(equippedItem);
     }
 
     private void resolveModifiers(@NotNull EquippedItem equippedItem) {
@@ -282,12 +297,16 @@ public class InventoryResolver implements Closeable {
         }
     }
 
+    private void resetItemSetModifiers() {
+        setModifierSupplier.getModifierCache().forEach(mod -> mod.unregister(playerData.getMMOPlayerData()));
+        setModifierSupplier.getModifierCache().clear();
+    }
+
     // TODO make it not fully reset everything like a retard everytime
     private void resolveItemSet() {
 
         // Clear all modifiers due to item set
-        setModifierSupplier.getModifierCache().forEach(mod -> mod.unregister(playerData.getMMOPlayerData()));
-        setModifierSupplier.getModifierCache().clear();
+        resetItemSetModifiers();
 
         // Reset and compute item set bonuses
         ItemSet.SetBonuses setBonuses = null;

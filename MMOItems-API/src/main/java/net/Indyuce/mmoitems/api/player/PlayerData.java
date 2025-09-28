@@ -3,12 +3,12 @@ package net.Indyuce.mmoitems.api.player;
 import io.lumine.mythic.lib.api.player.EquipmentSlot;
 import io.lumine.mythic.lib.api.player.MMOPlayerData;
 import io.lumine.mythic.lib.damage.AttackMetadata;
+import io.lumine.mythic.lib.data.SaveReason;
 import io.lumine.mythic.lib.data.SynchronizedDataHolder;
 import io.lumine.mythic.lib.player.PlayerMetadata;
 import io.lumine.mythic.lib.player.permission.PermissionModifier;
 import io.lumine.mythic.lib.player.potion.PermanentPotionEffect;
 import io.lumine.mythic.lib.skill.trigger.TriggerMetadata;
-import io.lumine.mythic.lib.util.Closeable;
 import io.lumine.mythic.lib.version.VPotionEffectType;
 import net.Indyuce.mmoitems.MMOItems;
 import net.Indyuce.mmoitems.api.crafting.CraftingStatus;
@@ -31,7 +31,7 @@ import java.util.Set;
 import java.util.UUID;
 import java.util.stream.Collectors;
 
-public class PlayerData extends SynchronizedDataHolder implements Closeable {
+public class PlayerData extends SynchronizedDataHolder {
     // Reloaded everytime the player reconnects in case of major change.
     private RPGPlayer rpgPlayer;
 
@@ -45,8 +45,18 @@ public class PlayerData extends SynchronizedDataHolder implements Closeable {
     }
 
     @Override
-    public void close() {
-        inventoryResolver.close();
+    public void onSessionReady() {
+        super.onSessionReady();
+
+        inventoryResolver.initialize();
+        inventoryResolver.resolveInventory();
+    }
+
+    @Override
+    public void onClose(@NotNull SaveReason reason) {
+        super.onClose(reason);
+
+        getMMOPlayerData().getStatMap().bufferUpdates(inventoryResolver::onClose);
     }
 
     public boolean isOnline() {
@@ -79,13 +89,13 @@ public class PlayerData extends SynchronizedDataHolder implements Closeable {
      */
     public void resolveInventory() {
 
-        // Cannot update inventory unless online and fully sync
-        if (!isOnline() || !getMMOPlayerData().hasFullySynchronized()) return;
+        // Cannot update inventory unless session ready
+        if (!getMMOPlayerData().getProfileSession().isReady()) return;
 
         inventoryResolver.resolveInventory();
 
         // Update stats from external plugins
-        // TODO improve?
+        // TODO event based updates
         MMOItems.plugin.getRPGs().forEach(rpg -> rpg.refreshStats(this));
     }
 
@@ -137,30 +147,6 @@ public class PlayerData extends SynchronizedDataHolder implements Closeable {
         }
     }
 
-    /**
-     * @see #getOrNull(OfflinePlayer)
-     * @deprecated
-     */
-    @Deprecated
-    public static boolean has(Player player) {
-        return has(player.getUniqueId());
-    }
-
-    /**
-     * Used to check if the UUID is associated to a real player
-     * or a Citizens/Sentinel NPC. Citizens NPCs do not have
-     * a player data associated to them so it's an easy O(1) way
-     * to check instead of checking for an entity metadta.
-     *
-     * @return If player data is loaded for a player UUID
-     * @deprecated
-     * @see #getOrNull(OfflinePlayer)
-     */
-    @Deprecated
-    public static boolean has(UUID uuid) {
-        return MMOItems.plugin.getPlayerDataManager().isLoaded(uuid);
-    }
-
     @NotNull
     public static PlayerData get(UUID uuid) {
         return MMOItems.plugin.getPlayerDataManager().get(uuid);
@@ -190,6 +176,30 @@ public class PlayerData extends SynchronizedDataHolder implements Closeable {
     }
 
     //region Deprecated
+
+    /**
+     * @see #getOrNull(OfflinePlayer)
+     * @deprecated
+     */
+    @Deprecated
+    public static boolean has(Player player) {
+        return has(player.getUniqueId());
+    }
+
+    /**
+     * Used to check if the UUID is associated to a real player
+     * or a Citizens/Sentinel NPC. Citizens NPCs do not have
+     * a player data associated to them so it's an easy O(1) way
+     * to check instead of checking for an entity metadta.
+     *
+     * @return If player data is loaded for a player UUID
+     * @see #getOrNull(OfflinePlayer)
+     * @deprecated
+     */
+    @Deprecated
+    public static boolean has(UUID uuid) {
+        return MMOItems.plugin.getPlayerDataManager().isLoaded(uuid);
+    }
 
     @Deprecated
     public PlayerStats getStats() {

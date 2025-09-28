@@ -60,7 +60,7 @@ public class ItemEdition extends EditionInventory {
             ItemStat stat = appliable.get(j);
             ItemStack item = new ItemStack(stat.getDisplayMaterial());
             ItemMeta meta = item.getItemMeta();
-            meta.addItemFlags(ItemFlag.values());
+            //meta.addItemFlags(ItemFlag.values());
             VersionUtils.addEmptyAttributeModifier(meta);
             meta.setDisplayName(ChatColor.GREEN + stat.getName());
             List<String> lore = MythicLib.plugin.parseColors(Arrays.stream(stat.getLore()).map(s -> ChatColor.GRAY + s).collect(Collectors.toList()));

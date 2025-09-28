@@ -4,7 +4,8 @@ import io.lumine.mythic.lib.MythicLib;
 import io.lumine.mythic.lib.api.item.NBTItem;
 import io.lumine.mythic.lib.api.util.ui.FriendlyFeedbackMessage;
 import io.lumine.mythic.lib.api.util.ui.FriendlyFeedbackProvider;
-import io.lumine.mythic.lib.util.MMOPlugin;
+import io.lumine.mythic.lib.data.SynchronizedDataManager;
+import io.lumine.mythic.lib.module.MMOPlugin;
 import io.lumine.mythic.lib.util.lang3.Validate;
 import io.lumine.mythic.lib.version.SpigotPlugin;
 import net.Indyuce.mmoitems.api.DeathItemsHandler;
@@ -423,6 +424,11 @@ public class MMOItems extends MMOPlugin {
 
     public BlockManager getCustomBlocks() {
         return blockManager;
+    }
+
+    @Override
+    public @NotNull SynchronizedDataManager<?, ?> getRawPlayerDataManager() {
+        return this.playerDataManager;
     }
 
     public WorldGenManager getWorldGen() {
