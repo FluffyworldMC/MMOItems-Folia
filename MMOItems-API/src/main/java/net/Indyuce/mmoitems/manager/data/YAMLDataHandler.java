@@ -20,14 +20,14 @@ public class YAMLDataHandler extends YAMLSynchronizedDataHandler<PlayerData, Def
     public void saveInSection(PlayerData playerData, ConfigurationSection config) {
         //config.set("permissions-from-items", new ArrayList<>(playerData.getInventory().getPermissions()));
         config.createSection("crafting-queue");
-        playerData.getCrafting().save(config.getConfigurationSection("crafting-queue"));
+        playerData.getCrafting().saveToYaml(config.getConfigurationSection("crafting-queue"));
     }
 
     @Override
     public void loadFromSection(PlayerData playerData, ConfigurationSection config) {
 
         if (config.contains("crafting-queue"))
-            playerData.getCrafting().load(playerData, config.getConfigurationSection("crafting-queue"));
+            playerData.getCrafting().loadFromYaml(config.getConfigurationSection("crafting-queue"));
 
         if (MMOItems.plugin.hasPermissions() && config.contains("permissions-from-items")) {
             final Permission perms = MMOItems.plugin.getVault().getPermissions();

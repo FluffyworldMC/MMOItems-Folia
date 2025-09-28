@@ -36,7 +36,7 @@ public class PlayerData extends SynchronizedDataHolder {
     private RPGPlayer rpgPlayer;
 
     private final InventoryResolver inventoryResolver = new InventoryResolver(this);
-    private final CraftingStatus craftingStatus = new CraftingStatus();
+    private final CraftingStatus craftingStatus = new CraftingStatus(this);
 
     public PlayerData(@NotNull MMOPlayerData mmoData) {
         super(MMOItems.plugin, mmoData);
