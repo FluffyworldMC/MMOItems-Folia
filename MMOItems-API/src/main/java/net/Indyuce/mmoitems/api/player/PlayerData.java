@@ -53,9 +53,13 @@ public class PlayerData extends SynchronizedDataHolder {
     }
 
     @Override
-    public void onClose(@NotNull SaveReason reason) {
-        super.onClose(reason);
+    public void onSaved(@NotNull SaveReason reason) {
+        super.onSaved(reason);
 
+        if (reason == SaveReason.AUTOSAVE) return;
+
+        // Remove modifiers when saving player data
+        // Profile data should be saved by now
         getMMOPlayerData().getStatMap().bufferUpdates(inventoryResolver::onClose);
     }
 

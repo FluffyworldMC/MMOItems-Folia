@@ -147,8 +147,6 @@ public class CraftingStatus {
     //region YAML
 
     public void loadFromYaml(ConfigurationSection config) {
-        this.queues.clear();
-
         String playerName = playerData.getMMOPlayerData().getPlayerName();
 
         for (String stationId : config.getKeys(false)) {
