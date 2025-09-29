@@ -52,7 +52,7 @@ import java.util.stream.Collectors;
  */
 public class InventoryResolver {
     private final PlayerData playerData;
-    private List<InventoryWatcher> watchers;
+    private final List<InventoryWatcher> watchers = new ArrayList<>();
 
     /**
      * Item registry
@@ -77,7 +77,7 @@ public class InventoryResolver {
     }
 
     public void initialize() {
-        this.watchers = MMOItems.plugin.getInventory().getWatchers(this);
+        this.watchers.addAll(MMOItems.plugin.getInventory().getWatchers(this));
     }
 
     public void onClose() {
