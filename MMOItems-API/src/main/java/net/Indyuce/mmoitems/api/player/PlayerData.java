@@ -94,7 +94,7 @@ public class PlayerData extends SynchronizedDataHolder {
     public void resolveInventory() {
 
         // Cannot update inventory unless session ready
-        if (!getMMOPlayerData().getProfileSession().isReady()) return;
+        if (!getMMOPlayerData().hasStartedPlaying()) return;
 
         inventoryResolver.resolveInventory();
 
