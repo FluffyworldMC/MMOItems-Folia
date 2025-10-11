@@ -3,6 +3,7 @@ package net.Indyuce.mmoitems.gui.edition;
 import io.lumine.mythic.lib.api.util.AltChar;
 import io.lumine.mythic.lib.api.util.ui.FriendlyFeedbackProvider;
 import io.lumine.mythic.lib.gui.Navigator;
+import io.lumine.mythic.lib.util.lang3.Validate;
 import io.lumine.mythic.lib.version.VInventoryView;
 import io.lumine.mythic.lib.version.VersionUtils;
 import net.Indyuce.mmoitems.MMOItems;
@@ -15,7 +16,6 @@ import net.Indyuce.mmoitems.gui.MMOItemsInventory;
 import net.Indyuce.mmoitems.stat.data.random.RandomStatData;
 import net.Indyuce.mmoitems.stat.data.type.StatData;
 import net.Indyuce.mmoitems.stat.type.ItemStat;
-import io.lumine.mythic.lib.util.lang3.Validate;
 import org.bukkit.Bukkit;
 import org.bukkit.ChatColor;
 import org.bukkit.Material;
@@ -57,13 +57,12 @@ public abstract class EditionInventory extends MMOItemsInventory {
      * base item data
      *
      * @deprecated Not being used atm, the item editor only lets the user
-     * edit the base item data.
+     *         edit the base item data.
      */
     @Deprecated
     private ModifierNode editedModifier = null;
 
     private ItemStack cachedItem;
-    private int previousPage;
 
     public EditionInventory(@NotNull Navigator navigator, @NotNull MMOItemTemplate template) {
         this(navigator, template, true);
@@ -86,6 +85,7 @@ public abstract class EditionInventory extends MMOItemsInventory {
             this.cachedItem = ((EditionInventory) open.getTopInventory().getHolder()).cachedItem;
     }
 
+    @NotNull
     @Override
     public Inventory getInventory() {
         return inventory;
@@ -93,45 +93,39 @@ public abstract class EditionInventory extends MMOItemsInventory {
 
     public abstract void arrangeInventory();
 
-    /**
-     * Refreshes the inventory but does not open it again for the player.
-     * Has the same clientside effect as {@link #open()} but does not
-     * create & open the inventory again.
-     */
+    @Deprecated
     public void refreshInventory() {
-        Validate.notNull(inventory, "Inventory has never been opened");
-
-        configFile = template.getType().getConfigFile(); // Update config file
-        inventory.clear();
-        // updateCachedItem();
-        addEditionItems();
-        arrangeInventory();
+        open();
     }
 
-    /**
-     * Updates and open up the inventory to the player.
-     */
+    @Deprecated
     public void open(@Nullable EditionInventory previousInventory) {
-        previousPage = previousInventory == null ? 0 : previousInventory.previousPage;
         open();
     }
 
     @Deprecated
     public void open(int previousPage) {
-        this.previousPage = previousPage;
         open();
     }
 
-    /**
-     * Updates and open up the inventory to the player.
-     */
     @Override
-    public void open() {
-        if (inventory == null) inventory = Bukkit.createInventory(this, 54, getName());
+    public void onOpen() {
+
+        // Optimization: reuse previous inventory if available
+        if (inventory != null) inventory.clear();
+        else inventory = Bukkit.createInventory(this, 54, getName());
+
         configFile = template.getType().getConfigFile(); // Update config file
         addEditionItems();
         arrangeInventory();
-        super.open();
+    }
+
+    @Override
+    public void onClose() {
+        if (!getNavigator().justOpenedSameInventory) {
+            inventory = null;
+            cachedItem = null;
+        }
     }
 
     public abstract String getName();
@@ -142,9 +136,9 @@ public abstract class EditionInventory extends MMOItemsInventory {
 
     /**
      * @return The currently edited configuration section. It depends on if the
-     * player is editing the base item data or editing a modifier. This
-     * config section contains item data (either the 'base' config
-     * section or the 'stats' section for modifiers).
+     *         player is editing the base item data or editing a modifier. This
+     *         config section contains item data (either the 'base' config
+     *         section or the 'stats' section for modifiers).
      */
     public ConfigurationSection getEditedSection() {
         ConfigurationSection config = configFile.getConfig().getConfigurationSection(template.getId());
@@ -186,7 +180,7 @@ public abstract class EditionInventory extends MMOItemsInventory {
         //editedModifier = editedModifier != null ? template.getModifier(editedModifier.getId()) : null;
 
         updateCachedItem();
-        refreshInventory();
+        open();
         //open();
     }
 
@@ -199,10 +193,7 @@ public abstract class EditionInventory extends MMOItemsInventory {
     }
 
     public ItemStack getCachedItem() {
-        if (cachedItem != null)
-            return cachedItem;
-
-        updateCachedItem();
+        if (cachedItem == null) updateCachedItem();
         return cachedItem;
     }
 
@@ -231,10 +222,6 @@ public abstract class EditionInventory extends MMOItemsInventory {
 
         inventory.setItem(2, get);
         inventory.setItem(4, getCachedItem());
-    }
-
-    public int getPreviousPage() {
-        return previousPage;
     }
 
     @NotNull

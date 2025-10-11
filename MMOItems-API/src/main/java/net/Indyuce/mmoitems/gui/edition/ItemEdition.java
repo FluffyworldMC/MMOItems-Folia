@@ -111,12 +111,12 @@ public class ItemEdition extends EditionInventory {
 
         if (item.getItemMeta().getDisplayName().equals(ChatColor.GREEN + "Next Page")) {
             page++;
-            refreshInventory();
+            open();
         }
 
         if (item.getItemMeta().getDisplayName().equals(ChatColor.GREEN + "Previous Page")) {
             page--;
-            refreshInventory();
+            open();
         }
 
         final String tag = item.getItemMeta().getPersistentDataContainer().get(STAT_ID_KEY, PersistentDataType.STRING);

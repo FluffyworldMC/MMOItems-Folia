@@ -49,7 +49,7 @@ public class TypeBrowser extends MMOItemsInventory {
         int n = 0;
 
         // Create inventory
-        Inventory inv = Bukkit.createInventory(null, 54, "Type Browser");
+        Inventory inv = Bukkit.createInventory(this, 54, "Type Browser");
 
         // Fetch the list of types
         for (int j = min; j < Math.min(max, itemTypes.size()); j++) {
