@@ -166,7 +166,7 @@ public class AbilityEdition extends EditionInventory {
             getEditedSection().set("ability." + configKey + ".hide", !currentValue);
 
             registerTemplateEdition();
-            player.sendMessage(MMOItems.plugin.getPrefix() + (currentValue ? "Ability now longer shows in lore."
+            player.sendMessage(MMOItems.plugin.getPrefix() + (currentValue ? "Ability now shows in lore."
                     : "Ability no longer shows in lore."));
 			return;
 		}
