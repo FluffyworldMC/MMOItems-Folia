@@ -4,8 +4,6 @@ import io.lumine.mythic.lib.api.util.AltChar;
 import io.lumine.mythic.lib.api.util.ui.FriendlyFeedbackProvider;
 import io.lumine.mythic.lib.gui.Navigator;
 import io.lumine.mythic.lib.util.lang3.Validate;
-import io.lumine.mythic.lib.version.VInventoryView;
-import io.lumine.mythic.lib.version.VersionUtils;
 import net.Indyuce.mmoitems.MMOItems;
 import net.Indyuce.mmoitems.api.ConfigFile;
 import net.Indyuce.mmoitems.api.item.template.MMOItemTemplate;
@@ -79,10 +77,7 @@ public abstract class EditionInventory extends MMOItemsInventory {
 
         // For building the Inventory
         this.template = template;
-        this.configFile = template.getType().getConfigFile(); // Update config file
-        final VInventoryView open = VersionUtils.getOpen(player);
-        if (open.getTopInventory().getHolder() instanceof EditionInventory)
-            this.cachedItem = ((EditionInventory) open.getTopInventory().getHolder()).cachedItem;
+        //TODO look into navigator stack for cached item
     }
 
     @NotNull
@@ -116,6 +111,7 @@ public abstract class EditionInventory extends MMOItemsInventory {
         else inventory = Bukkit.createInventory(this, 54, getName());
 
         configFile = template.getType().getConfigFile(); // Update config file
+        template = MMOItems.plugin.getTemplates().getTemplate(template.getType(), template.getId());
         addEditionItems();
         arrangeInventory();
     }
@@ -125,6 +121,7 @@ public abstract class EditionInventory extends MMOItemsInventory {
         if (!getNavigator().justOpenedSameInventory) {
             inventory = null;
             cachedItem = null;
+            // TODO flush template and configFile????
         }
     }
 
@@ -167,21 +164,8 @@ public abstract class EditionInventory extends MMOItemsInventory {
 
     public void registerTemplateEdition() {
         configFile.registerTemplateEdition(template);
-
-        /*
-         * After the edition was registered, update the
-         * cached itemStack before opening the menu again
-         *
-         * Some more optimization could be done here by only recalculating the
-         * item in the GUI that corresponds to the stat that was edited but it's
-         * pretty much useless since the heaviest step is to regenerate the item
-         */
-        template = MMOItems.plugin.getTemplates().getTemplate(template.getType(), template.getId());
-        //editedModifier = editedModifier != null ? template.getModifier(editedModifier.getId()) : null;
-
-        updateCachedItem();
+        cachedItem = null;
         open();
-        //open();
     }
 
     /**
