@@ -2,7 +2,6 @@ package net.Indyuce.mmoitems.listener;
 
 import io.lumine.mythic.lib.MythicLib;
 import io.lumine.mythic.lib.api.event.PlayerAttackEvent;
-import io.lumine.mythic.lib.api.event.SynchronizedDataLoadEvent;
 import io.lumine.mythic.lib.api.event.armorequip.ArmorEquipEvent;
 import io.lumine.mythic.lib.api.item.NBTItem;
 import io.lumine.mythic.lib.api.player.EquipmentSlot;
@@ -53,17 +52,6 @@ public class PlayerListener implements Listener {
         // See description of DelayedDeathDowngrade child class for full explanation
         final Player player = event.getEntity();
         new DelayedDeathDowngrade(playerData, player).runTaskLater(MMOItems.plugin, 3L);
-    }
-
-    /**
-     * Fixes <a href="https://gitlab.com/phoenix-dvpmt/mmocore/-/issues/545">MMOCore#545</a>
-     */
-    @EventHandler
-    public void resolveInvWhenDataLoaded(SynchronizedDataLoadEvent event) {
-        if (event.syncIsFull()) {
-            final PlayerData playerData = PlayerData.get(event.getHolder().getUniqueId());
-            playerData.resolveInventory(); // For safety
-        }
     }
 
     /**

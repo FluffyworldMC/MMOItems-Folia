@@ -48,6 +48,7 @@ public class PlayerData extends SynchronizedDataHolder {
     public void onSessionReady() {
         super.onSessionReady();
 
+        // Fixes https://gitlab.com/phoenix-dvpmt/mmocore/-/issues/545
         inventoryResolver.initialize();
         inventoryResolver.resolveInventory();
     }
