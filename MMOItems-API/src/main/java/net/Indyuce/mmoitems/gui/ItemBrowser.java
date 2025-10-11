@@ -264,8 +264,7 @@ public class ItemBrowser extends MMOItemsInventory {
             } else if (item.getItemMeta().getDisplayName().equals(ChatColor.GREEN + "Previous Page")) {
                 page--;
                 open();
-            } else if (item.getItemMeta().getDisplayName().equals(ChatColor.GREEN + AltChar.rightArrow + " Back"))
-                getNavigator().popOpen();
+            }
 
             else if (item.getItemMeta().getDisplayName().equals(ChatColor.RED + "Cancel Deletion")) {
                 deleteMode = false;
