@@ -22,4 +22,9 @@ public class PlayerDataManager extends SynchronizedDataManager<PlayerData, Defau
     public Object newProfileDataModule() {
         return new DefaultProfileDataModule(getOwningPlugin());
     }
+
+    @Override
+    public void loadEmptyPlayerData(@NotNull PlayerData playerData) {
+        // Nothing to do
+    }
 }
