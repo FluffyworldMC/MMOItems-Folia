@@ -10,7 +10,7 @@ import org.jetbrains.annotations.NotNull;
 
 public class PlayerDataManager extends SynchronizedDataManager<PlayerData, DefaultOfflineDataHolder> {
     public PlayerDataManager(MMOItems plugin) {
-        super(plugin, new YAMLDataHandler(plugin));
+        super(plugin);
     }
 
     @Override

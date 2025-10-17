@@ -2,8 +2,7 @@ package net.Indyuce.mmoitems.manager.data;
 
 import io.lumine.mythic.lib.data.DataLoadResult;
 import io.lumine.mythic.lib.data.DefaultOfflineDataHolder;
-import io.lumine.mythic.lib.data.yaml.YAMLSynchronizedDataHandler;
-import io.lumine.mythic.lib.module.MMOPlugin;
+import io.lumine.mythic.lib.data.yaml.YAMLFlatDatabase;
 import net.Indyuce.mmoitems.MMOItems;
 import net.Indyuce.mmoitems.api.player.PlayerData;
 import net.milkbowl.vault.permission.Permission;
@@ -12,9 +11,9 @@ import org.jetbrains.annotations.NotNull;
 
 import java.util.UUID;
 
-public class YAMLDataHandler extends YAMLSynchronizedDataHandler<PlayerData, DefaultOfflineDataHolder> {
-    public YAMLDataHandler(MMOPlugin plugin) {
-        super(plugin);
+public class YAMLDatabaseImpl extends YAMLFlatDatabase<PlayerData, DefaultOfflineDataHolder> {
+    public YAMLDatabaseImpl() {
+        super(MMOItems.plugin);
     }
 
     @Override
