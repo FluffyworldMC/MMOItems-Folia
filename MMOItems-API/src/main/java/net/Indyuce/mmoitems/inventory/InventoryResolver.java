@@ -210,7 +210,7 @@ public class InventoryResolver {
         ///////////////////////////////////////
         // Permissions (not using Vault)
         ///////////////////////////////////////
-        if (item.hasData(ItemStats.GRANTED_PERMISSIONS))
+        if (MMOItems.plugin.getLanguage().itemGrantedPermissions && item.hasData(ItemStats.GRANTED_PERMISSIONS))
             registerPermissions(equippedItem, ((StringListData) item.getData(ItemStats.GRANTED_PERMISSIONS)).getList());
 
         ///////////////////////////////////////
