@@ -6,12 +6,12 @@ import io.lumine.mythic.lib.api.item.NBTItem;
 import io.lumine.mythic.lib.gui.util.IconOptions;
 import io.lumine.mythic.lib.util.AdventureUtils;
 import io.lumine.mythic.lib.util.lang3.Validate;
-import io.lumine.mythic.lib.version.VersionUtils;
 import net.Indyuce.mmoitems.ItemStats;
 import net.Indyuce.mmoitems.api.ItemTier;
 import net.Indyuce.mmoitems.api.item.mmoitem.MMOItem;
 import net.Indyuce.mmoitems.api.item.mmoitem.VolatileMMOItem;
 import net.Indyuce.mmoitems.stat.data.DoubleData;
+import net.Indyuce.mmoitems.util.MMOUtils;
 import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.util.io.BukkitObjectOutputStream;
@@ -106,7 +106,7 @@ public class UnidentifiedItem {
 
             final var meta = unidentified.getItemMeta();
             UnidentifiedItem.this.icon.applyToItemMeta(meta);
-            VersionUtils.addEmptyAttributeModifier(meta); // TODO remove?
+            MMOUtils.fixAttributeLore(meta);
             AdventureUtils.setDisplayName(meta, name);
             AdventureUtils.setLore(meta, lore);
             unidentified.setItemMeta(meta);
