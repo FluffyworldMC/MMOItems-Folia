@@ -25,10 +25,7 @@ import org.bukkit.inventory.meta.ItemMeta;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Map;
-import java.util.Optional;
+import java.util.*;
 
 public abstract class EditionInventory extends MMOItemsInventory {
 
@@ -83,7 +80,7 @@ public abstract class EditionInventory extends MMOItemsInventory {
     @NotNull
     @Override
     public Inventory getInventory() {
-        return inventory;
+        return Objects.requireNonNull(this.inventory);
     }
 
     public abstract void arrangeInventory();
@@ -107,8 +104,10 @@ public abstract class EditionInventory extends MMOItemsInventory {
     public void onOpen() {
 
         // Optimization: reuse previous inventory if available
-        if (inventory != null) inventory.clear();
-        else inventory = Bukkit.createInventory(this, 54, getName());
+        if (inventory != null) {
+            getNavigator().recycle = true;
+            inventory.clear();
+        } else inventory = Bukkit.createInventory(this, 54, getName());
 
         configFile = template.getType().getConfigFile(); // Update config file
         template = MMOItems.plugin.getTemplates().getTemplate(template.getType(), template.getId());
@@ -118,11 +117,8 @@ public abstract class EditionInventory extends MMOItemsInventory {
 
     @Override
     public void onClose() {
-        if (!getNavigator().justOpenedSameInventory) {
-            inventory = null;
-            cachedItem = null;
-            // TODO flush template and configFile????
-        }
+        inventory = null;
+        cachedItem = null;
     }
 
     public abstract String getName();
