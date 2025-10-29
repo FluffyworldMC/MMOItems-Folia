@@ -74,6 +74,7 @@ public abstract class EditionInventory extends MMOItemsInventory {
 
         // For building the Inventory
         this.template = template;
+        configFile = template.getType().getConfigFile(); // Update config file
         //TODO look into navigator stack for cached item
     }
 
