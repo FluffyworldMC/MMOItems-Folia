@@ -656,7 +656,7 @@ RING:
     name: 'Ring'
     parent: 'ACCESSORY'
     unident-item:
-        name: '&f#prefix#Unidentified Artifact'
+        name: '&f#prefix#Unidentified Ring'
         lore:
             - '&7This item is unidentified. I must'
             - '&7find a way to identify it!'
