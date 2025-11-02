@@ -5,9 +5,6 @@ import net.Indyuce.mmoitems.api.player.PlayerData;
 import net.Indyuce.mmoitems.api.player.RPGPlayer;
 
 public class RPGPlayerLevelingHook implements RPGHandler {
-    @Override
-    public void refreshStats(PlayerData data) {
-    }
 
     @Override
     public RPGPlayer getInfo(PlayerData data) {

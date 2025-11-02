@@ -98,10 +98,6 @@ public class PlayerData extends SynchronizedDataHolder {
         if (!getMMOPlayerData().isPlaying()) return;
 
         inventoryResolver.resolveInventory();
-
-        // Update stats from external plugins
-        // TODO event based updates
-        MMOItems.plugin.getRPGs().forEach(rpg -> rpg.refreshStats(this));
     }
 
     public void timedRunnable() {

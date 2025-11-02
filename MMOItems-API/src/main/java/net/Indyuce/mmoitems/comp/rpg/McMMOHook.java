@@ -1,19 +1,16 @@
 package net.Indyuce.mmoitems.comp.rpg;
 
-import net.Indyuce.mmoitems.MMOItems;
-import org.bukkit.Material;
-import org.bukkit.event.EventHandler;
-import org.bukkit.event.Listener;
-
 import com.gmail.nossr50.api.ExperienceAPI;
 import com.gmail.nossr50.api.exceptions.McMMOPlayerNotFoundException;
 import com.gmail.nossr50.events.experience.McMMOPlayerLevelDownEvent;
 import com.gmail.nossr50.events.experience.McMMOPlayerLevelUpEvent;
-
 import net.Indyuce.mmoitems.api.player.PlayerData;
 import net.Indyuce.mmoitems.api.player.RPGPlayer;
 import net.Indyuce.mmoitems.stat.type.DisableStat;
 import net.Indyuce.mmoitems.stat.type.ItemStat;
+import org.bukkit.Material;
+import org.bukkit.event.EventHandler;
+import org.bukkit.event.Listener;
 
 public class McMMOHook implements RPGHandler, Listener {
 
@@ -39,10 +36,6 @@ public class McMMOHook implements RPGHandler, Listener {
 	@Override
 	public RPGPlayer getInfo(PlayerData data) {
 		return new McMMOPlayer(data);
-	}
-
-	@Override
-	public void refreshStats(PlayerData data) {
 	}
 
 	public static class McMMOPlayer extends RPGPlayer {

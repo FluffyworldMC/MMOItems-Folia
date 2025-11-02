@@ -2,7 +2,6 @@ package net.Indyuce.mmoitems.comp.mmocore;
 
 import net.Indyuce.mmocore.MMOCore;
 import net.Indyuce.mmocore.api.event.PlayerChangeClassEvent;
-import net.Indyuce.mmocore.api.event.PlayerLevelUpEvent;
 import net.Indyuce.mmocore.api.event.PlayerResourceUpdateEvent;
 import net.Indyuce.mmocore.api.player.attribute.PlayerAttribute;
 import net.Indyuce.mmocore.api.player.stats.StatType;
@@ -54,10 +53,6 @@ public class MMOCoreHook implements RPGHandler, Listener {
                     , new String[]{"Additional MMOCore profession " + profession.getName() + " experience in %."}, new String[]{"!block", "all"}));
             MMOItems.plugin.getStats().register(new RequiredProfession(profession));
         }
-    }
-
-    @Override
-    public void refreshStats(PlayerData data) {
     }
 
     @Override
