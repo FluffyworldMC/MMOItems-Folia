@@ -300,7 +300,6 @@
             <scope>provided</scope>
             <optional>true</optional>
         </dependency>
-        <!-- ProtocolLib -->
         <dependency>
             <groupId>net.dmulloy2</groupId>
             <artifactId>ProtocolLib</artifactId>
