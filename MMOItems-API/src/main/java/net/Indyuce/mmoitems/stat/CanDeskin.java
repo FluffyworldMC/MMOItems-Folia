@@ -60,6 +60,7 @@ public class CanDeskin extends BooleanStat implements ConsumableItemInteraction 
                 target.removeTag("MMOITEMS_ITEM_PARTICLES");
 
             ItemStack targetItem = target.toItem();
+            targetItem.setType(originalItem.getType()); // important, fixes item meta
             ItemMeta targetItemMeta = targetItem.getItemMeta();
             ItemMeta originalItemMeta = originalItem.getItemMeta();
 
@@ -91,8 +92,16 @@ public class CanDeskin extends BooleanStat implements ConsumableItemInteraction 
 
             // Equippable model
             if (MythicLib.plugin.getVersion().isAbove(1, 21, 2)) {
-                if (targetItemMeta.hasEquippable()) {
+                if (originalItemMeta.hasEquippable()) {
                     targetItemMeta.setEquippable(originalItemMeta.getEquippable());
+                } else {
+                    //   Bukkit.broadcastMessage("og has no equipable");
+                    // hacky fix for component problem
+                    // items cannot be re-equipped before player relogin
+                    // https://gitlab.com/phoenix-dvpmt/mmoitems/-/issues/1863
+                    //   var vanillaComponent = new ItemStack(originalItem.getType()).getItemMeta().getEquippable();
+                    //   Bukkit.broadcastMessage("equippable = " + vanillaComponent);
+                    targetItemMeta.setEquippable(null);
                 }
             }
 
@@ -106,16 +115,15 @@ public class CanDeskin extends BooleanStat implements ConsumableItemInteraction 
                 targetItemMeta.setItemModel(originalItemMeta.getItemModel());
             }
 
-            // TODO wtf is this
-            if (target.hasTag("SkullOwner") && (targetItem.getType() == Material.PLAYER_HEAD)
-                    && (originalItem.getType() == Material.PLAYER_HEAD))
+            // skull owner
+            if (targetItem.getType() == Material.PLAYER_HEAD && originalItem.getType() == Material.PLAYER_HEAD)
                 MythicLib.plugin.getVersion().getWrapper().setProfile((SkullMeta) targetItemMeta,
                         ((SkullTextureData) originalMmoitem.getData(ItemStats.SKULL_TEXTURE)).getGameProfile());
 
             // Update un-skined item
             final ItemStack updated = target.getItem();
-            updated.setItemMeta(targetItemMeta);
             updated.setType(originalItem.getType());
+            updated.setItemMeta(targetItemMeta);
 
             // Give back the skin item
             try {
