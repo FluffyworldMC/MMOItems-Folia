@@ -144,10 +144,11 @@ public class ItemUse implements Listener {
         // Make sure it's a melee attack
         if (!(event.getAttack() instanceof MeleeAttackMetadata)) return;
 
-        final Player player = event.getPlayer();
-        final ItemStack weaponUsed = player.getInventory().getItem(((MeleeAttackMetadata) event.getAttack()).getHand().toBukkit());
-        final NBTItem item = MythicLib.plugin.getVersion().getWrapper().getNBTItem(weaponUsed);
-        final Type itemType = Type.get(item);
+        final var attackMeta = (MeleeAttackMetadata) event.getAttack();
+        final var player = event.getPlayer();
+        final var weaponUsed = player.getInventory().getItem(attackMeta.getHand().toBukkit());
+        final var nbtItem = MythicLib.plugin.getVersion().getWrapper().getNBTItem(weaponUsed);
+        final var itemType = Type.get(nbtItem);
         if (itemType == null || itemType == Type.BLOCK) return;
 
         // Prevent melee attacks with non-melee weapons
@@ -157,15 +158,15 @@ public class ItemUse implements Listener {
         }
 
         // Check item requirements
-        final PlayerData playerData = PlayerData.get(player);
-        final Weapon weapon = new Weapon(playerData, item);
+        final var playerData = PlayerData.get(player);
+        final var weapon = new Weapon(playerData, nbtItem);
         if (!weapon.checkItemRequirements()) {
             event.setCancelled(true);
             return;
         }
 
         // Apply melee attack
-        if (!weapon.handleTargetedAttack(event.getAttack(), event.getAttacker(), event.getEntity()))
+        if (!weapon.handleTargetedAttack(attackMeta, event.getAttacker(), event.getEntity()))
             event.setCancelled(true);
     }
 
@@ -281,15 +282,17 @@ public class ItemUse implements Listener {
         final Type type = Type.get(item.getType());
 
         if (type != null) {
-            final PlayerData playerData = PlayerData.get((Player) event.getEntity());
-            final Weapon weapon = new Weapon(playerData, item);
+            final var playerData = PlayerData.get((Player) event.getEntity());
+            final var weapon = new Weapon(playerData, item);
             if (!weapon.checkItemRequirements() || !weapon.checkAndApplyWeaponCosts()) {
                 event.setCancelled(true);
                 return;
             }
 
-            EquipmentSlot bowSlot = EquipmentSlot.fromBukkit(MMOUtils.getHand(event, playerData.getPlayer()));
-            final ProjectileMetadata proj = ProjectileMetadata.create(playerData.getMMOPlayerData(), bowSlot, ProjectileType.ARROW, event.getProjectile());
+            final var damageTypes = type.getAttackDamageTypes();
+            final var bowSlot = EquipmentSlot.fromBukkit(MMOUtils.getHand(event, playerData.getPlayer()));
+            final var shooterMeta = playerData.getMMOPlayerData().getStatMap().cache(bowSlot);
+            final var proj = ProjectileMetadata.create(shooterMeta, damageTypes, ProjectileType.ARROW, event.getProjectile());
             proj.setSourceItem(item);
             proj.setCustomDamage(true);
             proj.setDamageMultiplier(MMOUtils.getForce(event));

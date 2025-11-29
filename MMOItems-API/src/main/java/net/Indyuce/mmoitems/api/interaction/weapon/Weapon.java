@@ -5,6 +5,8 @@ import io.lumine.mythic.lib.api.item.NBTItem;
 import io.lumine.mythic.lib.api.player.EquipmentSlot;
 import io.lumine.mythic.lib.comp.flags.CustomFlag;
 import io.lumine.mythic.lib.damage.AttackMetadata;
+import io.lumine.mythic.lib.damage.DamageType;
+import io.lumine.mythic.lib.damage.MeleeAttackMetadata;
 import io.lumine.mythic.lib.player.PlayerMetadata;
 import io.lumine.mythic.lib.skill.SimpleSkill;
 import io.lumine.mythic.lib.skill.SkillMetadata;
@@ -120,13 +122,16 @@ public class Weapon extends UseItem {
      * @param target     The attack target
      * @return If the attack is successful, or if it was canceled otherwise
      */
-    public boolean handleTargetedAttack(AttackMetadata attackMeta, @NotNull PlayerMetadata attacker, LivingEntity target) {
+    public boolean handleTargetedAttack(@NotNull MeleeAttackMetadata attackMeta, @NotNull PlayerMetadata attacker, LivingEntity target) {
 
         // Handle weapon mana and stamina costs ONLY
         if (!checkAndApplyWeaponCosts()) return false;
 
+        // Edit attack damage types
+        attackMeta.getDamage().getInitialPacket().setTypes(mmoitem.getType().getAttackDamageTypes().toArray(new DamageType[0]));
+
         // Handle on-hit attack effects
-        final SkillHandler onHitSkill = mmoitem.getType().onAttack();
+        final var onHitSkill = mmoitem.getType().onAttack();
         if (onHitSkill != null && !getNBTItem().getBoolean("MMOITEMS_DISABLE_ATTACK_PASSIVE"))
             new SimpleSkill(onHitSkill).cast(new TriggerMetadata(attacker, TriggerType.API, target, attackMeta));
 
@@ -239,6 +244,11 @@ public class Weapon extends UseItem {
             loc.add(0, -1, 0);
         }
         return loc;
+    }
+
+    @Deprecated
+    public boolean handleTargetedAttack(AttackMetadata attackMeta, PlayerMetadata attacker, LivingEntity target) {
+        return this.handleTargetedAttack((MeleeAttackMetadata) attackMeta, attacker, target);
     }
 
     /**
