@@ -48,9 +48,18 @@ public class PlayerData extends SynchronizedDataHolder {
     public void onSessionReady() {
         super.onSessionReady();
 
-        // Fixes https://gitlab.com/phoenix-dvpmt/mmocore/-/issues/545
-        inventoryResolver.initialize();
-        inventoryResolver.resolveInventory();
+        /*
+         * MMOItems needs to wait for all MMO plugins (MMOCore mostly)
+         * before resolving their inventory, otherwise item requirements
+         * may cause some stats to be missing on the player until the
+         * item is re-equipped.
+         *
+         * Fixes https://gitlab.com/phoenix-dvpmt/mmocore/-/issues/545
+         */
+        getMMOPlayerData().getProfileSession().addOpenCallback(ignore -> {
+            inventoryResolver.initialize();
+            inventoryResolver.resolveInventory();
+        });
     }
 
     @Override
