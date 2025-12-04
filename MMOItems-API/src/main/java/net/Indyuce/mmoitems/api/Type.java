@@ -160,6 +160,7 @@ public class Type implements CooldownObject, PreloadedObject {
 
         // Attack damage types
         if (isWeapon()) {
+            attackDamageTypes.clear();
             if (config.contains("attack-damage-types"))
                 attackDamageTypes.addAll(DamageType.listFromConfig(config.get("attack-damage-types")));
             else if (parent != null) attackDamageTypes.addAll(parent.getAttackDamageTypes());
