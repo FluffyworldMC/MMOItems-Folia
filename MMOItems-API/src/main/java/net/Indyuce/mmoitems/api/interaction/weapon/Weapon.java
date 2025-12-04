@@ -5,7 +5,6 @@ import io.lumine.mythic.lib.api.item.NBTItem;
 import io.lumine.mythic.lib.api.player.EquipmentSlot;
 import io.lumine.mythic.lib.comp.flags.CustomFlag;
 import io.lumine.mythic.lib.damage.AttackMetadata;
-import io.lumine.mythic.lib.damage.DamageType;
 import io.lumine.mythic.lib.damage.MeleeAttackMetadata;
 import io.lumine.mythic.lib.player.PlayerMetadata;
 import io.lumine.mythic.lib.skill.SimpleSkill;
@@ -130,7 +129,7 @@ public class Weapon extends UseItem {
         if (!checkAndApplyWeaponCosts()) return false;
 
         // Edit attack damage types
-        attackMeta.getDamage().getInitialPacket().setTypes(mmoitem.getType().getAttackDamageTypes().toArray(new DamageType[0]));
+        attackMeta.getDamage().getInitialPacket().setTypes(mmoitem.getType().getAttackDamageTypes());
 
         // Handle on-hit attack effects
         final var onHitSkill = mmoitem.getType().onAttack();

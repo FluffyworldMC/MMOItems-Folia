@@ -76,8 +76,8 @@ public class HeroesHook implements RPGHandler, Listener, AttackHandler {
     }
 
     @NotNull
-    private DamageType[] mapSkillTypes(Set<SkillType> types) {
-        ArrayList<DamageType> list = new ArrayList<>();
+    private List<DamageType> mapSkillTypes(Set<SkillType> types) {
+        var list = new ArrayList<DamageType>();
         for (SkillType type : types) {
             final DamageType found = this.damages.get(type);
             if (found != null) list.add(found);
@@ -86,7 +86,7 @@ public class HeroesHook implements RPGHandler, Listener, AttackHandler {
         // Always, at least, the SKILL damage type
         list.add(DamageType.SKILL);
 
-        return list.toArray(new DamageType[0]);
+        return list;
     }
 
     @Override
