@@ -12,8 +12,6 @@ import io.lumine.mythic.lib.skill.SimpleSkill;
 import io.lumine.mythic.lib.skill.SkillMetadata;
 import io.lumine.mythic.lib.skill.handler.SkillHandler;
 import io.lumine.mythic.lib.skill.result.SkillResult;
-import io.lumine.mythic.lib.skill.trigger.TriggerMetadata;
-import io.lumine.mythic.lib.skill.trigger.TriggerType;
 import net.Indyuce.mmoitems.ItemStats;
 import net.Indyuce.mmoitems.MMOItems;
 import net.Indyuce.mmoitems.api.Type;
@@ -30,6 +28,7 @@ import org.bukkit.ChatColor;
 import org.bukkit.Location;
 import org.bukkit.entity.LivingEntity;
 import org.bukkit.entity.Player;
+import org.bukkit.event.Event;
 import org.jetbrains.annotations.NotNull;
 
 import javax.annotation.Nullable;
@@ -122,7 +121,10 @@ public class Weapon extends UseItem {
      * @param target     The attack target
      * @return If the attack is successful, or if it was canceled otherwise
      */
-    public boolean handleTargetedAttack(@NotNull MeleeAttackMetadata attackMeta, @NotNull PlayerMetadata attacker, LivingEntity target) {
+    public boolean handleTargetedAttack(@NotNull MeleeAttackMetadata attackMeta,
+                                        @NotNull PlayerMetadata attacker,
+                                        @NotNull LivingEntity target,
+                                        @NotNull Event sourceEvent) {
 
         // Handle weapon mana and stamina costs ONLY
         if (!checkAndApplyWeaponCosts()) return false;
@@ -133,7 +135,7 @@ public class Weapon extends UseItem {
         // Handle on-hit attack effects
         final var onHitSkill = mmoitem.getType().onAttack();
         if (onHitSkill != null && !getNBTItem().getBoolean("MMOITEMS_DISABLE_ATTACK_PASSIVE"))
-            new SimpleSkill(onHitSkill).cast(new TriggerMetadata(attacker, TriggerType.API, target, attackMeta));
+            new SimpleSkill(onHitSkill).cast(SkillMetadata.of(attacker, target, attackMeta, sourceEvent));
 
         return true;
     }
@@ -176,7 +178,7 @@ public class Weapon extends UseItem {
         if (handler == null) return WeaponAttackResult.NO_ATTACK;
 
         // Check for attack effect conditions
-        final SkillMetadata meta = new TriggerMetadata(getPlayerData().getMMOPlayerData(), TriggerType.API, actionHand, null, null, null, null, null).toSkillMetadata(new SimpleSkill(handler));
+        final SkillMetadata meta = SkillMetadata.of(getPlayerData().getMMOPlayerData(), actionHand);
         final SkillResult result = handler.getResult(meta);
         if (!result.isSuccessful()) return WeaponAttackResult.NO_ATTACK;
 
@@ -247,8 +249,13 @@ public class Weapon extends UseItem {
     }
 
     @Deprecated
+    public boolean handleTargetedAttack(MeleeAttackMetadata attackMeta, PlayerMetadata attacker, LivingEntity target) {
+        return this.handleTargetedAttack(attackMeta, attacker, target, null);
+    }
+
+    @Deprecated
     public boolean handleTargetedAttack(AttackMetadata attackMeta, PlayerMetadata attacker, LivingEntity target) {
-        return this.handleTargetedAttack((MeleeAttackMetadata) attackMeta, attacker, target);
+        return this.handleTargetedAttack((MeleeAttackMetadata) attackMeta, attacker, target, null);
     }
 
     /**

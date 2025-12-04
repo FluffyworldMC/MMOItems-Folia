@@ -10,9 +10,8 @@ import io.lumine.mythic.lib.damage.MeleeAttackMetadata;
 import io.lumine.mythic.lib.entity.ProjectileMetadata;
 import io.lumine.mythic.lib.entity.ProjectileType;
 import io.lumine.mythic.lib.skill.SimpleSkill;
+import io.lumine.mythic.lib.skill.SkillMetadata;
 import io.lumine.mythic.lib.skill.handler.SkillHandler;
-import io.lumine.mythic.lib.skill.trigger.TriggerMetadata;
-import io.lumine.mythic.lib.skill.trigger.TriggerType;
 import net.Indyuce.mmoitems.MMOItems;
 import net.Indyuce.mmoitems.api.Type;
 import net.Indyuce.mmoitems.api.event.item.SpecialWeaponAttackEvent;
@@ -166,7 +165,7 @@ public class ItemUse implements Listener {
         }
 
         // Apply melee attack
-        if (!weapon.handleTargetedAttack(attackMeta, event.getAttacker(), event.getEntity()))
+        if (!weapon.handleTargetedAttack(attackMeta, event.getAttacker(), event.getEntity(), event))
             event.setCancelled(true);
     }
 
@@ -217,7 +216,7 @@ public class ItemUse implements Listener {
             SpecialWeaponAttackEvent called = new SpecialWeaponAttackEvent(usableItem.getPlayerData(), (Weapon) usableItem, target);
             Bukkit.getPluginManager().callEvent(called);
             if (!called.isCancelled())
-                new SimpleSkill(onEntityInteract).cast(new TriggerMetadata(usableItem.getPlayerData().getMMOPlayerData(), TriggerType.API, target));
+                new SimpleSkill(onEntityInteract).cast(SkillMetadata.of(usableItem.getPlayerData().getMMOPlayerData(), target));
         }
     }
 
