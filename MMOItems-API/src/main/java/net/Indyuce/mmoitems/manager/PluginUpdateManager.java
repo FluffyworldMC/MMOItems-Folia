@@ -1,14 +1,11 @@
 package net.Indyuce.mmoitems.manager;
 
-import io.lumine.mythic.lib.MythicLib;
-import io.lumine.mythic.lib.skill.handler.SkillHandler;
+import io.lumine.mythic.lib.util.lang3.Validate;
 import net.Indyuce.mmoitems.MMOItems;
 import net.Indyuce.mmoitems.api.ConfigFile;
 import net.Indyuce.mmoitems.api.PluginUpdate;
 import net.Indyuce.mmoitems.api.Type;
-import net.Indyuce.mmoitems.skill.RegisteredSkill;
 import net.md_5.bungee.api.ChatColor;
-import io.lumine.mythic.lib.util.lang3.Validate;
 import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.configuration.file.FileConfiguration;
 import org.bukkit.configuration.file.YamlConfiguration;
@@ -228,40 +225,14 @@ public class PluginUpdateManager {
 
 
 		register(new PluginUpdate(6, new String[]{"MMOItems 6.7 introduced individual config files for skills. This update reads your previous language folder and applies it to the new individual config files.", "This can also be used to apply an old plugin translation"}, sender -> {
-			FileConfiguration abilities = new ConfigFile("/language", "abilities").getConfig();
-
-			for (RegisteredSkill skill : MMOItems.plugin.getSkills().getAll()) {
-				ConfigFile configFile = new ConfigFile("/skill", skill.getHandler().getLowerCaseId());
-				FileConfiguration config = configFile.getConfig();
-
-				// Apply old name
-				config.set("name", Objects.requireNonNullElse(abilities.getString("ability." + skill.getHandler().getLowerCaseId()), skill.getName()));
-
-				// Apply old modifier name
-				for (String mod : skill.getHandler().getModifiers())
-					config.set("modifier." + mod + ".name", Objects.requireNonNullElse(abilities.getString("modifier." + mod), skill.getParameterName(mod)));
-
-				configFile.save();
-			}
-
-			sender.sendMessage("Config updates successfully applied, reloading skills..");
-			MMOItems.plugin.getSkills().initialize(true);
+			/* no longer relevant with 6.10 skill update */
 		}));
 
-        register(new PluginUpdate(7, new String[]{"MI 6.7 introduced a 'timer' skill modifier for all skills.",
-                "This update registers that modifier in every of your skills.",
-                "Has to be ran after &6/mi update apply 6&7."}, sender -> {
-
-            for (SkillHandler<?> handler : MythicLib.plugin.getSkills().getHandlers()) {
-                ConfigFile config = new ConfigFile("/skill", handler.getLowerCaseId());
-                config.getConfig().set("modifier.timer.name", "Timer");
-                config.getConfig().set("modifier.timer.default-value", 0d);
-                config.save();
-            }
-
-            sender.sendMessage("Config updates successfully applied, reloading skills..");
-            MMOItems.plugin.getSkills().initialize(true);
-        }));
+		register(new PluginUpdate(7, new String[]{"MI 6.7 introduced a 'timer' skill modifier for all skills.",
+				"This update registers that modifier in every of your skills.",
+				"Has to be ran after &6/mi update apply 6&7."}, sender -> {
+			/* no longer relevant with 6.10 skill update */
+		}));
 	}
 
 	public void register(PluginUpdate update) {

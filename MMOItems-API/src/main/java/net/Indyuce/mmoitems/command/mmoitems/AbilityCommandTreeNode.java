@@ -1,12 +1,12 @@
 package net.Indyuce.mmoitems.command.mmoitems;
 
+import io.lumine.mythic.lib.MythicLib;
 import io.lumine.mythic.lib.api.player.MMOPlayerData;
 import io.lumine.mythic.lib.command.CommandTreeExplorer;
 import io.lumine.mythic.lib.command.CommandTreeNode;
 import io.lumine.mythic.lib.command.argument.Argument;
 import io.lumine.mythic.lib.skill.trigger.TriggerType;
 import net.Indyuce.mmoitems.MMOItems;
-import net.Indyuce.mmoitems.skill.RegisteredSkill;
 import net.Indyuce.mmoitems.stat.data.AbilityData;
 import org.bukkit.Bukkit;
 import org.bukkit.ChatColor;
@@ -18,15 +18,14 @@ public class AbilityCommandTreeNode extends CommandTreeNode {
 	public AbilityCommandTreeNode(CommandTreeNode parent) {
 		super(parent, "ability");
 
-		addArgument(new Argument<>("ability",
-				(explorer, list) -> MMOItems.plugin.getSkills().getAll().forEach(ability -> list.add(ability.getHandler().getId()))));
+		addArgument(Argument.SKILL_HANDLER.withKey("ability"));
 		addArgument(Argument.PLAYER_OR_SENDER);
 
 		for (int j = 0; j < 10; j++) {
 			addArgument(new Argument<>("modifier", (explorer, list) -> {
 				try {
-					RegisteredSkill ability = MMOItems.plugin.getSkills().getSkillOrThrow(explorer.getArguments()[1].toUpperCase().replace("-", "_"));
-					list.addAll(ability.getHandler().getModifiers());
+					var ability = MythicLib.plugin.getSkills().getHandlerOrThrow(explorer.getArguments()[1].toUpperCase().replace("-", "_"));
+					list.addAll(ability.getModifiers());
 				} catch (Exception ignored) {
 				}
 			}));
@@ -53,13 +52,13 @@ public class AbilityCommandTreeNode extends CommandTreeNode {
 
 		// ability
 		String key = args[1].toUpperCase().replace("-", "_");
-		if (!MMOItems.plugin.getSkills().hasSkill(key)) {
+		if (MythicLib.plugin.getSkills().getHandler(key) == null) {
 			sender.sendMessage(MMOItems.plugin.getPrefix() + ChatColor.RED + "Couldn't find ability " + key + ".");
 			return CommandResult.FAILURE;
 		}
 
 		// modifiers
-		AbilityData ability = new AbilityData(MMOItems.plugin.getSkills().getSkill(key), TriggerType.CAST);
+		final var ability = new AbilityData(MythicLib.plugin.getSkills().getHandler(key), TriggerType.CAST);
 		for (int j = 3; j < args.length - 1; j += 2) {
 			String name = args[j];
 			String value = args[j + 1];

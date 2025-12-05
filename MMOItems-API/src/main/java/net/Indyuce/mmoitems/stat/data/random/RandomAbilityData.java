@@ -1,22 +1,24 @@
 package net.Indyuce.mmoitems.stat.data.random;
 
+import io.lumine.mythic.lib.MythicLib;
+import io.lumine.mythic.lib.UtilityMethods;
+import io.lumine.mythic.lib.skill.handler.SkillHandler;
+import io.lumine.mythic.lib.skill.trigger.TriggerType;
+import io.lumine.mythic.lib.util.lang3.Validate;
+import net.Indyuce.mmoitems.api.item.build.MMOItemBuilder;
+import net.Indyuce.mmoitems.api.util.NumericStatFormula;
+import net.Indyuce.mmoitems.skill.RegisteredSkill;
+import net.Indyuce.mmoitems.stat.data.AbilityData;
+import net.Indyuce.mmoitems.util.MMOUtils;
+import org.bukkit.configuration.ConfigurationSection;
+import org.jetbrains.annotations.NotNull;
+
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Set;
 
-import io.lumine.mythic.lib.skill.trigger.TriggerType;
-import net.Indyuce.mmoitems.util.MMOUtils;
-import net.Indyuce.mmoitems.skill.RegisteredSkill;
-import io.lumine.mythic.lib.util.lang3.Validate;
-import org.bukkit.configuration.ConfigurationSection;
-
-import net.Indyuce.mmoitems.MMOItems;
-import net.Indyuce.mmoitems.api.item.build.MMOItemBuilder;
-import net.Indyuce.mmoitems.api.util.NumericStatFormula;
-import net.Indyuce.mmoitems.stat.data.AbilityData;
-
 public class RandomAbilityData {
-	private final RegisteredSkill ability;
+	private final SkillHandler<?> ability;
 	private final TriggerType triggerType;
 	private final Map<String, NumericStatFormula> modifiers = new HashMap<>();
 	private final boolean hide;
@@ -25,28 +27,37 @@ public class RandomAbilityData {
 		Validate.isTrue(config.contains("type"), "Missing ability type");
 		Validate.isTrue(config.contains("mode"), "Missing ability trigger type/casting mode");
 
-		String abilityFormat = config.getString("type").toUpperCase().replace("-", "_").replace(" ", "_");
-		Validate.isTrue(MMOItems.plugin.getSkills().hasSkill(abilityFormat), "Could not find ability called '" + abilityFormat + "'");
-		ability = MMOItems.plugin.getSkills().getSkill(abilityFormat);
+		ability = MythicLib.plugin.getSkills().getHandlerOrThrow(UtilityMethods.enumName(config.getString("type")));
 		hide = config.getBoolean("hide");
 
 		String modeFormat = config.getString("mode").toUpperCase().replace("-", "_").replace(" ", "_");
 		triggerType = MMOUtils.backwardsCompatibleTriggerType(modeFormat);
 
 		for (String key : config.getKeys(false))
-			if (!key.equalsIgnoreCase("mode") && !key.equalsIgnoreCase("type") && ability.getHandler().getModifiers().contains(key))
+			if (!key.equalsIgnoreCase("mode") && !key.equalsIgnoreCase("type") && ability.getModifiers().contains(key))
 				modifiers.put(key, new NumericStatFormula(config.get(key)));
 	}
 
+	@Deprecated
 	public RandomAbilityData(RegisteredSkill ability, TriggerType triggerType) {
+		this(ability.getHandler(), triggerType);
+	}
+
+	public RandomAbilityData(SkillHandler<?> ability, TriggerType triggerType) {
 		this.ability = ability;
 		this.triggerType = triggerType;
 		this.hide = false;
 	}
 
+	@Deprecated
 	public RegisteredSkill getAbility() {
-		return ability;
+		return new RegisteredSkill(ability);
 	}
+
+    @NotNull
+    public SkillHandler<?> getSkill() {
+        return ability;
+    }
 
 	public TriggerType getTriggerType() {
 		return triggerType;

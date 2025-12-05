@@ -1,5 +1,6 @@
 package net.Indyuce.mmoitems.gui.edition;
 
+import io.lumine.mythic.lib.MythicLib;
 import io.lumine.mythic.lib.UtilityMethods;
 import io.lumine.mythic.lib.api.util.AltChar;
 import io.lumine.mythic.lib.gui.Navigator;
@@ -7,12 +8,10 @@ import io.lumine.mythic.lib.skill.trigger.TriggerType;
 import net.Indyuce.mmoitems.MMOItems;
 import net.Indyuce.mmoitems.api.item.template.MMOItemTemplate;
 import net.Indyuce.mmoitems.api.util.NumericStatFormula;
-import net.Indyuce.mmoitems.skill.RegisteredSkill;
 import net.Indyuce.mmoitems.util.MMOUtils;
 import org.bukkit.ChatColor;
 import org.bukkit.Material;
 import org.bukkit.NamespacedKey;
-import org.bukkit.entity.Player;
 import org.bukkit.event.inventory.InventoryAction;
 import org.bukkit.event.inventory.InventoryClickEvent;
 import org.bukkit.inventory.ItemStack;
@@ -41,11 +40,10 @@ public class AbilityListEdition extends EditionInventory {
 
 		if (getEditedSection().contains("ability"))
 			for (String key : getEditedSection().getConfigurationSection("ability").getKeys(false)) {
-				String abilityFormat = getEditedSection().getString("ability." + key + ".type");
-				RegisteredSkill ability = abilityFormat != null
-						&& MMOItems.plugin.getSkills().hasSkill(abilityFormat = abilityFormat.toUpperCase().replace(" ", "_").replace("-", "_"))
-								? MMOItems.plugin.getSkills().getSkill(abilityFormat)
-								: null;
+				final var abilityFormat = getEditedSection().getString("ability." + key + ".type");
+				var ability = abilityFormat != null
+						? MythicLib.plugin.getSkills().getHandler(UtilityMethods.enumName(abilityFormat))
+						: null;
 
                 TriggerType castMode;
                 try {
@@ -66,7 +64,7 @@ public class AbilityListEdition extends EditionInventory {
 				boolean check = false;
 				if (ability != null)
 					for (String modifier : getEditedSection().getConfigurationSection("ability." + key).getKeys(false))
-						if (!modifier.equals("type") && !modifier.equals("mode") && ability.getHandler().getModifiers().contains(modifier))
+						if (!modifier.equals("type") && !modifier.equals("mode") && ability.getModifiers().contains(modifier))
 							try {
 								abilityItemLore.add(
 										ChatColor.GRAY + "* " + UtilityMethods.caseOnWords(modifier.toLowerCase().replace("-", " ")) + ": " + ChatColor.GOLD

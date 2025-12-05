@@ -16,7 +16,6 @@ import net.Indyuce.mmoitems.api.util.NumericStatFormula;
 import net.Indyuce.mmoitems.api.util.NumericStatFormula.FormulaSaveOption;
 import net.Indyuce.mmoitems.gui.edition.AbilityListEdition;
 import net.Indyuce.mmoitems.gui.edition.EditionInventory;
-import net.Indyuce.mmoitems.skill.RegisteredSkill;
 import net.Indyuce.mmoitems.stat.data.AbilityData;
 import net.Indyuce.mmoitems.stat.data.AbilityListData;
 import net.Indyuce.mmoitems.stat.data.random.RandomAbilityData;
@@ -92,7 +91,7 @@ public class Abilities extends ItemStat<RandomAbilityListData, AbilityListData> 
 
             final StringBuilder builder = new StringBuilder(generalFormat
                     .replace("{trigger}", MMOItems.plugin.getLanguage().getTriggerTypeName(ability.getTrigger()))
-                    .replace("{ability}", ability.getAbility().getName()));
+                    .replace("{ability}", ability.getHandler().getName()));
 
             if (!ability.getModifiers().isEmpty()) builder.append(modifierIfAny);
 
@@ -100,10 +99,10 @@ public class Abilities extends ItemStat<RandomAbilityListData, AbilityListData> 
             int lineCounter = 0;
             for (String modifier : ability.getModifiers()) {
                 final String formattedValue = MythicLib.plugin.getMMOConfig().decimals.format(ability.getParameter(modifier));
-                item.getLore().registerPlaceholder("ability_" + ability.getAbility().getHandler().getId().toLowerCase() + "_" + modifier, formattedValue);
+                item.getLore().registerPlaceholder("ability_" + ability.getHandler().getId().toLowerCase() + "_" + modifier, formattedValue);
                 builder.append(newLine ? modifierNewLine : modifierSplitter);
                 builder.append(modifierForEach
-                        .replace("{modifier}", ability.getAbility().getParameterName(modifier))
+                        .replace("{modifier}", ability.getHandler().getParameterName(modifier))
                         .replace("{value}", formattedValue));
                 newLine = false;
                 lineCounter++;
@@ -163,9 +162,7 @@ public class Abilities extends ItemStat<RandomAbilityListData, AbilityListData> 
         String format = message.toUpperCase().replace("-", "_").replace(" ", "_").replaceAll("[^A-Z0-9_]", "");
 
         if (edited.equals("ability")) {
-            Validate.isTrue(MMOItems.plugin.getSkills().hasSkill(format),
-                    format + " is not a valid ability! You may check the ability list using /mi list ability.");
-            RegisteredSkill ability = MMOItems.plugin.getSkills().getSkill(format);
+            final var ability = MythicLib.plugin.getSkills().getHandlerOrThrow(format);
 
             inv.getEditedSection().set("ability." + configKey, null);
             inv.getEditedSection().set("ability." + configKey + ".type", format);

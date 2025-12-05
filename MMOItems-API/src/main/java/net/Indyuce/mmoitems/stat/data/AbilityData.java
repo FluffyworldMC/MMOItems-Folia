@@ -32,7 +32,7 @@ import java.util.Set;
  * of the {@link Skill} interface for MMOItems.
  */
 public class AbilityData extends Skill {
-    private final RegisteredSkill ability;
+    private final SkillHandler<?> ability;
     private final TriggerType triggerType;
     private final boolean hide;
     @NotNull
@@ -40,7 +40,7 @@ public class AbilityData extends Skill {
 
     public AbilityData(@NotNull JsonObject object) {
         triggerType = MMOUtils.backwardsCompatibleTriggerType(object.get("CastMode").getAsString());
-        ability = MMOItems.plugin.getSkills().getSkill(object.get("Id").getAsString());
+        ability = MythicLib.plugin.getSkills().getHandler(object.get("Id").getAsString());
         hide = object.has("Hide") && object.get("Hide").getAsBoolean();
 
         JsonObject modifiers = object.getAsJsonObject("Modifiers");
@@ -51,29 +51,38 @@ public class AbilityData extends Skill {
         Validate.isTrue(config.contains("type"), "Ability is missing type");
 
         triggerType = MMOUtils.backwardsCompatibleTriggerType(UtilityMethods.enumName(Objects.requireNonNull(config.getString("mode"), "Ability is missing mode")));
-        String abilityFormat = UtilityMethods.enumName(config.getString("type"));
-        Validate.isTrue(MMOItems.plugin.getSkills().hasSkill(abilityFormat), "Could not find ability called '" + abilityFormat + "'");
-        ability = MMOItems.plugin.getSkills().getSkill(abilityFormat);
+        ability = MythicLib.plugin.getSkills().getHandlerOrThrow(UtilityMethods.enumName(config.getString("type")));
         hide = config.getBoolean("hide");
 
         for (String key : config.getKeys(false))
-            if (!key.equalsIgnoreCase("mode") && !key.equalsIgnoreCase("type") && ability.getHandler().getModifiers().contains(key))
+            if (!key.equalsIgnoreCase("mode") && !key.equalsIgnoreCase("type") && ability.getModifiers().contains(key))
                 modifiers.put(key, config.getDouble(key));
     }
 
-
+    @Deprecated
     public AbilityData(RegisteredSkill ability, TriggerType triggerType) {
+        this(ability.getHandler(), triggerType, false);
+    }
+
+    public AbilityData(SkillHandler<?> ability, TriggerType triggerType) {
         this(ability, triggerType, false);
     }
 
+    @Deprecated
     public AbilityData(RegisteredSkill ability, TriggerType triggerType, boolean hide) {
+        this(ability.getHandler(), triggerType, hide);
+    }
+
+
+    public AbilityData(SkillHandler<?> ability, TriggerType triggerType, boolean hide) {
         this.triggerType = triggerType;
         this.ability = ability;
         this.hide = hide;
     }
 
+    @Deprecated
     public RegisteredSkill getAbility() {
-        return ability;
+        return new RegisteredSkill(this.ability);
     }
 
     @Override
@@ -155,18 +164,18 @@ public class AbilityData extends Skill {
     }
 
     @Override
-    public SkillHandler getHandler() {
-        return ability.getHandler();
+    public SkillHandler<?> getHandler() {
+        return ability;
     }
 
     @Override
     public double getParameter(String path) {
-        return modifiers.getOrDefault(path, ability.getDefaultModifier(path));
+        return modifiers.getOrDefault(path, ability.getDefaultItemParameter(path));
     }
 
     public JsonObject toJson() {
         JsonObject object = new JsonObject();
-        object.addProperty("Id", ability.getHandler().getId());
+        object.addProperty("Id", ability.getId());
         object.addProperty("CastMode", getTrigger().name());
         object.addProperty("Hide", this.hide);
 

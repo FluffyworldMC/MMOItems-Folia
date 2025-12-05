@@ -1,21 +1,21 @@
 package net.Indyuce.mmoitems.gui.edition;
 
+import io.lumine.mythic.lib.MythicLib;
 import io.lumine.mythic.lib.UtilityMethods;
 import io.lumine.mythic.lib.api.util.AltChar;
 import io.lumine.mythic.lib.gui.Navigator;
+import io.lumine.mythic.lib.skill.handler.SkillHandler;
 import io.lumine.mythic.lib.skill.trigger.TriggerType;
 import net.Indyuce.mmoitems.ItemStats;
 import net.Indyuce.mmoitems.MMOItems;
 import net.Indyuce.mmoitems.api.edition.StatEdition;
 import net.Indyuce.mmoitems.api.item.template.MMOItemTemplate;
 import net.Indyuce.mmoitems.api.util.NumericStatFormula;
-import net.Indyuce.mmoitems.skill.RegisteredSkill;
 import net.Indyuce.mmoitems.util.MMOUtils;
 import org.bukkit.ChatColor;
 import org.bukkit.Material;
 import org.bukkit.NamespacedKey;
 import org.bukkit.configuration.ConfigurationSection;
-import org.bukkit.entity.Player;
 import org.bukkit.event.inventory.InventoryAction;
 import org.bukkit.event.inventory.InventoryClickEvent;
 import org.bukkit.inventory.ItemStack;
@@ -29,7 +29,7 @@ import java.util.List;
 public class AbilityEdition extends EditionInventory {
 	private final String configKey;
 
-	private RegisteredSkill ability;
+	private SkillHandler<?> ability;
 
 	private static final DecimalFormat MODIFIER_FORMAT = new DecimalFormat("0.###");
 	private static final int[] slots = { 23, 24, 25, 32, 33, 34, 41, 42, 43, 50, 51, 52 };
@@ -52,7 +52,7 @@ public class AbilityEdition extends EditionInventory {
 
 		String configString = getEditedSection().getString("ability." + configKey + ".type");
 		String format = configString == null ? "" : configString.toUpperCase().replace(" ", "_").replace("-", "_").replaceAll("[^A-Z_]", "");
-		ability = MMOItems.plugin.getSkills().hasSkill(format) ? MMOItems.plugin.getSkills().getSkill(format) : null;
+		ability = MythicLib.plugin.getSkills().getHandler(format);
 
 		ItemStack abilityItem = new ItemStack(Material.BLAZE_POWDER);
 		ItemMeta abilityItemMeta = abilityItem.getItemMeta();
@@ -111,7 +111,7 @@ public class AbilityEdition extends EditionInventory {
 
 		if (ability != null) {
 			ConfigurationSection section = getEditedSection().getConfigurationSection("ability." + configKey);
-			for (String modifier : ability.getHandler().getModifiers()) {
+			for (String modifier : ability.getModifiers()) {
 				final ItemStack modifierItem = new ItemStack(Material.GRAY_DYE);
 				ItemMeta modifierItemMeta = modifierItem.getItemMeta();
 				modifierItemMeta.setDisplayName(ChatColor.GREEN + UtilityMethods.caseOnWords(modifier.toLowerCase().replace("-", " ")));
@@ -123,12 +123,12 @@ public class AbilityEdition extends EditionInventory {
 				try {
 					modifierItemLore.add(ChatColor.GRAY + "Current Value: " + ChatColor.GOLD
 							+ (section.contains(modifier) ? new NumericStatFormula(section.get(modifier)).toString()
-									: MODIFIER_FORMAT.format(ability.getDefaultModifier(modifier))));
+									: MODIFIER_FORMAT.format(ability.getDefaultItemParameter(modifier))));
 				} catch (IllegalArgumentException exception) {
 					modifierItemLore.add(ChatColor.GRAY + "Could not read value. Using default");
 				}
 
-				modifierItemLore.add(ChatColor.GRAY + "Default Value: " + ChatColor.GOLD + MODIFIER_FORMAT.format(ability.getDefaultModifier(modifier)));
+				modifierItemLore.add(ChatColor.GRAY + "Default Value: " + ChatColor.GOLD + MODIFIER_FORMAT.format(ability.getDefaultItemParameter(modifier)));
 				modifierItemLore.add("");
 				modifierItemLore.add(ChatColor.YELLOW + AltChar.listDash + " Click to change this value.");
 				modifierItemLore.add(ChatColor.YELLOW + AltChar.listDash + " Right click to reset.");

@@ -70,9 +70,6 @@ public class MythicMobsCompatibility implements Listener {
     @EventHandler(priority = EventPriority.HIGH)
     public void a(MythicReloadedEvent event) {
 
-        // Update skills
-        MMOItems.plugin.getSkills().initialize(true);
-
         // Update faction stats
         reloadFactionStats();
 

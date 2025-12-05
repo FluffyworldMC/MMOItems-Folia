@@ -70,7 +70,6 @@ public class MMOItems extends MMOPlugin {
     private final CraftingManager stationRecipeManager = new CraftingManager();
     private final LoreFormatManager loreManager = new LoreFormatManager();
     private final TemplateManager templateManager = new TemplateManager();
-    private final SkillManager skillManager = new SkillManager();
     private final RecipeManager recipeManager = new RecipeManager();
     private final TypeManager typeManager = new TypeManager();
     private final ItemManager itemManager = new ItemManager();
@@ -152,8 +151,6 @@ public class MMOItems extends MMOPlugin {
         RecipeTypeListGUI.registerNativeRecipes();
 
         typeManager.postload();
-
-        skillManager.initialize(false);
 
         playerDataManager.setupDatabase(new YAMLDatabaseImpl());
 
@@ -421,8 +418,9 @@ public class MMOItems extends MMOPlugin {
         return dropTableManager;
     }
 
+    @Deprecated
     public SkillManager getSkills() {
-        return skillManager;
+        return SkillManager.getInstance();
     }
 
     public BlockManager getCustomBlocks() {

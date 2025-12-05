@@ -1,13 +1,14 @@
 package net.Indyuce.mmoitems.api;
 
+import io.lumine.mythic.lib.MythicLib;
 import io.lumine.mythic.lib.api.player.EquipmentSlot;
 import io.lumine.mythic.lib.api.player.MMOPlayerData;
 import io.lumine.mythic.lib.damage.AttackMetadata;
 import io.lumine.mythic.lib.player.PlayerMetadata;
 import io.lumine.mythic.lib.skill.SkillMetadata;
+import io.lumine.mythic.lib.skill.handler.SkillHandler;
 import io.lumine.mythic.lib.skill.result.SkillResult;
 import io.lumine.mythic.lib.skill.trigger.TriggerType;
-import net.Indyuce.mmoitems.MMOItems;
 import net.Indyuce.mmoitems.api.player.PlayerData;
 import net.Indyuce.mmoitems.api.player.RPGPlayer;
 import net.Indyuce.mmoitems.skill.RegisteredSkill;
@@ -42,15 +43,28 @@ public class MMOItemsAPI {
      *
      * @param skill Skill to register
      */
+    @Deprecated
     public void registerSkill(RegisteredSkill skill) {
-        MMOItems.plugin.getSkills().registerSkill(skill);
+        MythicLib.plugin.getSkills().registerSkillHandler(skill.getHandler());
     }
 
     /**
      * @return Skill with the specified identifier like 'FIREBOLT'
      */
+    @NotNull
+    public SkillHandler<?> getSkill(String id) {
+        return Objects.requireNonNull(MythicLib.plugin.getSkills().getHandler(id), "Could not find skill with ID '" + id + "'");
+    }
+
+    /**
+     * @return Skill with the specified identifier like 'FIREBOLT'
+     * @see #getSkill(String)
+     * @deprecated
+     */
+    @NotNull
+    @Deprecated
     public RegisteredSkill getSkillById(String id) {
-        return Objects.requireNonNull(MMOItems.plugin.getSkills().getSkill(id), "Could not find skill with ID '" + id + "'");
+        return new RegisteredSkill(getSkill(id));
     }
 
     public PlayerData getPlayerData(Player player) {
@@ -59,6 +73,15 @@ public class MMOItemsAPI {
 
     public RPGPlayer getRPGInfo(Player player) {
         return PlayerData.get(player).getRPG();
+    }
+
+    /**
+     * @see #castSkill(Player, SkillHandler, Map, LivingEntity, AttackMetadata)
+     * @deprecated
+     */
+    @Deprecated
+    public SkillResult castSkill(Player player, RegisteredSkill skill, @NotNull Map<String, Double> modifiers, @Nullable LivingEntity target, @Nullable AttackMetadata attackMeta) {
+        return castSkill(player, skill.getHandler(), modifiers, target, attackMeta);
     }
 
     /**
@@ -76,7 +99,7 @@ public class MMOItemsAPI {
      *                   This parameter is useless for trigger types like RIGHT_CLICK or SNEAK which aren't
      * @return Result of cast skill
      */
-    public SkillResult castSkill(Player player, RegisteredSkill skill, @NotNull Map<String, Double> modifiers, @Nullable LivingEntity target, @Nullable AttackMetadata attackMeta) {
+    public SkillResult castSkill(Player player, SkillHandler<?> skill, @NotNull Map<String, Double> modifiers, @Nullable LivingEntity target, @Nullable AttackMetadata attackMeta) {
         AbilityData castable = new AbilityData(skill, TriggerType.CAST);
         modifiers.forEach(castable::setModifier);
 
