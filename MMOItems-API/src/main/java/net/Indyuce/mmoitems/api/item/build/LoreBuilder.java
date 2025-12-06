@@ -2,8 +2,8 @@ package net.Indyuce.mmoitems.api.item.build;
 
 import com.google.common.collect.Lists;
 import io.lumine.mythic.lib.MythicLib;
+import io.lumine.mythic.lib.script.util.expression.numeric.NumericExpression;
 import io.lumine.mythic.lib.util.annotation.BackwardsCompatibility;
-import io.lumine.mythic.lib.util.formula.NumericalExpression;
 import net.Indyuce.mmoitems.MMOItems;
 import net.Indyuce.mmoitems.api.ItemTier;
 import net.Indyuce.mmoitems.tooltip.TooltipTexture;
@@ -318,7 +318,7 @@ public class LoreBuilder extends Buildable<List<String>> {
     @BackwardsCompatibility(version = "unspecified")
     private String evaluateMathFormula(String formula) {
         try {
-            return String.valueOf(NumericalExpression.eval(formula));
+            return String.valueOf(NumericExpression.eval(formula));
         } catch (Throwable throwable) {
             return "<ParsingError>";
         }
