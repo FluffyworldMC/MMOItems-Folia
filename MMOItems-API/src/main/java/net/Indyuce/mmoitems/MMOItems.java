@@ -427,11 +427,6 @@ public class MMOItems extends MMOPlugin {
         return blockManager;
     }
 
-    @Override
-    public @NotNull SynchronizedDataManager<?, ?> getRawPlayerDataManager() {
-        return this.playerDataManager;
-    }
-
     public WorldGenManager getWorldGen() {
         return worldGenManager;
     }

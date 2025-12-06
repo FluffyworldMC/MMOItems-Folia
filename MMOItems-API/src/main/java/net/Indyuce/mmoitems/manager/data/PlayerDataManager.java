@@ -20,7 +20,7 @@ public class PlayerDataManager extends SynchronizedDataManager<PlayerData, Defau
 
     @Override
     public Object newProfileDataModule() {
-        return new DefaultProfileDataModule(getOwningPlugin());
+        return new DefaultProfileDataModule(this);
     }
 
     @Override
