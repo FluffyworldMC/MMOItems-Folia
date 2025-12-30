@@ -81,6 +81,27 @@ public class StatManager {
         loadCustomStats();
     }
 
+    @BackwardsCompatibility(version = "6.10-SNAPSHOT")
+    public void fixLegacyCustomStatIds() {
+        final var configFile = new ConfigFile(MMOItems.plugin, "custom-stats");
+        final var config = configFile.getConfig();
+        final var legacySection = config.getConfigurationSection("custom-stats");
+        for (var key : legacySection.getKeys(false)) {
+            var obj = legacySection.get(key);
+            if (obj instanceof ConfigurationSection) {
+                final String name = ((ConfigurationSection) obj).getString("name", key);
+                final String legacyStatId = String.format("custom_%s", name.replace(" ", "_")).toUpperCase();
+                config.set(legacyStatId, obj);
+            }
+            // Syntax error, skip, user has to deal with it manually
+            else {
+                config.set("CUSTOM_" + key.toUpperCase(), obj);
+            }
+        }
+        config.set("custom-stats", null);
+        configFile.save();
+    }
+
     // TODO refactor with stat categories
     public void reload(boolean cleanFirst) {
 
@@ -108,10 +129,15 @@ public class StatManager {
      */
     private void loadCustomStats() {
         ConfigManager.DefaultFile.CUSTOM_STATS.checkFile();
-        ConfigFile config = new ConfigFile("custom-stats");
-        ConfigurationSection section = config.getConfig().getConfigurationSection("custom-stats");
-        Validate.notNull(section, "Custom stats section is null");
-        section.getKeys(true).stream().filter(section::isConfigurationSection).map(section::getConfigurationSection).filter(Objects::nonNull).forEach(this::registerCustomStat);
+        final var config = new ConfigFile("custom-stats").getConfig();
+        for (var key : config.getKeys(false))
+            try {
+                var configSection = config.getConfigurationSection(key);
+                Validate.notNull(configSection, "Custom stat section " + key + " is null");
+                registerCustomStat(configSection);
+            } catch (Exception exception) {
+                MMOItems.plugin.getLogger().log(Level.WARNING, "Could not load custom stat '" + key + "': " + exception.getMessage());
+            }
     }
 
     /**
@@ -258,6 +284,7 @@ public class StatManager {
     private void registerCustomStat(@NotNull ConfigurationSection section) {
         final String name = section.getString("name");
         final String type = section.getString("type");
+        final String statId = section.getName();
 
         Validate.notNull(section, "Cannot register a custom stat from a null section");
         Validate.notNull(name, "Cannot register a custom stat without a name");
@@ -280,8 +307,6 @@ public class StatManager {
             default:
                 throw new RuntimeException("Cannot register a custom stat of type " + type);
         }
-
-        final String statId = String.format("custom_%s", name.replace(" ", "_")).toUpperCase();
 
         // Lore
         String[] lore = new String[0];

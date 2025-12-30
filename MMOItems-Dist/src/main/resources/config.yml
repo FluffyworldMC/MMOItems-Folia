@@ -1,5 +1,6 @@
-# DO NOT TOUCH
-config-version: 8
+# !! DO NOT TOUCH !!
+# Editing this will severely mess with all of your plugin config files.
+config-version: 9
 
 # Notifies players with the 'mmoitems.update-notify' perm node when
 # they join the server if a new update is available for download.
