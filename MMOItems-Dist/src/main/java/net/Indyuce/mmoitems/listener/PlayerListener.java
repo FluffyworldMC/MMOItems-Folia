@@ -18,6 +18,7 @@ import net.Indyuce.mmoitems.api.player.PlayerData;
 import net.Indyuce.mmoitems.api.util.DeathDowngrading;
 import net.Indyuce.mmoitems.stat.data.PotionEffectData;
 import net.Indyuce.mmoitems.util.MMOUtils;
+import org.bukkit.Bukkit;
 import org.bukkit.Material;
 import org.bukkit.entity.LivingEntity;
 import org.bukkit.entity.Player;
@@ -30,7 +31,6 @@ import org.bukkit.event.entity.ProjectileLaunchEvent;
 import org.bukkit.event.player.PlayerRespawnEvent;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.potion.PotionEffectType;
-import org.bukkit.scheduler.BukkitRunnable;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
@@ -46,12 +46,25 @@ public class PlayerListener implements Listener {
     public void onDeathForUpgradeLoss(@NotNull PlayerDeathEvent event) {
 
         // Supports NPCs
-        final PlayerData playerData = PlayerData.getOrNull(event.getEntity());
+        final var playerData = PlayerData.getOrNull(event.getEntity());
         if (playerData == null) return;
 
-        // See description of DelayedDeathDowngrade child class for full explanation
-        final Player player = event.getEntity();
-        new DelayedDeathDowngrade(playerData, player).runTaskLater(MMOItems.plugin, 3L);
+        /*
+         * Some plugins like to interfere with dropping items when the
+         * player dies, or whatever of that sort.
+         * <p>
+         * MMOItems would hate to dupe items because of this, as such, we wait
+         * 3 ticks for those plugins to reasonably complete their operations and
+         * then downgrade the items the player still has equipped.
+         * <p>
+         * If a plugin removes items in this time, they will be completely excluded
+         * and no dupes will be caused, and if a plugin adds items, they will be
+         * included and downgraded. I think that's reasonable behaviour.
+         */
+        Bukkit.getScheduler().runTaskLater(MMOItems.plugin, () -> {
+            if (!playerData.isOnline()) return;
+            DeathDowngrading.playerDeathDowngrade(playerData, event.getEntity());
+        }, 3L);
     }
 
     /**
@@ -145,37 +158,5 @@ public class PlayerListener implements Listener {
         if (proj.getSourceItem().hasTag("MMOITEMS_ARROW_POTION_EFFECTS"))
             for (ArrowPotionEffectArrayItem entry : MythicLib.plugin.getJson().parse(proj.getSourceItem().getString("MMOITEMS_ARROW_POTION_EFFECTS"), ArrowPotionEffectArrayItem[].class))
                 target.addPotionEffect(new PotionEffectData(PotionEffectType.getByName(entry.type), entry.duration, entry.level).toEffect());
-    }
-
-    /**
-     * Some plugins like to interfere with dropping items when the
-     * player dies, or whatever of that sort.
-     * <p>
-     * MMOItems would hate to dupe items because of this, as such, we wait
-     * 3 ticks for those plugins to reasonably complete their operations and
-     * then downgrade the items the player still has equipped.
-     * <p>
-     * If a plugin removes items in this time, they will be completely excluded
-     * and no dupes will be caused, and if a plugin adds items, they will be
-     * included and downgraded. I think that's reasonable behaviour.
-     *
-     * @author Gunging
-     */
-    private static class DelayedDeathDowngrade extends BukkitRunnable {
-
-        final PlayerData playerData;
-        final Player player;
-
-        DelayedDeathDowngrade(@NotNull PlayerData playerData, @NotNull Player player) {
-            this.player = player;
-            this.playerData = playerData;
-        }
-
-        @Override
-        public void run() {
-
-            // Downgrade player's inventory
-            DeathDowngrading.playerDeathDowngrade(playerData, player);
-        }
     }
 }

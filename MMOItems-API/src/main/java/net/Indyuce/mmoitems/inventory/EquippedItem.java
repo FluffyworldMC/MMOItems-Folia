@@ -118,7 +118,8 @@ public class EquippedItem extends io.lumine.mythic.lib.player.inventory.Equipped
     }
 
     public void setItem(ItemStack item) {
-        throw new RuntimeException("TODO");
+        // Assume item type has not changed since
+        this.item.getItem().setItemMeta(item.getItemMeta());
     }
 
     @Override
