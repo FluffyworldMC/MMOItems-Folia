@@ -8,7 +8,6 @@ import io.lumine.mythic.lib.skill.Skill;
 import io.lumine.mythic.lib.skill.SkillMetadata;
 import io.lumine.mythic.lib.skill.handler.SkillHandler;
 import io.lumine.mythic.lib.skill.trigger.TriggerType;
-import io.lumine.mythic.lib.util.lang3.Validate;
 import net.Indyuce.mmoitems.MMOItems;
 import net.Indyuce.mmoitems.api.player.PlayerData;
 import net.Indyuce.mmoitems.api.player.RPGPlayer;
@@ -32,15 +31,15 @@ import java.util.Set;
  * of the {@link Skill} interface for MMOItems.
  */
 public class AbilityData extends Skill {
-    private final SkillHandler<?> ability;
     private final TriggerType triggerType;
     private final boolean hide;
     @NotNull
     private final Map<String, Double> modifiers = new HashMap<>();
 
     public AbilityData(@NotNull JsonObject object) {
+        super(MythicLib.plugin.getSkills().getHandler(object.get("Id").getAsString()));
+
         triggerType = MMOUtils.backwardsCompatibleTriggerType(object.get("CastMode").getAsString());
-        ability = MythicLib.plugin.getSkills().getHandler(object.get("Id").getAsString());
         hide = object.has("Hide") && object.get("Hide").getAsBoolean();
 
         JsonObject modifiers = object.getAsJsonObject("Modifiers");
@@ -48,14 +47,13 @@ public class AbilityData extends Skill {
     }
 
     public AbilityData(@NotNull ConfigurationSection config) {
-        Validate.isTrue(config.contains("type"), "Ability is missing type");
+        super(MythicLib.plugin.getSkills().getHandler(UtilityMethods.enumName(Objects.requireNonNull(config.getString("type"), "Ability is missing type"))));
 
         triggerType = MMOUtils.backwardsCompatibleTriggerType(UtilityMethods.enumName(Objects.requireNonNull(config.getString("mode"), "Ability is missing mode")));
-        ability = MythicLib.plugin.getSkills().getHandlerOrThrow(UtilityMethods.enumName(config.getString("type")));
         hide = config.getBoolean("hide");
 
         for (String key : config.getKeys(false))
-            if (!key.equalsIgnoreCase("mode") && !key.equalsIgnoreCase("type") && ability.getModifiers().contains(key))
+            if (!key.equalsIgnoreCase("mode") && !key.equalsIgnoreCase("type") && this.handler.getModifiers().contains(key))
                 modifiers.put(key, config.getDouble(key));
     }
 
@@ -73,16 +71,16 @@ public class AbilityData extends Skill {
         this(ability.getHandler(), triggerType, hide);
     }
 
-
     public AbilityData(SkillHandler<?> ability, TriggerType triggerType, boolean hide) {
+        super(ability);
+
         this.triggerType = triggerType;
-        this.ability = ability;
         this.hide = hide;
     }
 
     @Deprecated
     public RegisteredSkill getAbility() {
-        return new RegisteredSkill(this.ability);
+        return new RegisteredSkill(this.handler);
     }
 
     @Override
@@ -164,18 +162,13 @@ public class AbilityData extends Skill {
     }
 
     @Override
-    public SkillHandler<?> getHandler() {
-        return ability;
-    }
-
-    @Override
     public double getParameter(String path) {
-        return modifiers.getOrDefault(path, ability.getDefaultItemParameter(path));
+        return modifiers.getOrDefault(path, handler.getDefaultItemParameter(path));
     }
 
     public JsonObject toJson() {
         JsonObject object = new JsonObject();
-        object.addProperty("Id", ability.getId());
+        object.addProperty("Id", handler.getId());
         object.addProperty("CastMode", getTrigger().name());
         object.addProperty("Hide", this.hide);
 
@@ -191,13 +184,13 @@ public class AbilityData extends Skill {
         if (this == o) return true;
         if (o == null || getClass() != o.getClass()) return false;
         AbilityData that = (AbilityData) o;
-        return ability.equals(that.ability) && getTrigger().equals(that.getTrigger()) && hide == that.hide && modifiers.equals(that.modifiers);
+        return handler.equals(that.handler) && getTrigger().equals(that.getTrigger()) && hide == that.hide && modifiers.equals(that.modifiers);
     }
 
     @Override
     public String toString() {
         return "AbilityData{" +
-                "ability=" + ability +
+                "ability=" + handler +
                 ", triggerType=" + triggerType +
                 ", modifiers=" + modifiers +
                 ", hide=" + hide +
@@ -206,6 +199,6 @@ public class AbilityData extends Skill {
 
     @Override
     public int hashCode() {
-        return Objects.hash(ability, triggerType, hide, modifiers);
+        return Objects.hash(handler, triggerType, hide, modifiers);
     }
 }
