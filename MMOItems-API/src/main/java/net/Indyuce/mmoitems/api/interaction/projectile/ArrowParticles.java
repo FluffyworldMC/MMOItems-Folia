@@ -13,7 +13,7 @@ public class ArrowParticles extends BukkitRunnable {
 
     public ArrowParticles(AbstractArrow arrow, NBTItem item) {
         this.arrow = arrow;
-        this.particleInfo = new ParticleInformation(JsonParser.parseString(item.getString("MMOITEMS_ARROW_PARTICLES")).getAsJsonObject());
+        this.particleInfo = ParticleInformation.fromJson(JsonParser.parseString(item.getString("MMOITEMS_ARROW_PARTICLES")).getAsJsonObject());
 
         runTaskTimer(MMOItems.plugin, 0, 1);
     }

@@ -4,11 +4,11 @@ import io.lumine.mythic.lib.gson.JsonObject;
 import io.lumine.mythic.lib.player.particle.ParticleEffect;
 import io.lumine.mythic.lib.player.particle.ParticleEffectType;
 import io.lumine.mythic.lib.player.particle.ParticleInformation;
+import io.lumine.mythic.lib.util.lang3.Validate;
 import net.Indyuce.mmoitems.api.item.build.MMOItemBuilder;
 import net.Indyuce.mmoitems.stat.data.random.RandomStatData;
 import net.Indyuce.mmoitems.stat.data.type.StatData;
 import net.Indyuce.mmoitems.util.MMOUtils;
-import io.lumine.mythic.lib.util.lang3.Validate;
 import org.bukkit.Color;
 import org.bukkit.Particle;
 import org.bukkit.configuration.ConfigurationSection;
@@ -86,8 +86,10 @@ public class ParticleData implements StatData, RandomStatData<ParticleData> {
     }
 
     private ParticleInformation toMythicLib() {
-        if (color != null) return new ParticleInformation(particle, 1, 0, 0, color, 1);
-        else return new ParticleInformation(particle);
+        // mehh code
+        if (color != null && particle.getDataType() == Particle.DustOptions.class)
+            return new ParticleInformation(particle, 1, 0, 0, new Particle.DustOptions(color, 1));
+        else return ParticleInformation.of(particle);
     }
 
     @NotNull
