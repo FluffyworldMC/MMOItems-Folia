@@ -44,7 +44,6 @@ import net.Indyuce.mmoitems.manager.data.PlayerDataManager;
 import net.Indyuce.mmoitems.manager.data.YAMLDatabaseImpl;
 import net.Indyuce.mmoitems.server.ServerAdapter;
 import net.Indyuce.mmoitems.server.SpigotServerAdapter;
-import net.Indyuce.mmoitems.util.ConfigVersioner;
 import net.Indyuce.mmoitems.util.PluginUtils;
 import org.bukkit.Bukkit;
 import org.bukkit.ChatColor;
@@ -123,9 +122,6 @@ public class MMOItems extends MMOPlugin {
 
         // Initialize default config files
         saveDefaultConfig();
-
-        // Apply config updates
-        ConfigVersioner.applyConfigVersioner(this, ConfigVersioner.CONFIG_UPDATES);
 
         configManager = new ConfigManager();
 

@@ -2,6 +2,7 @@ package net.Indyuce.mmoitems.manager;
 
 import io.lumine.mythic.lib.UtilityMethods;
 import io.lumine.mythic.lib.skill.trigger.TriggerType;
+import io.lumine.mythic.lib.util.config.ConfigVersioner;
 import io.lumine.mythic.lib.util.lang3.Validate;
 import net.Indyuce.mmoitems.MMOItems;
 import net.Indyuce.mmoitems.api.ConfigFile;
@@ -54,7 +55,12 @@ public class ConfigManager implements Reloadable {
     public List<Pattern> itemCommandWhitelist = List.of();
     private final Map<Material, Integer> defaultPickaxePower = new HashMap<>();
 
+    public static List<Runnable> CONFIG_UPDATES = ConfigVersioner.nops(8, MMOItems.plugin.getStats()::fixLegacyCustomStatIds);
+
     public ConfigManager() {
+
+        ConfigVersioner.applyConfigVersioner(MMOItems.plugin, CONFIG_UPDATES);
+
         mkdir("item");
         mkdir("language");
         mkdir("language/lore-formats");
