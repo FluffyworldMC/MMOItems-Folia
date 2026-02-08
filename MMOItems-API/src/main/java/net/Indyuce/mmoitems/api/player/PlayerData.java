@@ -3,11 +3,11 @@ package net.Indyuce.mmoitems.api.player;
 import io.lumine.mythic.lib.api.player.EquipmentSlot;
 import io.lumine.mythic.lib.api.player.MMOPlayerData;
 import io.lumine.mythic.lib.damage.AttackMetadata;
-import io.lumine.mythic.lib.data.SaveReason;
 import io.lumine.mythic.lib.data.SynchronizedDataHolder;
 import io.lumine.mythic.lib.player.PlayerMetadata;
 import io.lumine.mythic.lib.player.permission.PermissionModifier;
 import io.lumine.mythic.lib.player.potion.PermanentPotionEffect;
+import io.lumine.mythic.lib.profile.SessionUpdateReason;
 import io.lumine.mythic.lib.skill.SkillMetadata;
 import io.lumine.mythic.lib.version.VPotionEffectType;
 import net.Indyuce.mmoitems.MMOItems;
@@ -63,10 +63,10 @@ public class PlayerData extends SynchronizedDataHolder {
     }
 
     @Override
-    public void onSaved(@NotNull SaveReason reason) {
+    public void onSaved(@NotNull SessionUpdateReason reason) {
         super.onSaved(reason);
 
-        if (reason == SaveReason.AUTOSAVE) return;
+        if (reason == SessionUpdateReason.AUTOSAVE) return;
 
         // Remove modifiers when saving player data
         // Profile data should be saved by now
