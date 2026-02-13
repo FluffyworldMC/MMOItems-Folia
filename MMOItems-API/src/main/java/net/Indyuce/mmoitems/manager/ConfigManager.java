@@ -55,7 +55,7 @@ public class ConfigManager implements Reloadable {
     public List<Pattern> itemCommandWhitelist = List.of();
     private final Map<Material, Integer> defaultPickaxePower = new HashMap<>();
 
-    public static List<Runnable> CONFIG_UPDATES = ConfigVersioner.nops(8, MMOItems.plugin.getStats()::fixLegacyCustomStatIds);
+    private static final List<Runnable> CONFIG_UPDATES = ConfigVersioner.nops(8, MMOItems.plugin.getStats()::fixLegacyCustomStatIds);
 
     public ConfigManager() {
 
