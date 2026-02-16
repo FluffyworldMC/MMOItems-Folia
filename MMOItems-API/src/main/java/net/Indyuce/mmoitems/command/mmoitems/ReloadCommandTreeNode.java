@@ -5,6 +5,7 @@ import io.lumine.mythic.lib.command.CommandTreeExplorer;
 import io.lumine.mythic.lib.command.CommandTreeNode;
 import net.Indyuce.mmoitems.MMOItems;
 import net.Indyuce.mmoitems.api.event.MMOItemsReloadEvent;
+import net.Indyuce.mmoitems.api.player.PlayerData;
 import net.Indyuce.mmoitems.api.util.MMOItemReforger;
 import org.bukkit.Bukkit;
 import org.bukkit.ChatColor;
@@ -82,6 +83,8 @@ public class ReloadCommandTreeNode extends CommandTreeNode {
 
         // This one is not implementing Reloadable
         MMOItemReforger.reload();
+
+        PlayerData.getLoaded().forEach(PlayerData::reload);
     }
 
     public void reloadRecipes(CommandSender sender) {
@@ -101,5 +104,7 @@ public class ReloadCommandTreeNode extends CommandTreeNode {
                 + MMOItems.plugin.getCrafting().getStations().size() + ChatColor.GRAY + " Crafting Stations");
         sender.sendMessage(MMOItems.plugin.getPrefix() + "- " + ChatColor.RED
                 + MMOItems.plugin.getCrafting().countRecipes() + ChatColor.GRAY + " Recipes");
+
+        PlayerData.getLoaded().forEach(PlayerData::reload);
     }
 }

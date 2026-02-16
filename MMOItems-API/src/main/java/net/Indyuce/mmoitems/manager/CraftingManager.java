@@ -26,9 +26,9 @@ import net.Indyuce.mmoitems.api.crafting.output.MMOItemRecipeOutput;
 import net.Indyuce.mmoitems.api.crafting.output.RecipeOutput;
 import net.Indyuce.mmoitems.api.crafting.output.VanillaRecipeOutput;
 import net.Indyuce.mmoitems.api.crafting.trigger.*;
-import org.bukkit.Bukkit;
 import org.bukkit.configuration.ConfigurationSection;
 import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
 
 import java.util.*;
 import java.util.function.Function;
@@ -167,6 +167,7 @@ public class CraftingManager implements Reloadable {
         return stations.values();
     }
 
+    @Nullable
     public CraftingStation getStation(String id) {
         return stations.get(id);
     }

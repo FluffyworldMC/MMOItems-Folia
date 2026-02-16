@@ -62,6 +62,10 @@ public class PlayerData extends SynchronizedDataHolder {
         });
     }
 
+    public void reload() {
+        this.craftingStatus.flush();
+    }
+
     @Override
     public void onSaved(@NotNull SessionUpdateReason reason) {
         super.onSaved(reason);
@@ -138,6 +142,31 @@ public class PlayerData extends SynchronizedDataHolder {
         getMMOPlayerData().getCooldownMap().applyCooldown(type.name(), value);
     }
 
+    public enum CooldownType {
+
+        /**
+         * Elemental attacks cooldown
+         */
+        ELEMENTAL_ATTACK,
+
+        /**
+         * Special attacks like staffs or gauntlets right clicks
+         */
+        SPECIAL_ATTACK,
+
+        /**
+         * Bouncing Crack calls block breaking events which can
+         * trigger Bouncing Crack again and crash the game. A
+         * cooldown is therefore required. Bouncing Crack max
+         * duration is 10 ticks so a 1s cooldown is perfect
+         *
+         * @see Tool#miningEffects(Block)
+         */
+        BOUNCING_CRACK
+    }
+
+    //region Static methods
+
     @NotNull
     public static PlayerData get(@NotNull MMOPlayerData playerData) {
         return get(playerData.getPlayer());
@@ -162,7 +191,12 @@ public class PlayerData extends SynchronizedDataHolder {
         return MMOItems.plugin.getPlayerDataManager().get(uuid);
     }
 
-    public enum CooldownType {
+    @NotNull
+    public static Collection<PlayerData> getLoaded() {
+        return MMOItems.plugin.getPlayerDataManager().getLoaded();
+    }
+
+    //endregion
 
         /**
          * Elemental attacks cooldown
@@ -184,6 +218,8 @@ public class PlayerData extends SynchronizedDataHolder {
          */
         BOUNCING_CRACK
     }
+
+    //endregion
 
     //region Deprecated
 
@@ -237,12 +273,6 @@ public class PlayerData extends SynchronizedDataHolder {
     @Deprecated
     public boolean areHandsFull() {
         return isEncumbered();
-    }
-
-    @Deprecated
-    @NotNull
-    public static Collection<PlayerData> getLoaded() {
-        return MMOItems.plugin.getPlayerDataManager().getLoaded();
     }
 
     /**

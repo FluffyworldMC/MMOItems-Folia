@@ -18,7 +18,6 @@ public class YAMLDatabaseImpl extends YAMLFlatDatabase<PlayerData, DefaultOfflin
 
     @Override
     public void saveInSection(PlayerData playerData, ConfigurationSection config) {
-        //config.set("permissions-from-items", new ArrayList<>(playerData.getInventory().getPermissions()));
         config.createSection("crafting-queue");
         playerData.getCrafting().saveToYaml(config.getConfigurationSection("crafting-queue"));
     }
@@ -29,6 +28,8 @@ public class YAMLDatabaseImpl extends YAMLFlatDatabase<PlayerData, DefaultOfflin
         if (config.contains("crafting-queue"))
             playerData.getCrafting().loadFromYaml(config.getConfigurationSection("crafting-queue"));
 
+        // [Backwards compatibility] No longer needs to be saved to YML
+        // Now uses MythicLib permission attachments
         if (MMOItems.plugin.hasPermissions() && config.contains("permissions-from-items")) {
             final Permission perms = MMOItems.plugin.getVault().getPermissions();
             config.getStringList("permissions-from-items").forEach(perm -> {

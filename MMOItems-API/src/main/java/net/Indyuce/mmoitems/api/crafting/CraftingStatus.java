@@ -1,11 +1,14 @@
 package net.Indyuce.mmoitems.api.crafting;
 
+import io.lumine.mythic.lib.gson.JsonArray;
+import io.lumine.mythic.lib.gson.JsonElement;
+import io.lumine.mythic.lib.gson.JsonObject;
+import io.lumine.mythic.lib.util.Lazy;
 import io.lumine.mythic.lib.util.annotation.BackwardsCompatibility;
 import io.lumine.mythic.lib.util.lang3.Validate;
 import net.Indyuce.mmoitems.MMOItems;
 import net.Indyuce.mmoitems.api.crafting.CraftingStatus.CraftingQueue.QueueItem;
 import net.Indyuce.mmoitems.api.crafting.recipe.CraftingRecipe;
-import net.Indyuce.mmoitems.api.crafting.recipe.Recipe;
 import net.Indyuce.mmoitems.api.player.PlayerData;
 import org.bukkit.configuration.ConfigurationSection;
 import org.jetbrains.annotations.NotNull;
@@ -31,20 +34,42 @@ public class CraftingStatus {
         return queues.computeIfAbsent(station, CraftingQueue::new);
     }
 
+    public void flush() {
+        this.queues.values().forEach(CraftingQueue::flush);
+    }
+
     public static class CraftingQueue {
-        private final String station;
+
+        /**
+         * Using a lazy to avoid ghost references to outdated
+         * crafting stations after using /mi reload
+         */
+        private final Lazy<CraftingStation> station;
+
+        private final String stationId;
         private final List<QueueItem> crafts = new ArrayList<>();
 
         public CraftingQueue(CraftingStation station) {
-            this.station = station.getId();
+            this.station = Lazy.persistent(() -> {
+                final var found = MMOItems.plugin.getCrafting().getStation(station.getId());
+                Validate.notNull(found, "Could not find crafting station with ID '" + station.getId() + "'");
+                return found;
+            });
+            this.stationId = station.getId();
         }
 
+        @NotNull
         public List<QueueItem> getCrafts() {
             return crafts;
         }
 
-        public boolean isFull(CraftingStation station) {
+        public boolean isFull(@NotNull CraftingStation station) {
             return crafts.size() >= station.getMaxQueueSize();
+        }
+
+        public void flush() {
+            this.station.flush();
+            this.crafts.forEach(QueueItem::flush);
         }
 
         public void remove(QueueItem item) {
@@ -59,14 +84,14 @@ public class CraftingStatus {
         }
 
         @Nullable
-        public QueueItem getCraft(UUID uuid) {
+        public QueueItem getCraft(@NotNull UUID uniqueId) {
             for (QueueItem craft : crafts)
-                if (craft.getUniqueId().equals(uuid))
+                if (craft.getUniqueId().equals(uniqueId))
                     return craft;
             return null;
         }
 
-        public void add(CraftingRecipe recipe) {
+        public void add(@NotNull CraftingRecipe recipe) {
             final long highestCompletion = CraftingQueue.this.crafts.isEmpty() ? System.currentTimeMillis() :
                     Math.max(System.currentTimeMillis(), CraftingQueue.this.crafts.get(CraftingQueue.this.crafts.size() - 1).completion);
             final long itemCompletion = highestCompletion + recipe.getCraftingTime();
