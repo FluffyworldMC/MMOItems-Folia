@@ -27,6 +27,7 @@ public class MMOItemsCommandTreeRoot extends CommandTreeRoot {
         addChild(new UpdateCommandTreeNode(this));
         addChild(new DebugCommandTreeNode(this));
         addChild(new ReloadCommandTreeNode(this));
+        addChild(new ExportDataCommandTreeNode(this));
         addChild(new StationsCommandTreeNode(this));
         addChild(new AllItemsCommandTreeNode(this));
         addChild(new ListCommandTreeNode(this));

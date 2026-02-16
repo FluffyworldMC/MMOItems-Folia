@@ -96,20 +96,68 @@ public class CraftingStatus {
                     Math.max(System.currentTimeMillis(), CraftingQueue.this.crafts.get(CraftingQueue.this.crafts.size() - 1).completion);
             final long itemCompletion = highestCompletion + recipe.getCraftingTime();
 
-            add(recipe, System.currentTimeMillis(), itemCompletion);
+            crafts.add(new QueueItem(recipe, System.currentTimeMillis(), itemCompletion));
         }
 
-        private void add(CraftingRecipe recipe, long start, long completion) {
-            crafts.add(new QueueItem(recipe, start, completion));
-        }
-
+        @NotNull
         public CraftingStation getStation() {
-            return MMOItems.plugin.getCrafting().getStation(station);
+            return this.station.get();
+        }
+
+        @NotNull
+        public JsonElement toJson() {
+            final var array = new JsonArray();
+            for (QueueItem craft : crafts) array.add(craft.toJson());
+            return array;
+        }
+
+        public void loadFromYml(@NotNull ConfigurationSection config) {
+
+            @BackwardsCompatibility(version = "6.10") final Optional<String> legacyOpt = config.getConfigurationSection(stationId).getKeys(false).stream().findFirst();
+            final boolean legacyLoading = legacyOpt.isPresent() && config.contains(stationId + "." + legacyOpt.get() + ".delay");
+
+            for (String recipeConfigId : config.getConfigurationSection(stationId).getKeys(false)) {
+                String recipeId = config.getString(stationId + "." + recipeConfigId + ".recipe", "none");
+
+                // Backwards compatibility config loading for MI <6.10
+                if (legacyLoading) {
+                    final long started = config.getLong(stationId + "." + recipeConfigId + ".started");
+                    final long delay = config.getLong(stationId + "." + recipeConfigId + ".delay");
+
+                    this.crafts.add(new QueueItem(recipeId,
+                            started,
+                            started + delay));
+                    continue;
+                }
+
+                this.crafts.add(new QueueItem(recipeId,
+                        config.getLong(stationId + "." + recipeConfigId + ".start"),
+                        config.getLong(stationId + "." + recipeConfigId + ".completion")
+                ));
+            }
+        }
+
+        public void loadFromJson(@NotNull JsonArray array) {
+            for (var entry : array) {
+                var obj = entry.getAsJsonObject();
+                var recipeId = obj.get("Recipe").getAsString();
+                var start = obj.get("Start").getAsLong();
+                var completion = obj.get("Completion").getAsLong();
+
+                this.crafts.add(new QueueItem(recipeId, start, completion));
+            }
         }
 
         public class QueueItem {
-            private final String recipe;
-            private final UUID uuid = UUID.randomUUID();
+
+            /**
+             * /mi reload stations force MI to save the recipe
+             * IDs instead of a direct reference to the crafting recipe
+             */
+            private final Lazy<CraftingRecipe> recipe;
+
+            private final String recipeId;
+            private final UUID uniqueId = UUID.randomUUID();
             private final long start;
 
             /**
@@ -121,21 +169,26 @@ public class CraftingStatus {
             private long completion;
 
             public QueueItem(@NotNull CraftingRecipe recipe, long start, long completion) {
-                this.recipe = recipe.getId();
+                this(recipe.getId(), start, completion);
+            }
+
+            public QueueItem(@NotNull String recipeId, long start, long completion) {
+                this.recipe = Lazy.persistent(() -> {
+                    var recipeFound = CraftingQueue.this.getStation().getRecipe(recipeId);
+                    Validate.isTrue(recipeFound instanceof CraftingRecipe, "Recipe '" + recipeId + "' is not a crafting recipe");
+                    return (CraftingRecipe) recipeFound;
+                });
+                this.recipeId = recipeId;
                 this.start = start;
                 this.completion = completion;
             }
 
             public UUID getUniqueId() {
-                return uuid;
+                return uniqueId;
             }
 
-            /**
-             * /mi reload stations force MI to save the recipe
-             * IDs instead of a direct reference to the crafting recipe
-             */
             public CraftingRecipe getRecipe() {
-                return (CraftingRecipe) getStation().getRecipe(recipe);
+                return this.recipe.get();
             }
 
             public boolean isReady() {
@@ -154,78 +207,82 @@ public class CraftingStatus {
                 return Math.max(0, completion - System.currentTimeMillis());
             }
 
+            public void flush() {
+                this.recipe.flush();
+            }
+
+            public JsonElement toJson() {
+                var object = new JsonObject();
+                object.addProperty("Recipe", recipeId);
+                object.addProperty("Start", start);
+                object.addProperty("Completion", completion);
+                //object.addProperty("UniqueId", uuid.toString());
+                return object;
+            }
+
             @Override
             public boolean equals(Object o) {
                 if (this == o) return true;
                 if (o == null || getClass() != o.getClass()) return false;
                 QueueItem that = (QueueItem) o;
-                return Objects.equals(uuid, that.uuid);
+                return Objects.equals(uniqueId, that.uniqueId);
             }
 
             @Override
             public int hashCode() {
-                return Objects.hash(uuid);
+                return Objects.hash(uniqueId);
             }
         }
     }
 
+    //region JSON
+
+    public void loadFromJson(@NotNull JsonObject object) {
+        for (var entry : object.entrySet()) {
+            var station = MMOItems.plugin.getCrafting().getStation(entry.getKey());
+            if (station == null) {
+                MMOItems.plugin.getLogger().log(Level.SEVERE,
+                        "An error occurred while trying to load crafting station recipe data of '" + playerData.getMMOPlayerData().getPlayerName() + "': "
+                                + "could not find crafting station with ID '" + entry.getKey()
+                                + "', make sure you backup that player data file before the user logs off.");
+                continue;
+            }
+
+            var queueStatus = this.queues.computeIfAbsent(station, CraftingQueue::new);
+            queueStatus.loadFromJson(entry.getValue().getAsJsonArray());
+        }
+    }
+
+    @NotNull
+    public JsonElement toJson() {
+        var object = new JsonObject();
+
+        for (var entry : this.queues.entrySet())
+            object.add(entry.getKey().getId(), entry.getValue().toJson());
+
+        return object;
+    }
+
+    //endregion
+
     //region YAML
 
-    public void loadFromYaml(ConfigurationSection config) {
-        String playerName = playerData.getMMOPlayerData().getPlayerName();
-
-        for (String stationId : config.getKeys(false)) {
-            if (!MMOItems.plugin.getCrafting().hasStation(stationId)) {
+    public void loadFromYaml(@NotNull ConfigurationSection config) {
+        for (var stationId : config.getKeys(false)) {
+            var station = MMOItems.plugin.getCrafting().getStation(stationId);
+            if (station == null) {
                 MMOItems.plugin.getLogger().log(Level.SEVERE,
                         "An error occurred while trying to load crafting station recipe data of '" + playerData.getMMOPlayerData().getPlayerName() + "': "
                                 + "could not find crafting station with ID '" + stationId
                                 + "', make sure you backup that player data file before the user logs off.");
                 continue;
             }
-
-            CraftingStation station = MMOItems.plugin.getCrafting().getStation(stationId);
-            CraftingQueue queue = new CraftingQueue(station);
-            queues.put(station, queue);
-
-            @BackwardsCompatibility(version = "6.10") final Optional<String> legacyOpt = config.getConfigurationSection(stationId).getKeys(false).stream().findFirst();
-            final boolean legacyLoading = legacyOpt.isPresent() && config.contains(stationId + "." + legacyOpt.get() + ".delay");
-
-            for (String recipeConfigId : config.getConfigurationSection(stationId).getKeys(false)) {
-                String recipeId = config.getString(stationId + "." + recipeConfigId + ".recipe");
-                if (recipeId == null || !station.hasRecipe(recipeId)) {
-                    MMOItems.plugin.getLogger().log(Level.SEVERE,
-                            "An error occurred while trying to load crafting station recipe data of '" + playerName + "': "
-                                    + "could not find recipe with ID '" + recipeId
-                                    + "', make sure you backup that player data file before the user logs off.");
-                    continue;
-                }
-
-                Recipe recipe = station.getRecipe(recipeId);
-                if (!(recipe instanceof CraftingRecipe)) {
-                    MMOItems.plugin.getLogger().log(Level.SEVERE, "An error occurred while trying to load crafting station recipe data of '"
-                            + playerName + "': " + "recipe '" + recipe.getId() + "' is not a CRAFTING recipe.");
-                    continue;
-                }
-
-                // Backwards compatibility config loading for MI <6.10
-                if (legacyLoading) {
-                    final long started = config.getLong(stationId + "." + recipeConfigId + ".started");
-                    final long delay = config.getLong(stationId + "." + recipeConfigId + ".delay");
-
-                    queue.add((CraftingRecipe) recipe,
-                            started,
-                            started + delay);
-                    continue;
-                }
-
-                queue.add((CraftingRecipe) recipe,
-                        config.getLong(stationId + "." + recipeConfigId + ".start"),
-                        config.getLong(stationId + "." + recipeConfigId + ".completion"));
-            }
+            var queue = this.queues.computeIfAbsent(station, CraftingQueue::new);
+            queue.loadFromYml(config);
         }
     }
 
-    public void saveToYaml(ConfigurationSection config) {
+    public void saveToYaml(@NotNull ConfigurationSection config) {
         queues.forEach((station, queue) -> {
             for (QueueItem craft : queue.getCrafts()) {
                 config.set(station.getId() + ".recipe-" + craft.getUniqueId().toString() + ".recipe", craft.getRecipe().getId());

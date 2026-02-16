@@ -38,6 +38,25 @@ preferred-rpg-provider: MMOCORE
 # 10 ticks which corresponds to 2 inventory updates a second.
 inventory-update-delay: 10
 
+# MySQL Support
+mysql:
+  enabled: false
+  host: localhost
+  port: 3306
+  database: minecraft
+  user: mmolover
+  pass: ILoveTaner
+  maxPoolSize: 10
+  maxLifeTime: 300000
+  connectionTimeOut: 10000
+  leakDetectionThreshold: 150000
+  properties:
+    cachePrepStmts: true
+    prepStmtCacheSize: 250
+    prepStmtCacheSqlLimit: 2048
+
+  userdata-table-name: 'mmoitems_playerdata'
+
 # When generating an item, the item level
 # must match approximately the player level
 # otherwise the player cannot use items/get useless items.

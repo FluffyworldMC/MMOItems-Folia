@@ -41,6 +41,7 @@ import net.Indyuce.mmoitems.inventory.provided.OrnamentInventorySupplier;
 import net.Indyuce.mmoitems.inventory.provided.VanillaInventorySupplier;
 import net.Indyuce.mmoitems.manager.*;
 import net.Indyuce.mmoitems.manager.data.PlayerDataManager;
+import net.Indyuce.mmoitems.manager.data.SQLDatabaseImpl;
 import net.Indyuce.mmoitems.manager.data.YAMLDatabaseImpl;
 import net.Indyuce.mmoitems.server.ServerAdapter;
 import net.Indyuce.mmoitems.server.SpigotServerAdapter;
@@ -153,7 +154,8 @@ public class MMOItems extends MMOPlugin {
 
         typeManager.postload();
 
-        playerDataManager.setupDatabase(new YAMLDatabaseImpl());
+        // SQL/YML player data setup
+        playerDataManager.setupDatabase(SQLDatabaseImpl::new, YAMLDatabaseImpl::new);
 
         final int configVersion = getConfig().contains("config-version", true) ? getConfig().getInt("config-version") : -1;
         final int defConfigVersion = getConfig().getDefaults().getInt("config-version");

@@ -4,6 +4,8 @@ import io.lumine.mythic.lib.api.player.EquipmentSlot;
 import io.lumine.mythic.lib.api.player.MMOPlayerData;
 import io.lumine.mythic.lib.damage.AttackMetadata;
 import io.lumine.mythic.lib.data.SynchronizedDataHolder;
+import io.lumine.mythic.lib.gson.JsonElement;
+import io.lumine.mythic.lib.gson.JsonObject;
 import io.lumine.mythic.lib.player.PlayerMetadata;
 import io.lumine.mythic.lib.player.permission.PermissionModifier;
 import io.lumine.mythic.lib.player.potion.PermanentPotionEffect;
@@ -198,25 +200,18 @@ public class PlayerData extends SynchronizedDataHolder {
 
     //endregion
 
-        /**
-         * Elemental attacks cooldown
-         */
-        ELEMENTAL_ATTACK,
+    //region JSON
 
-        /**
-         * Special attacks like staffs or gauntlets right clicks
-         */
-        SPECIAL_ATTACK,
+    @NotNull
+    public JsonElement toJson() {
+        var obj = new JsonObject();
+        obj.add("CraftingStatus", this.craftingStatus.toJson());
+        return obj;
+    }
 
-        /**
-         * Bouncing Crack calls block breaking events which can
-         * trigger Bouncing Crack again and crash the game. A
-         * cooldown is therefore required. Bouncing Crack max
-         * duration is 10 ticks so a 1s cooldown is perfect
-         *
-         * @see Tool#miningEffects(Block)
-         */
-        BOUNCING_CRACK
+    public void loadFromJson(@NotNull JsonElement json) {
+        var obj = json.getAsJsonObject();
+        if (obj.has("CraftingStatus")) this.craftingStatus.loadFromJson(obj.getAsJsonObject("CraftingStatus"));
     }
 
     //endregion
