@@ -1,7 +1,7 @@
 package net.Indyuce.mmoitems.manager.data;
 
-import io.lumine.mythic.lib.data.DataLoadResult;
 import io.lumine.mythic.lib.data.DefaultOfflineDataHolder;
+import io.lumine.mythic.lib.data.queue.DataLoadResult;
 import io.lumine.mythic.lib.data.yaml.YAMLFlatDatabase;
 import net.Indyuce.mmoitems.MMOItems;
 import net.Indyuce.mmoitems.api.player.PlayerData;
@@ -36,7 +36,7 @@ public class YAMLDatabaseImpl extends YAMLFlatDatabase<PlayerData, DefaultOfflin
             });
         }
 
-        return new DataLoadResult(DataLoadResult.Type.SUCCESS, false, isSaved);
+        return new DataLoadResult(false, isSaved);
     }
 
     @Override
