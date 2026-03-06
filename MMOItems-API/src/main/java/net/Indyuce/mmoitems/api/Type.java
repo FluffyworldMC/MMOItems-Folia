@@ -22,6 +22,7 @@ import net.Indyuce.mmoitems.stat.type.ItemStat;
 import net.Indyuce.mmoitems.tooltip.TooltipTexture;
 import net.Indyuce.mmoitems.util.MMOUtils;
 import org.bukkit.Material;
+import org.bukkit.NamespacedKey;
 import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
@@ -101,6 +102,7 @@ public class Type implements CooldownObject, PreloadedObject {
      */
     private final Type parent;
 
+    private NamespacedKey tooltipStyle;
     private TooltipTexture tooltip;
     private UnidentifiedItem unidentifiedTemplate;
     private SkillHandler<?> onLeftClick, onRightClick, onAttack, onEntityInteract;
@@ -157,6 +159,7 @@ public class Type implements CooldownObject, PreloadedObject {
         meleeAttacks = !config.getBoolean("disable-melee-attacks");
         hideInGame = config.getBoolean("hide-in-game");
         tooltip = config.contains("tooltip") ? MMOUtils.friendlyValueOf(MMOItems.plugin.getLore()::getTooltip, config.getString("tooltip"), "Could not find tooltip with ID '%s'") : null;
+        tooltipStyle = config.contains("tooltip-style") ? NamespacedKey.fromString(config.getString("tooltip-style")) : null;
 
         // Attack damage types
         if (isWeapon()) {
@@ -219,6 +222,11 @@ public class Type implements CooldownObject, PreloadedObject {
     @Nullable
     public TooltipTexture getTooltip() {
         return tooltip;
+    }
+
+    @Nullable
+    public NamespacedKey getVanillaTooltip() {
+        return tooltipStyle;
     }
 
     @NotNull

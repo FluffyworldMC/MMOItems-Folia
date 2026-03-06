@@ -68,8 +68,14 @@ public class MMOItemBuilder extends Buildable<MMOItem> {
 
         if (tier != null) mmoitem.setData(ItemStats.TIER, new StringData(tier.getId()));
         if (level > 0) mmoitem.setData(ItemStats.ITEM_LEVEL, new DoubleData(level));
+        // Defaults to tier tooltip if not provided by template
         if (tier != null && tier.getTooltip() != null && !mmoitem.hasData(ItemStats.TOOLTIP))
             mmoitem.setData(ItemStats.TOOLTIP, new StringData(tier.getTooltip().getId()));
+        // Defaults to tier/type tooltip style if not provided by template
+        if (tier != null && tier.getTooltipStyle() != null && !mmoitem.hasData(ItemStats.TOOLTIP_STYLE))
+            mmoitem.setData(ItemStats.TOOLTIP_STYLE, new StringData(tier.getTooltipStyle().toString()));
+        else if (template.getType().getVanillaTooltip() != null && !mmoitem.hasData(ItemStats.TOOLTIP_STYLE))
+            mmoitem.setData(ItemStats.TOOLTIP_STYLE, new StringData(template.getType().getVanillaTooltip().toString()));
 
         // Apply modifiers from the parent node
         if (!forDisplay && template.hasModifierGroup()) template.getModifierGroup().collect(this);
@@ -186,7 +192,7 @@ public class MMOItemBuilder extends Buildable<MMOItem> {
     /**
      * @param template The template to list modifiers from
      * @return A sorted (or unsorted depending on the template options) list of
-     * modifiers that can be later rolled and applied to the builder
+     *         modifiers that can be later rolled and applied to the builder
      */
     @NotNull
     @Deprecated

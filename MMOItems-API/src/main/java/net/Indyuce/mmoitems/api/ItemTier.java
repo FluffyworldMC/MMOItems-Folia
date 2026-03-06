@@ -10,6 +10,7 @@ import net.Indyuce.mmoitems.api.util.NumericStatFormula;
 import net.Indyuce.mmoitems.tooltip.TooltipTexture;
 import net.Indyuce.mmoitems.util.MMOUtils;
 import org.bukkit.ChatColor;
+import org.bukkit.NamespacedKey;
 import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.inventory.ItemStack;
 import org.jetbrains.annotations.NotNull;
@@ -27,6 +28,8 @@ public class ItemTier {
 
     @Nullable
     private final TooltipTexture tooltip;
+    @Nullable
+    private final NamespacedKey tooltipStyle;
 
     // Deconstruction
     @Nullable
@@ -71,6 +74,7 @@ public class ItemTier {
         }
 
         tooltip = config.contains("tooltip") ? MMOUtils.friendlyValueOf(MMOItems.plugin.getLore()::getTooltip, config.getString("tooltip"), "Could not find tooltip with ID '%s'") : null;
+        tooltipStyle = config.contains("tooltip-style") ? NamespacedKey.fromString(config.getString("tooltip-style")) : null;
 
         // What are the chances?
         chance = config.getDouble("generation.chance");
@@ -99,6 +103,11 @@ public class ItemTier {
     @Nullable
     public TooltipTexture getTooltip() {
         return tooltip;
+    }
+
+    @Nullable
+    public NamespacedKey getTooltipStyle() {
+        return tooltipStyle;
     }
 
     /**
