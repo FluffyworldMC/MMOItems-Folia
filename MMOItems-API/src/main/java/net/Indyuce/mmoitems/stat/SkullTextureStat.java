@@ -47,7 +47,7 @@ public class SkullTextureStat extends ItemStat<SkullTextureData, SkullTextureDat
         final String uuid = config.getString("uuid");
         Validate.notNull(uuid, "Could not find skull texture UUID: re-enter your skull texture value and one will be selected randomly.");
 
-        final Object profile = MythicLib.plugin.getVersion().getWrapper().newProfile(UUID.fromString(uuid), value);
+        final var profile = MythicLib.plugin.getVersion().getWrapper().newProfile(UUID.fromString(uuid), value);
         final SkullTextureData skullTexture = new SkullTextureData(profile);
         return skullTexture;
     }
@@ -101,7 +101,7 @@ public class SkullTextureStat extends ItemStat<SkullTextureData, SkullTextureDat
             // TODO better exception handling
             final ItemMeta meta = mmoitem.getNBT().getItem().getItemMeta();
             Validate.isTrue(meta instanceof SkullMeta, "Item is not a skull");
-            final Object profile = MythicLib.plugin.getVersion().getWrapper().getProfile((SkullMeta) meta);
+            final var profile = MythicLib.plugin.getVersion().getWrapper().getProfile((SkullMeta) meta);
             mmoitem.setData(ItemStats.SKULL_TEXTURE, new SkullTextureData(profile));
         } catch (RuntimeException ignored) {
         }

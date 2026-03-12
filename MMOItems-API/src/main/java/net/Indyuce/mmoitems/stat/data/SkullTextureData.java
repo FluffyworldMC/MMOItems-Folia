@@ -1,5 +1,6 @@
 package net.Indyuce.mmoitems.stat.data;
 
+import io.lumine.mythic.lib.version.api.GameProfile;
 import net.Indyuce.mmoitems.api.item.build.MMOItemBuilder;
 import net.Indyuce.mmoitems.stat.data.random.RandomStatData;
 import net.Indyuce.mmoitems.stat.data.type.StatData;
@@ -13,18 +14,18 @@ public class SkullTextureData implements StatData, RandomStatData<SkullTextureDa
      * to both support PlayerProfile and GameProfile objects as
      * reflection is no longer supported by >1.20.2
      */
-    private Object profile;
+    private GameProfile profile;
 
-    public SkullTextureData(Object profile) {
+    public SkullTextureData(GameProfile profile) {
         this.profile = profile;
     }
 
     @Nullable
-    public Object getGameProfile() {
+    public GameProfile getGameProfile() {
         return profile;
     }
 
-    public void setGameProfile(@Nullable Object profile) {
+    public void setGameProfile(@Nullable GameProfile profile) {
         this.profile = profile;
     }
 
