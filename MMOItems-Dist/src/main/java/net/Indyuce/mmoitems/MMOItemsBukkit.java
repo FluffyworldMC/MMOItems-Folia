@@ -1,6 +1,5 @@
 package net.Indyuce.mmoitems;
 
-import io.lumine.mythic.lib.MythicLib;
 import net.Indyuce.mmoitems.api.player.PlayerData;
 import net.Indyuce.mmoitems.comp.PhatLootsHook;
 import net.Indyuce.mmoitems.listener.*;
@@ -34,10 +33,6 @@ public class MMOItemsBukkit {
 
         if (!plugin.getConfig().getBoolean("soulbound.can-drop"))
             Bukkit.getPluginManager().registerEvents(new SoulboundNoDrop(), plugin);
-
-        // Profile support
-        if (MythicLib.plugin.hasProfiles())
-            Bukkit.getPluginManager().registerEvents(new ProfileSupportListener(), plugin);
 
         Bukkit.getScheduler().runTaskTimer(plugin, () -> Bukkit.getOnlinePlayers().forEach(player -> PlayerData.get(player).timedRunnable()), 100, 20);
     }

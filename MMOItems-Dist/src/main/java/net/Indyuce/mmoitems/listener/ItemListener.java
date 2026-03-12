@@ -1,8 +1,9 @@
 package net.Indyuce.mmoitems.listener;
 
-import io.lumine.mythic.lib.MythicLib;
+import io.lumine.mythic.lib.api.event.session.SessionUpdateEvent;
 import io.lumine.mythic.lib.api.item.NBTItem;
 import io.lumine.mythic.lib.api.util.ui.SilentNumbers;
+import io.lumine.mythic.lib.profile.ProfileSessionState;
 import io.lumine.mythic.lib.version.VInventoryView;
 import io.lumine.mythic.lib.version.VersionUtils;
 import net.Indyuce.mmoitems.ItemStats;
@@ -23,7 +24,6 @@ import org.bukkit.event.inventory.CraftItemEvent;
 import org.bukkit.event.inventory.InventoryClickEvent;
 import org.bukkit.event.inventory.InventoryType;
 import org.bukkit.event.inventory.PrepareItemCraftEvent;
-import org.bukkit.event.player.PlayerJoinEvent;
 import org.bukkit.inventory.CraftingInventory;
 import org.bukkit.inventory.ItemStack;
 import org.jetbrains.annotations.NotNull;
@@ -139,12 +139,16 @@ public class ItemListener implements Listener {
         if (newItem != null) event.setCurrentItem(newItem);
     }
 
-    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
-    public void playerJoin(PlayerJoinEvent event) {
-        if (!MythicLib.plugin.hasProfiles()) updateInventory(event.getPlayer());
+    @EventHandler(priority = EventPriority.MONITOR)
+    public void onSessionOpen(SessionUpdateEvent event) {
+        // This event calls AFTER MMOItems resolves the player's inventory
+        // for the first time when joining (or during a server reload).
+        // (Session callbacks are called before the Bukkit event is called)
+        if (event.getNewState() == ProfileSessionState.OPEN) updateInventory(event.getPlayerData().getPlayer());
     }
 
-    public static void updateInventory(Player player) {
+    // TODO merge with InventoryResolver
+    public void updateInventory(Player player) {
         ItemStack newItem = modifyItem(player.getEquipment().getHelmet(), player, ReforgeReason.JOIN);
         if (newItem != null) player.getEquipment().setHelmet(newItem);
         newItem = modifyItem(player.getEquipment().getChestplate(), player, ReforgeReason.JOIN);
@@ -164,7 +168,7 @@ public class ItemListener implements Listener {
     }
 
     @Nullable
-    private static ItemStack modifyItem(@Nullable ItemStack stack, @NotNull Player player, @NotNull ReforgeReason reason) {
+    private ItemStack modifyItem(@Nullable ItemStack stack, @NotNull Player player, @NotNull ReforgeReason reason) {
 
         // Sleep on metaless stacks
         if (stack == null || !stack.hasItemMeta())
