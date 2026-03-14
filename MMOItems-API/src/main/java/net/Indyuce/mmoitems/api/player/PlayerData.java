@@ -72,7 +72,7 @@ public class PlayerData extends SynchronizedDataHolder {
     public void onSaved(@NotNull SessionUpdateReason reason) {
         super.onSaved(reason);
 
-        if (reason == SessionUpdateReason.AUTOSAVE) return;
+        if (reason == SessionUpdateReason.AUTOSAVE || reason == SessionUpdateReason.LOG_OUT) return;
 
         // Remove modifiers when saving player data
         // Profile data should be saved by now
