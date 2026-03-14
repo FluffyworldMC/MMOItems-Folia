@@ -17,6 +17,3 @@ MMOItems-Paper.iml
 
 .flattened-pom.xml
 dependency-reduced-pom.xml
-
-local_install.bat
-local_install.sh
