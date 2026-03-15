@@ -58,10 +58,7 @@ public class PlayerData extends SynchronizedDataHolder {
          *
          * Fixes https://gitlab.com/phoenix-dvpmt/mmocore/-/issues/545
          */
-        getMMOPlayerData().getProfileSession().addOpenCallback(ignore -> {
-            inventoryResolver.initialize();
-            inventoryResolver.resolveInventory();
-        });
+        getMMOPlayerData().getProfileSession().addOpenCallback(ignore -> inventoryResolver.initialize());
     }
 
     public void reload() {

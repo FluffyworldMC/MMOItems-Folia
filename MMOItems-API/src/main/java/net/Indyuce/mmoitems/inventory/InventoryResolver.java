@@ -72,12 +72,19 @@ public class InventoryResolver {
 
     public InventoryResolver(PlayerData playerData) {
         this.playerData = playerData;
-
-        // TODO reset all item modifiers on join? extra safety
     }
 
     public void initialize() {
         this.watchers.addAll(MMOItems.plugin.getInventory().getWatchers(this));
+        playerData.getMMOPlayerData().getStatMap().bufferUpdates(() -> {
+
+            // Clear all modifiers from previous instances of InventoryResolver
+            // This is a safeguard on login, as when the player logs out, MMOItems
+            // is not guaranteed to remove modifiers before the player logs in again.
+            playerData.getMMOPlayerData().getStatMap().getInstances().forEach(ins -> ins.removeIf(MODIFIER_KEY::equals));
+
+            resolveInventory();
+        });
     }
 
     public void onClose() {
@@ -169,10 +176,6 @@ public class InventoryResolver {
             equippedItem.flushCache();
             resolveModifiers(equippedItem);
         }
-    }
-
-    public void clearItemModifiers(@NotNull EquippedItem equippedItem) {
-        if (equippedItem.applied) unapplyModifiers(equippedItem);
     }
 
     private void resolveModifiers(@NotNull EquippedItem equippedItem) {
