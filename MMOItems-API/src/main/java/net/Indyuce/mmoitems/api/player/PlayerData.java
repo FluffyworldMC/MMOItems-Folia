@@ -112,7 +112,7 @@ public class PlayerData extends SynchronizedDataHolder {
         inventoryResolver.resolveInventory();
     }
 
-    public void timedRunnable() {
+    public void tick() {
 
         // Two-handed slowness
         if (inventoryResolver.isEncumbered())
