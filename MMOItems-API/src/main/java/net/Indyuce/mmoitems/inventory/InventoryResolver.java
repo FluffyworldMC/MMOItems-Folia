@@ -81,7 +81,7 @@ public class InventoryResolver {
             // Clear all modifiers from previous instances of InventoryResolver
             // This is a safeguard on login, as when the player logs out, MMOItems
             // is not guaranteed to remove modifiers before the player logs in again.
-            playerData.getMMOPlayerData().getStatMap().getInstances().forEach(ins -> ins.removeIf(MODIFIER_KEY::equals));
+            playerData.getMMOPlayerData().clearModifiers(MODIFIER_KEY);
 
             resolveInventory();
         });
