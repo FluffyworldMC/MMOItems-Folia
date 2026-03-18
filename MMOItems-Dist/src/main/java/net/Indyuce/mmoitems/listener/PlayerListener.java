@@ -3,11 +3,13 @@ package net.Indyuce.mmoitems.listener;
 import io.lumine.mythic.lib.MythicLib;
 import io.lumine.mythic.lib.api.event.PlayerAttackEvent;
 import io.lumine.mythic.lib.api.event.armorequip.ArmorEquipEvent;
+import io.lumine.mythic.lib.api.event.session.SessionUpdateEvent;
 import io.lumine.mythic.lib.api.item.NBTItem;
 import io.lumine.mythic.lib.api.player.EquipmentSlot;
 import io.lumine.mythic.lib.damage.ProjectileAttackMetadata;
 import io.lumine.mythic.lib.entity.ProjectileMetadata;
 import io.lumine.mythic.lib.entity.ProjectileType;
+import io.lumine.mythic.lib.profile.ProfileSessionState;
 import net.Indyuce.mmoitems.MMOItems;
 import net.Indyuce.mmoitems.api.DeathItemsHandler;
 import net.Indyuce.mmoitems.api.Type;
@@ -152,6 +154,13 @@ public class PlayerListener implements Listener {
 
         // Apply MMOItems-specific effects
         applyPotionEffects(data, event.getEntity());
+    }
+
+    @EventHandler(priority = EventPriority.LOWEST)
+    public void onSessionOpen(SessionUpdateEvent event) {
+        // Resolve inventory (items and stats) before anything else
+        if (event.getNewState() == ProfileSessionState.OPEN)
+            PlayerData.get(event.getPlayerData().getPlayer()).onSessionOpen();
     }
 
     private void applyPotionEffects(ProjectileMetadata proj, LivingEntity target) {

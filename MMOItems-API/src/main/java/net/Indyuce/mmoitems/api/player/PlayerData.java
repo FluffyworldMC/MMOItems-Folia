@@ -46,9 +46,7 @@ public class PlayerData extends SynchronizedDataHolder {
         rpgPlayer = MMOItems.plugin.getMainRPG().getInfo(this);
     }
 
-    @Override
-    public void onSessionReady() {
-        super.onSessionReady();
+    public void onSessionOpen() {
 
         /*
          * MMOItems needs to wait for all MMO plugins (MMOCore mostly)
@@ -58,7 +56,7 @@ public class PlayerData extends SynchronizedDataHolder {
          *
          * Fixes https://gitlab.com/phoenix-dvpmt/mmocore/-/issues/545
          */
-        getMMOPlayerData().getProfileSession().addOpenCallback(ignore -> inventoryResolver.initialize());
+        inventoryResolver.initialize();
     }
 
     public void reload() {
