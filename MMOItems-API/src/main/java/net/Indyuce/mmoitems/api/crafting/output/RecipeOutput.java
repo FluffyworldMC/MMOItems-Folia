@@ -4,6 +4,7 @@ import io.lumine.mythic.lib.util.configobject.ConfigObject;
 import net.Indyuce.mmoitems.api.player.RPGPlayer;
 import org.bukkit.inventory.ItemStack;
 import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
 
 /**
  * TODO merge with ingredients or item types within MythicLib..... not a fan
@@ -12,15 +13,23 @@ import org.jetbrains.annotations.NotNull;
  */
 public abstract class RecipeOutput {
     private final int amount;
+    @Nullable
+    private final String display;
 
     public RecipeOutput(ConfigObject object) {
         amount = object.contains("amount") ? object.getInt("amount") : 1;
+        display = object.contains("display") ? object.getString("display") : null;
     }
 
     public ItemStack getOutput(@NotNull RPGPlayer rpg) {
         ItemStack stack = generateOutput(rpg);
         stack.setAmount(amount);
         return stack;
+    }
+
+    @Nullable
+    public String getDisplay() {
+        return display;
     }
 
     public int getAmount() {

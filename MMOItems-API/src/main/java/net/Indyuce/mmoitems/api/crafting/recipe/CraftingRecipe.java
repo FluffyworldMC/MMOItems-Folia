@@ -18,6 +18,7 @@ import net.Indyuce.mmoitems.api.player.PlayerData;
 import net.Indyuce.mmoitems.api.player.RPGPlayer;
 import net.Indyuce.mmoitems.api.util.message.FFPMMOItems;
 import net.Indyuce.mmoitems.api.util.message.Message;
+import net.Indyuce.mmoitems.util.MMOUtils;
 import org.bukkit.Bukkit;
 import org.bukkit.ChatColor;
 import org.bukkit.configuration.ConfigurationSection;
@@ -94,6 +95,12 @@ public class CraftingRecipe extends Recipe {
         }
 
         return output.getOutput(rpg);
+    }
+
+    public String getOutputItemStackName(@NotNull ItemStack item, @Nullable ItemMeta itemMeta) {
+        // Adds support for display="...." inside crafting recipe outputs
+        if (output.getDisplay() != null) return output.getDisplay();
+        return MMOUtils.getDisplayName(item, itemMeta);
     }
 
     /**
