@@ -17,13 +17,9 @@ import org.bukkit.inventory.ItemStack;
 import org.bukkit.util.io.BukkitObjectOutputStream;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
-import org.yaml.snakeyaml.external.biz.base64Coder.Base64Coder;
 
 import java.io.ByteArrayOutputStream;
-import java.util.ArrayList;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
+import java.util.*;
 
 public class UnidentifiedItem {
     @Nullable
@@ -122,7 +118,7 @@ public class UnidentifiedItem {
                 BukkitObjectOutputStream dataOutput = new BukkitObjectOutputStream(outputStream);
                 dataOutput.writeObject(item);
                 dataOutput.close();
-                return Base64Coder.encodeLines(outputStream.toByteArray());
+                return new String(Base64.getEncoder().encode(outputStream.toByteArray()));
             } catch (Exception exception) {
                 throw new RuntimeException(exception);
             }

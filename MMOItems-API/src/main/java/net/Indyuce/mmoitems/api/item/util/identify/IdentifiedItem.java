@@ -8,7 +8,7 @@ import org.jetbrains.annotations.NotNull;
 import org.yaml.snakeyaml.external.biz.base64Coder.Base64Coder;
 
 import java.io.ByteArrayInputStream;
-import java.io.IOException;
+import java.util.Base64;
 
 public class IdentifiedItem {
     private final NBTItem item;
@@ -29,7 +29,16 @@ public class IdentifiedItem {
     @NotNull
     private ItemStack deserialize(String stringInput) {
         try {
-            ByteArrayInputStream inputStream = new ByteArrayInputStream(Base64Coder.decodeLines(stringInput));
+
+            byte[] decodedBase64;
+            try {
+                // Legacy code using SnakeYML for backwards compatibility.
+                decodedBase64 = Base64Coder.decodeLines(stringInput);
+            } catch (Exception exception) {
+                decodedBase64 = Base64.getDecoder().decode(stringInput);
+            }
+
+            ByteArrayInputStream inputStream = new ByteArrayInputStream(decodedBase64);
             BukkitObjectInputStream dataInput = new BukkitObjectInputStream(inputStream);
             ItemStack stack = (ItemStack) dataInput.readObject();
             dataInput.close();
@@ -51,7 +60,7 @@ public class IdentifiedItem {
             }
 
             return stack;
-        } catch (ClassNotFoundException | IOException exception) {
+        } catch (Exception exception) {
             throw new RuntimeException(exception);
         }
     }
