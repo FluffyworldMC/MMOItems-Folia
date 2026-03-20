@@ -10,6 +10,7 @@ import net.Indyuce.mmoitems.ItemStats;
 import net.Indyuce.mmoitems.MMOItems;
 import net.Indyuce.mmoitems.api.Type;
 import net.Indyuce.mmoitems.api.item.mmoitem.MMOItem;
+import net.Indyuce.mmoitems.api.item.template.MMOItemTemplate;
 import net.Indyuce.mmoitems.api.player.PlayerData;
 import net.Indyuce.mmoitems.api.util.RandomAmount;
 import net.Indyuce.mmoitems.api.util.message.Message;
@@ -27,7 +28,7 @@ import java.util.Arrays;
 
 public class GiveCommandTreeNode extends CommandTreeNode {
     private final Argument<Type> argType;
-    private final Argument<String> argId;
+    private final Argument<MMOItemTemplate> argId;
     private final Argument<Player> argPlayer;
     private final Argument<RandomAmount> argAmount;
     private final Argument<Double> argUnidentifiedChance;
@@ -41,11 +42,7 @@ public class GiveCommandTreeNode extends CommandTreeNode {
         argType = addArgument(Arguments.ITEM_TYPE);
         argId = addArgument(Arguments.ITEM_ID_2);
         argPlayer = addArgument(Argument.PLAYER_OR_SENDER);
-        argAmount = addArgument(new Argument<>("min-max",
-                (explore, list) -> list.addAll(Arrays.asList("1", "10", "64", "1-3", "1-10")),
-                (explore, input) -> new RandomAmount(input),
-                explore -> new RandomAmount(1, 1)
-        ));
+        argAmount = addArgument(Arguments.RANGE.withFallback(explore -> RandomAmount.one()));
         argUnidentifiedChance = addArgument(Arguments.CHANCE.withKey("unidentified_chance"));
         argDropChance = addArgument(Arguments.CHANCE.withKey("drop_chance").withFallback(explore -> 100d));
         argSoulboundChance = addArgument(Arguments.CHANCE.withKey("soulbound_chance"));
@@ -62,7 +59,7 @@ public class GiveCommandTreeNode extends CommandTreeNode {
 
         // item
         final var type = explorer.parse(argType);
-        final var template = Arguments.getTemplate(type, explorer.parse(argId));
+        final var template = explorer.parse(argId);
         final var amount = explorer.parse(argAmount);
         final var unidentify = explorer.parse(argUnidentifiedChance) / 100;
         final var drop = explorer.parse(argDropChance) / 100;

@@ -6,123 +6,60 @@ import io.lumine.mythic.lib.command.argument.Argument;
 import net.Indyuce.mmoitems.MMOItems;
 import net.Indyuce.mmoitems.api.Type;
 import net.Indyuce.mmoitems.api.droptable.item.MMOItemDropItem;
+import net.Indyuce.mmoitems.api.item.template.MMOItemTemplate;
+import net.Indyuce.mmoitems.api.util.RandomAmount;
 import net.Indyuce.mmoitems.command.Arguments;
-import org.bukkit.*;
+import org.bukkit.ChatColor;
+import org.bukkit.Location;
+import org.bukkit.Material;
+import org.bukkit.World;
 import org.bukkit.command.CommandSender;
-import org.bukkit.configuration.file.FileConfiguration;
-import org.bukkit.inventory.ItemStack;
 import org.jetbrains.annotations.NotNull;
 
 public class DropCommandTreeNode extends CommandTreeNode {
-	public DropCommandTreeNode(CommandTreeNode parent) {
-		super(parent, "drop");
+    private final Argument<Type> argType;
+    private final Argument<MMOItemTemplate> argId;
+    private final Argument<World> argWorld;
+    private final Argument<Double> argX, argY, argZ, argDropChance, argUnidentifyChance;
+    private final Argument<RandomAmount> argRange;
 
-		addArgument(Arguments.ITEM_TYPE);
-		addArgument(Arguments.ITEM_ID_2);
-		addArgument(new Argument<>("world", (explore, list) -> Bukkit.getWorlds().forEach(world -> list.add(world.getName()))));
-		addArgument(new Argument<>("x", (explore, list) -> list.add("<x>")));
-		addArgument(new Argument<>("y", (explore, list) -> list.add("<y>")));
-		addArgument(new Argument<>("z", (explore, list) -> list.add("<z>")));
-		addArgument(new Argument<>("drop-chance", (explore, list) -> list.add("<drop-chance>")));
-		addArgument(new Argument<>("min-max", (explore, list) -> list.add("1-3")));
-		addArgument(new Argument<>("unidentify-chance", (explore, list) -> list.add("<unidentify-chance>")));
-	}
+    public DropCommandTreeNode(CommandTreeNode parent) {
+        super(parent, "drop");
 
-	@Override
-	public @NotNull CommandResult execute(CommandTreeExplorer explorer, CommandSender sender, String[] args) {
-		if (args.length != 10)
-			return CommandResult.THROW_USAGE;
+        argType = addArgument(Arguments.ITEM_TYPE);
+        argId = addArgument(Arguments.ITEM_ID_2);
+        argWorld = addArgument(Arguments.WORLD);
+        argX = addArgument(Argument.AMOUNT_DOUBLE.withKey("x"));
+        argY = addArgument(Argument.AMOUNT_DOUBLE.withKey("y"));
+        argZ = addArgument(Argument.AMOUNT_DOUBLE.withKey("z"));
+        argDropChance = addArgument(Arguments.CHANCE.withKey("drop-chance").withFallback(explorer -> 100d));
+        argRange = addArgument(Arguments.RANGE.withFallback(explorer -> RandomAmount.one()));
+        argUnidentifyChance = addArgument(Arguments.CHANCE.withKey("unidentify-chance").withFallback(explorer -> 0d));
+    }
 
-		if (!Type.isValid(args[1])) {
-			sender.sendMessage(
-					MMOItems.plugin.getPrefix() + ChatColor.RED + "There is no item type called " + args[1].toUpperCase().replace("-", "_") + ".");
-			sender.sendMessage(MMOItems.plugin.getPrefix() + ChatColor.RED + "Type " + ChatColor.GREEN + "/mi list type " + ChatColor.RED
-					+ "to see all the available item types.");
-			return CommandResult.FAILURE;
-		}
+    @Override
+    public @NotNull CommandResult execute(CommandTreeExplorer explorer, CommandSender sender, String[] args) {
+        var type = explorer.parse(argType);
+        var template = explorer.parse(argId);
+        var world = explorer.parse(argWorld);
+        var x = explorer.parse(argX);
+        var y = explorer.parse(argY);
+        var z = explorer.parse(argZ);
+        var dropChance = explorer.parse(argDropChance);
+        var unidentifyChance = explorer.parse(argUnidentifyChance);
+        var range = explorer.parse(argRange);
 
-		Type type = Type.get(args[1].toUpperCase());
-		String name = args[2].toUpperCase().replace("-", "_");
-		FileConfiguration config = type.getConfigFile().getConfig();
-		if (!config.contains(name)) {
-			sender.sendMessage(MMOItems.plugin.getPrefix() + ChatColor.RED + "There is no item called " + name + ".");
-			return CommandResult.FAILURE;
-		}
+        var dropItem = new MMOItemDropItem(type, template.getId(), dropChance / 100, unidentifyChance / 100, range);
+        if (!dropItem.rollDrop()) return CommandResult.SUCCESS;
 
-		World world = Bukkit.getWorld(args[3]);
-		if (world == null) {
-			sender.sendMessage(MMOItems.plugin.getPrefix() + ChatColor.RED + "Couldn't find the world called " + args[3] + ".");
-			return CommandResult.FAILURE;
-		}
+        // Successfully drop item
+        var item = dropItem.getItem(null);
+        if (item == null || item.getType() == Material.AIR) {
+            sender.sendMessage(MMOItems.plugin.getPrefix() + ChatColor.RED + "An error occurred while attempting to generate item " + template.getId() + ", see console for more information.");
+            return CommandResult.FAILURE;
+        }
 
-		double x, y, z, dropChance, unidentifiedChance;
-		int min, max;
-
-		try {
-			x = Double.parseDouble(args[4]);
-		} catch (Exception e) {
-			sender.sendMessage(MMOItems.plugin.getPrefix() + ChatColor.RED + args[4] + " is not a valid number.");
-			return CommandResult.FAILURE;
-		}
-
-		try {
-			y = Double.parseDouble(args[5]);
-		} catch (Exception e) {
-			sender.sendMessage(MMOItems.plugin.getPrefix() + ChatColor.RED + args[5] + " is not a valid number.");
-			return CommandResult.FAILURE;
-		}
-
-		try {
-			z = Double.parseDouble(args[6]);
-		} catch (Exception e) {
-			sender.sendMessage(MMOItems.plugin.getPrefix() + ChatColor.RED + args[6] + " is not a valid number.");
-			return CommandResult.FAILURE;
-		}
-
-		try {
-			dropChance = Double.parseDouble(args[7]);
-		} catch (Exception e) {
-			sender.sendMessage(MMOItems.plugin.getPrefix() + ChatColor.RED + args[7] + " is not a valid number.");
-			return CommandResult.FAILURE;
-		}
-
-		try {
-			unidentifiedChance = Double.parseDouble(args[9]);
-		} catch (Exception e) {
-			sender.sendMessage(MMOItems.plugin.getPrefix() + ChatColor.RED + args[9] + " is not a valid number.");
-			return CommandResult.FAILURE;
-		}
-
-		String[] splitAmount = args[8].split("-");
-		if (splitAmount.length != 2) {
-			sender.sendMessage(MMOItems.plugin.getPrefix() + ChatColor.RED + "The drop quantity format is incorrect.");
-			sender.sendMessage(MMOItems.plugin.getPrefix() + ChatColor.RED + "Format: [min]-[max]");
-			return CommandResult.FAILURE;
-		}
-
-		try {
-			min = Integer.parseInt(splitAmount[0]);
-		} catch (Exception e) {
-			sender.sendMessage(MMOItems.plugin.getPrefix() + ChatColor.RED + splitAmount[0] + " is not a valid number.");
-			return CommandResult.FAILURE;
-		}
-
-		try {
-			max = Integer.parseInt(splitAmount[1]);
-		} catch (Exception e) {
-			sender.sendMessage(MMOItems.plugin.getPrefix() + ChatColor.RED + splitAmount[1] + " is not a valid number.");
-			return CommandResult.FAILURE;
-		}
-
-		ItemStack item = new MMOItemDropItem(type, name, dropChance / 100, unidentifiedChance / 100, min, max).getItem(null);
-		if (item == null || item.getType() == Material.AIR) {
-			sender.sendMessage(
-					MMOItems.plugin.getPrefix() + ChatColor.RED + "An error occurred while attempting to generate the item called " + name + ".");
-			sender.sendMessage(MMOItems.plugin.getPrefix() + ChatColor.RED + "See console for more information!");
-			return CommandResult.FAILURE;
-		}
-
-		world.dropItem(new Location(world, x, y, z), item);
-		return CommandResult.SUCCESS;
-	}
+        world.dropItem(new Location(world, x, y, z), item);
+        return CommandResult.SUCCESS;
+    }
 }
