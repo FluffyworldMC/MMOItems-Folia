@@ -257,7 +257,7 @@ public class ConfigManager implements Reloadable {
 
     /**
      * @return Can this block material be broken by tool mechanics
-     * like 'Bouncing Crack'
+     *         like 'Bouncing Crack'
      */
     public boolean isBlacklisted(@NotNull Material material) {
         return MMOItems.plugin.getConfig().getStringList("block-blacklist").contains(material.name());
@@ -287,7 +287,9 @@ public class ConfigManager implements Reloadable {
 
     @NotNull
     public String getTriggerTypeName(@NotNull TriggerType triggerType) {
-        return Objects.requireNonNull(triggerTypeNames.get(triggerType), "Trigger type name for '" + triggerType.name() + "' not found");
+        var userDefined = triggerTypeNames.get(triggerType);
+        if (userDefined == null) return triggerType.getName();
+        return userDefined;
     }
 
     @Deprecated
