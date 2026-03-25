@@ -3,6 +3,7 @@ package net.Indyuce.mmoitems.listener;
 import io.lumine.mythic.lib.MythicLib;
 import io.lumine.mythic.lib.UtilityMethods;
 import io.lumine.mythic.lib.api.event.PlayerAttackEvent;
+import io.lumine.mythic.lib.api.event.PlayerClickEvent;
 import io.lumine.mythic.lib.api.item.NBTItem;
 import io.lumine.mythic.lib.api.player.EquipmentSlot;
 import io.lumine.mythic.lib.comp.interaction.InteractionType;
@@ -29,36 +30,41 @@ import org.bukkit.block.Block;
 import org.bukkit.entity.AbstractArrow;
 import org.bukkit.entity.LivingEntity;
 import org.bukkit.entity.Player;
-import org.bukkit.event.Event;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
-import org.bukkit.event.block.Action;
 import org.bukkit.event.block.BlockBreakEvent;
 import org.bukkit.event.entity.EntityShootBowEvent;
 import org.bukkit.event.inventory.InventoryAction;
 import org.bukkit.event.inventory.InventoryClickEvent;
 import org.bukkit.event.player.PlayerInteractEntityEvent;
-import org.bukkit.event.player.PlayerInteractEvent;
 import org.bukkit.event.player.PlayerItemConsumeEvent;
 import org.bukkit.inventory.ItemStack;
 import org.jetbrains.annotations.Nullable;
 
 public class ItemUse implements Listener {
 
-    @EventHandler
-    public void rightClickEffects(PlayerInteractEvent event) {
+    @EventHandler(priority = EventPriority.LOW, ignoreCancelled = true)
+    public void rightClickEffects(PlayerClickEvent event) {
 
         // NPCs sometimes randomly calling click events
         final var playerData = PlayerData.getOrNull(event.getPlayer());
         if (playerData == null) return;
 
-        // [WTF BUKKIT] When hitting entities, `event.getItem()` is set to `null`
-        final var eventItem = resolveEventItem(event);
-        final NBTItem item = NBTItem.get(eventItem);
+        final var eventItem = resolveEventItem(event); // [WTF BUKKIT] When hitting entities, `event.getItem()` is set to `null`
+        if (UtilityMethods.isAir(eventItem)) return; // No interaction with air
+        final var item = NBTItem.get(eventItem);  // Copy all NBTTags of item
 
-        // PlayerInteracts cancellability are a little bit trickier
-        if (event.useItemInHand() == Event.Result.DENY) return;
+        /*
+         * Disabled items
+         *
+         * Cancel event and return if item has been removed
+         * from the MMOItems registry.
+         */
+        if (MMOUtils.hasBeenRemoved(item)) {
+            event.setCancelled(true);
+            return;
+        }
 
         /*
          * Disables both clicks if corresponding option is found on the item.
@@ -68,13 +74,7 @@ public class ItemUse implements Listener {
          * flag set is located here and not in another event listener.
          */
         if (item.getBoolean("MMOITEMS_DISABLE_INTERACTION") || item.hasTag("MMOITEMS_UNIDENTIFIED_ITEM"))
-            event.setUseItemInHand(Event.Result.DENY);
-
-        // [WTF BUKKIT] Ignore interacts that are due to pressing Q (dropping items)
-        if (playerData.getMMOPlayerData().lastDrop + 50 > System.currentTimeMillis()) return;
-
-        // No interaction with air
-        if (UtilityMethods.isAir(eventItem)) return;
+            event.setCancelled(true);
 
         final Type itemType = Type.get(item);
         if (itemType == null) return;
@@ -90,7 +90,7 @@ public class ItemUse implements Listener {
             // Vanilla eating is handled within another event
             if (((Consumable) useItem).hasVanillaEating()) return;
 
-            // Disable clicks on interactable blocks
+            // Disable when clicking on interactable blocks
             if (event.hasBlock()
                     && MMOItems.plugin.getLanguage().disableConsumableBlockClicks
                     && MMOUtils.isInteractable(event.getClickedBlock())) return;
@@ -98,23 +98,23 @@ public class ItemUse implements Listener {
 
         // Disable most interactions (shield blocking, eating...)
         if (!useItem.checkItemRequirements()) {
-            event.setUseItemInHand(Event.Result.DENY);
+            event.setCancelled(true);
             return;
         }
 
         // Commands & Consumables
-        final boolean rightClick = event.getAction() == Action.RIGHT_CLICK_AIR || event.getAction() == Action.RIGHT_CLICK_BLOCK;
+        final boolean rightClick = !event.isLeftClick();
         if (rightClick) {
             if (useItem.getPlayerData().getMMOPlayerData().getCooldownMap().isOnCooldown(useItem.getMMOItem())) {
                 final double cd = useItem.getPlayerData().getMMOPlayerData().getCooldownMap().getCooldown(useItem.getMMOItem());
                 Message.ITEM_ON_COOLDOWN.format(ChatColor.RED, "#left#", MythicLib.plugin.getMMOConfig().decimal.format(cd), "#s#", cd >= 2 ? "s" : "").send(player);
-                event.setUseItemInHand(Event.Result.DENY);
+                event.setCancelled(true);
                 return;
             }
 
             if (useItem instanceof Consumable) {
-                event.setUseItemInHand(Event.Result.DENY);
-                Consumable.ConsumableConsumeResult result = ((Consumable) useItem).useOnPlayer(event.getHand(), false);
+                event.setCancelled(true);
+                Consumable.ConsumableConsumeResult result = ((Consumable) useItem).useOnPlayer(event.getHand().toBukkit(), false);
                 if (result == Consumable.ConsumableConsumeResult.CANCEL) return;
 
                 else if (result == Consumable.ConsumableConsumeResult.CONSUME)
@@ -127,14 +127,13 @@ public class ItemUse implements Listener {
 
         // Target-free weapon effects
         if (useItem instanceof Weapon)
-            ((Weapon) useItem).handleUntargetedAttack(rightClick, EquipmentSlot.fromBukkit(event.getHand()));
+            ((Weapon) useItem).handleUntargetedAttack(rightClick, event.getHand());
     }
 
     @Nullable
-    private static ItemStack resolveEventItem(PlayerInteractEvent event) {
+    private static ItemStack resolveEventItem(PlayerClickEvent event) {
         if (event.hasItem()) return event.getItem();
-        if (event.getHand() != null) return event.getPlayer().getInventory().getItem(event.getHand());
-        return null;
+        return event.getPlayer().getInventory().getItem(event.getHand().toBukkit());
     }
 
     @EventHandler(priority = EventPriority.LOW, ignoreCancelled = true)
@@ -144,9 +143,21 @@ public class ItemUse implements Listener {
         if (!(event.getAttack() instanceof MeleeAttackMetadata)) return;
 
         final var attackMeta = (MeleeAttackMetadata) event.getAttack();
-        final var player = event.getPlayer();
-        final var weaponUsed = player.getInventory().getItem(attackMeta.getHand().toBukkit());
+        final var player = event.getAttacker().getPlayer();
+        final var weaponUsed = player.getInventory().getItem(event.getAttacker().getActionHand().toBukkit());
         final var nbtItem = MythicLib.plugin.getVersion().getWrapper().getNBTItem(weaponUsed);
+
+        /*
+         * Disabled items
+         *
+         * Cancel event and return if item has been removed
+         * from the MMOItems registry.
+         */
+        if (MMOUtils.hasBeenRemoved(nbtItem)) {
+            event.setCancelled(true);
+            return;
+        }
+
         final var itemType = Type.get(nbtItem);
         if (itemType == null || itemType == Type.BLOCK) return;
 
@@ -204,8 +215,8 @@ public class ItemUse implements Listener {
         /*
          * Checks for usability
          *
-         * This is actually a silent check, because Spigot always calls PlayerInteractEvent at the same
-         * time. If the item is not usable, this event will already send a message. Fixes MMOItems#1680
+         * This needs to be a silent check as Spigot fires an interact event simultaneously.
+         * The non-silent check is implemented in another handler. Fixes MMOItems#1680
          */
         final UseItem usableItem = itemType.toUseItem(player, item);
         if (!usableItem.checkItemRequirements(false)) return;

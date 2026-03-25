@@ -1,8 +1,9 @@
 package net.Indyuce.mmoitems.listener;
 
+import io.lumine.mythic.lib.api.event.PlayerClickEvent;
+import io.lumine.mythic.lib.api.item.NBTItem;
 import net.Indyuce.mmoitems.api.CustomSound;
 import net.Indyuce.mmoitems.api.util.SoundReader;
-import io.lumine.mythic.lib.api.item.NBTItem;
 import org.bukkit.Location;
 import org.bukkit.Sound;
 import org.bukkit.entity.EntityType;
@@ -11,14 +12,12 @@ import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
-import org.bukkit.event.block.Action;
 import org.bukkit.event.block.BlockBreakEvent;
 import org.bukkit.event.block.BlockPlaceEvent;
 import org.bukkit.event.entity.EntityDamageByEntityEvent;
 import org.bukkit.event.entity.EntityPickupItemEvent;
 import org.bukkit.event.inventory.CraftItemEvent;
 import org.bukkit.event.inventory.FurnaceSmeltEvent;
-import org.bukkit.event.player.PlayerInteractEvent;
 import org.bukkit.event.player.PlayerItemBreakEvent;
 import org.bukkit.event.player.PlayerItemConsumeEvent;
 import org.bukkit.inventory.ItemStack;
@@ -45,15 +44,12 @@ public class CustomSoundListener implements Listener {
         playSound(event.getPlayer().getInventory().getItemInMainHand(), CustomSound.ON_BLOCK_BREAK, event.getPlayer());
     }
 
-    @EventHandler
-    public void d(PlayerInteractEvent event) {
-        if (event.getAction() == Action.PHYSICAL || !event.hasItem()) return;
+    @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true)
+    public void d(PlayerClickEvent event) {
+        if (!event.hasItem()) return;
 
-        if (event.getAction().name().contains("RIGHT_CLICK"))
-            playSound(event.getItem(), CustomSound.ON_RIGHT_CLICK, event.getPlayer());
-
-        if (event.getAction().name().contains("LEFT_CLICK"))
-            playSound(event.getItem(), CustomSound.ON_LEFT_CLICK, event.getPlayer());
+        var customSound = event.isLeftClick() ? CustomSound.ON_LEFT_CLICK : CustomSound.ON_RIGHT_CLICK;
+        playSound(event.getItem(), customSound, event.getPlayer());
     }
 
     @EventHandler(priority = EventPriority.HIGH)
