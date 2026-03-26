@@ -97,6 +97,11 @@
             <name>Oraxen Repository</name>
             <url>https://repo.oraxen.com/releases</url>
         </repository>
+        <!-- Fabled -->
+        <repository>
+            <id>magemonkey-snapshots</id>
+            <url>https://repo.travja.dev/snapshots</url>
+        </repository>
 
     </repositories>
 
@@ -264,7 +269,7 @@
         <dependency>
             <groupId>studio.magemonkey</groupId>
             <artifactId>fabled</artifactId>
-            <version>1.0.0</version>
+            <version>1.0.4-R0.89-SNAPSHOT</version>
             <scope>provided</scope>
             <optional>true</optional>
         </dependency>
