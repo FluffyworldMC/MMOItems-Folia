@@ -1,8 +1,8 @@
 package net.Indyuce.mmoitems.stat;
 
 import io.lumine.mythic.lib.MythicLib;
+import io.lumine.mythic.lib.player.resource.Resources;
 import net.Indyuce.mmoitems.ItemStats;
-import net.Indyuce.mmoitems.util.MMOUtils;
 import net.Indyuce.mmoitems.api.item.mmoitem.VolatileMMOItem;
 import net.Indyuce.mmoitems.stat.data.DoubleData;
 import net.Indyuce.mmoitems.stat.type.DoubleStat;
@@ -30,7 +30,7 @@ public class RestoreSaturation extends DoubleStat implements PlayerConsumable {
         if (vanillaEating) saturation -= vanillaSaturation;
 
         // Any saturation being provided?
-        if (saturation != 0) MMOUtils.saturate(player, saturation);
+        if (saturation != 0) Resources.saturate(player, saturation);
     }
 
     private float getSaturationRestored(ItemStack item) {

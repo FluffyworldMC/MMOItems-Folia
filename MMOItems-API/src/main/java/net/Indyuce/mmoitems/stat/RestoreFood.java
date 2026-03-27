@@ -2,12 +2,12 @@ package net.Indyuce.mmoitems.stat;
 
 import io.lumine.mythic.lib.MythicLib;
 import io.lumine.mythic.lib.api.util.ui.SilentNumbers;
+import io.lumine.mythic.lib.player.resource.Resources;
 import net.Indyuce.mmoitems.ItemStats;
 import net.Indyuce.mmoitems.api.item.mmoitem.VolatileMMOItem;
 import net.Indyuce.mmoitems.stat.data.DoubleData;
 import net.Indyuce.mmoitems.stat.type.DoubleStat;
 import net.Indyuce.mmoitems.stat.type.PlayerConsumable;
-import net.Indyuce.mmoitems.util.MMOUtils;
 import org.bukkit.Material;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
@@ -35,8 +35,7 @@ public class RestoreFood extends DoubleStat implements PlayerConsumable {
         int actualValue = SilentNumbers.ceil(d.getValue() - (vanillaEating ? getFoodRestored(mmo.getNBT().getItem()) : 0));
 
         // Any food being provided?
-        if (actualValue != 0)
-            MMOUtils.feed(player, actualValue);
+        if (actualValue != 0) Resources.feed(player, actualValue);
     }
 
     private int getFoodRestored(ItemStack item) {

@@ -6,10 +6,11 @@ import io.lumine.mythic.lib.UtilityMethods;
 import io.lumine.mythic.lib.api.item.ItemTag;
 import io.lumine.mythic.lib.api.item.NBTItem;
 import io.lumine.mythic.lib.api.item.SupportedNBTTagValues;
+import io.lumine.mythic.lib.player.resource.Resources;
+import io.lumine.mythic.lib.player.resource.ResourceUpdateReason;
 import io.lumine.mythic.lib.skill.trigger.TriggerType;
 import io.lumine.mythic.lib.util.annotation.BackwardsCompatibility;
 import io.lumine.mythic.lib.util.lang3.Validate;
-import io.lumine.mythic.lib.version.Attributes;
 import io.lumine.mythic.lib.version.VPotionEffectType;
 import io.lumine.mythic.lib.version.VersionUtils;
 import net.Indyuce.mmoitems.ItemStats;
@@ -465,74 +466,62 @@ public class MMOUtils {
         return item != null && item.getType() != Material.AIR && item.getItemMeta() != null && item.getItemMeta().getDisplayName() != null && (!lore || item.getItemMeta().getLore() != null);
     }
 
-    //region Restoration
-
     /**
-     * @param player     Player to heal
-     * @param saturation Saturation amount
-     *                   <br>
-     *                   Negative values are just ignored
+     * @see Resources#saturate(Player, double, boolean)
+     * @deprecated
      */
+    @Deprecated
     public static void saturate(@NotNull Player player, double saturation) {
-        saturate(player, saturation, true);
+        Resources.saturate(player, saturation);
     }
 
     /**
-     * @param player         Player to heal
-     * @param saturation     Saturation amount
-     * @param allowNegatives If passing a negative saturation value will desaturate the entity x)
-     *                       <br>
-     *                       If <code>false</code>, negative values are just ignored
+     * @see Resources#saturate(Player, double, boolean)
+     * @deprecated
      */
+    @Deprecated
     public static void saturate(@NotNull Player player, double saturation, boolean allowNegatives) {
-        if (saturation > 0 || allowNegatives)
-            player.setSaturation(Math.max(0, Math.min(20, player.getSaturation() + (float) saturation)));
+        if (saturation < 0 && !allowNegatives) return;
+        Resources.saturate(player, saturation);
     }
 
     /**
-     * @param player Player to heal
-     * @param feed   Food amount
-     *               <br>
-     *               Negative values are just ignored
+     * @see Resources#feed(Player, int, boolean)
+     * @deprecated
      */
+    @Deprecated
     public static void feed(@NotNull Player player, int feed) {
-        feed(player, feed, true);
+        Resources.feed(player, feed);
     }
 
     /**
-     * @param player         Player to heal
-     * @param feed           Food amount
-     * @param allowNegatives If passing a negative feed value will hunger the entity x)
-     *                       <br>
-     *                       If <code>false</code>, negative values are just ignored
+     * @see Resources#feed(Player, int, boolean)
+     * @deprecated
      */
+    @Deprecated
     public static void feed(@NotNull Player player, int feed, boolean allowNegatives) {
-        if (feed > 0 || allowNegatives) player.setFoodLevel(Math.max(Math.min(20, player.getFoodLevel() + feed), 0));
+        if (feed < 0 && !allowNegatives) return;
+        Resources.feed(player, feed);
     }
 
     /**
-     * @param entity Player to heal
-     * @param heal   Heal amount. Negative values are just ignored
+     * @see Resources#heal(LivingEntity, double, ResourceUpdateReason)
+     * @deprecated
      */
+    @Deprecated
     public static void heal(@NotNull LivingEntity entity, double heal) {
-        heal(entity, heal, true);
+        Resources.heal(entity, heal);
     }
 
     /**
-     * @param entity         Living entity to heal
-     * @param heal           Heal amount
-     * @param allowNegatives If passing a negative health value will damage the entity
-     *                       If <code>false</code>, negative values are just ignored
+     * @see Resources#heal(LivingEntity, double, ResourceUpdateReason)
+     * @deprecated
      */
+    @Deprecated
     public static void heal(@NotNull LivingEntity entity, double heal, boolean allowNegatives) {
-        if (heal == 0) return;
-        if (entity.isDead() || entity.getHealth() <= 0) return;
         if (heal < 0 && !allowNegatives) return;
-
-        final double maxHealth = entity.getAttribute(Attributes.MAX_HEALTH).getValue();
-        entity.setHealth(Math.min(maxHealth, entity.getHealth() + heal));
+        Resources.heal(entity, heal);
     }
-    //endregion
 
     private static final String[] romanChars = {"M", "CM", "D", "CD", "C", "XC", "L", "XL", "X", "IX", "V", "IV", "I"};
     private static final int[] romanValues = {1000, 900, 500, 400, 100, 90, 50, 40, 10, 9, 5, 4, 1};

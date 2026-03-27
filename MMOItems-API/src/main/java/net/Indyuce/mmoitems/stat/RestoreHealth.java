@@ -1,11 +1,12 @@
 package net.Indyuce.mmoitems.stat;
 
+import io.lumine.mythic.lib.player.resource.ResourceUpdateReason;
+import io.lumine.mythic.lib.player.resource.Resources;
 import net.Indyuce.mmoitems.ItemStats;
 import net.Indyuce.mmoitems.api.item.mmoitem.VolatileMMOItem;
 import net.Indyuce.mmoitems.stat.data.DoubleData;
 import net.Indyuce.mmoitems.stat.type.DoubleStat;
 import net.Indyuce.mmoitems.stat.type.PlayerConsumable;
-import net.Indyuce.mmoitems.util.MMOUtils;
 import org.bukkit.Material;
 import org.bukkit.entity.Player;
 import org.jetbrains.annotations.NotNull;
@@ -30,6 +31,6 @@ public class RestoreHealth extends DoubleStat implements PlayerConsumable {
         if (!mmo.hasData(ItemStats.RESTORE_HEALTH)) return;
 
         final DoubleData d = (DoubleData) mmo.getData(ItemStats.RESTORE_HEALTH);
-        if (d.getValue() != 0) MMOUtils.heal(player, d.getValue());
+        if (d.getValue() != 0) Resources.heal(player, d.getValue(), ResourceUpdateReason.ITEM);
     }
 }
