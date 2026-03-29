@@ -1,4 +1,7 @@
-package net.Indyuce.mmoitems.api.player;
+package net.Indyuce.mmoitems.comp.rpg;
+
+import net.Indyuce.mmoitems.api.player.PlayerData;
+import net.Indyuce.mmoitems.api.player.RPGPlayer;
 
 /**
  * Temporarily used by MMOItems when plugins like AureliumSkills don't load player
@@ -7,8 +10,8 @@ package net.Indyuce.mmoitems.api.player;
  *
  * @author indyuce
  */
-public class EmptyRPGPlayer extends RPGPlayer {
-    public EmptyRPGPlayer(PlayerData playerData) {
+public class DummyRPGPlayer extends RPGPlayer {
+    public DummyRPGPlayer(PlayerData playerData) {
         super(playerData);
     }
 

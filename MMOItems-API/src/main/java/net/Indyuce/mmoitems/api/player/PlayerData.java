@@ -16,6 +16,7 @@ import net.Indyuce.mmoitems.MMOItems;
 import net.Indyuce.mmoitems.api.crafting.CraftingStatus;
 import net.Indyuce.mmoitems.api.interaction.Tool;
 import net.Indyuce.mmoitems.api.item.ItemReference;
+import net.Indyuce.mmoitems.comp.rpg.RPGPlayerImpl;
 import net.Indyuce.mmoitems.inventory.InventoryResolver;
 import net.Indyuce.mmoitems.stat.data.AbilityData;
 import net.Indyuce.mmoitems.stat.type.ItemStat;
@@ -34,16 +35,11 @@ import java.util.UUID;
 import java.util.stream.Collectors;
 
 public class PlayerData extends SynchronizedDataHolder {
-    // Reloaded everytime the player reconnects in case of major change.
-    private RPGPlayer rpgPlayer;
-
     private final InventoryResolver inventoryResolver = new InventoryResolver(this);
     private final CraftingStatus craftingStatus = new CraftingStatus(this);
 
     public PlayerData(@NotNull MMOPlayerData mmoData) {
         super(MMOItems.plugin, mmoData);
-
-        rpgPlayer = MMOItems.plugin.getMainRPG().getInfo(this);
     }
 
     public void onSessionOpen() {
@@ -78,21 +74,13 @@ public class PlayerData extends SynchronizedDataHolder {
         return getMMOPlayerData().isOnline();
     }
 
+    @NotNull
     public RPGPlayer getRPG() {
-        return rpgPlayer;
+        return new RPGPlayerImpl(this);
     }
 
     public boolean isEncumbered() {
         return inventoryResolver.isEncumbered();
-    }
-
-    /**
-     * Some plugins require to update the RPGPlayer after server startup
-     *
-     * @param rpgPlayer New RPGPlayer instance
-     */
-    public void setRPGPlayer(RPGPlayer rpgPlayer) {
-        this.rpgPlayer = rpgPlayer;
     }
 
     public void resolveModifiersLater() {

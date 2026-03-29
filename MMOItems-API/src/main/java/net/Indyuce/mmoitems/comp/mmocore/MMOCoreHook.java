@@ -3,7 +3,6 @@ package net.Indyuce.mmoitems.comp.mmocore;
 import io.lumine.mythic.lib.MythicLib;
 import net.Indyuce.mmocore.MMOCore;
 import net.Indyuce.mmocore.api.event.PlayerChangeClassEvent;
-import net.Indyuce.mmocore.api.event.PlayerResourceUpdateEvent;
 import net.Indyuce.mmocore.api.player.stats.StatType;
 import net.Indyuce.mmocore.experience.EXPSource;
 import net.Indyuce.mmocore.experience.Profession;
@@ -13,11 +12,9 @@ import net.Indyuce.mmoitems.MMOItems;
 import net.Indyuce.mmoitems.api.event.item.ItemCustomRepairEvent;
 import net.Indyuce.mmoitems.api.event.item.RepairItemEvent;
 import net.Indyuce.mmoitems.api.player.PlayerData;
-import net.Indyuce.mmoitems.api.player.RPGPlayer;
 import net.Indyuce.mmoitems.comp.mmocore.stat.ExtraAttribute;
 import net.Indyuce.mmoitems.comp.mmocore.stat.RequiredAttribute;
 import net.Indyuce.mmoitems.comp.mmocore.stat.RequiredProfession;
-import net.Indyuce.mmoitems.comp.rpg.RPGHandler;
 import net.Indyuce.mmoitems.stat.type.DoubleStat;
 import org.bukkit.Material;
 import org.bukkit.entity.Player;
@@ -30,7 +27,7 @@ import org.bukkit.inventory.meta.Damageable;
 
 import java.util.Locale;
 
-public class MMOCoreHook implements RPGHandler, Listener {
+public class MMOCoreHook implements Listener {
 
     /**
      * Called when MMOItems enables
@@ -65,11 +62,6 @@ public class MMOCoreHook implements RPGHandler, Listener {
         }
     }
 
-    @Override
-    public RPGPlayer getInfo(PlayerData data) {
-        return new MMOCoreRPGPlayer(data);
-    }
-
     @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
     public void updateInventoryOnLevelUp(PlayerLevelChangeEvent event) {
         PlayerData.get(event.getPlayer()).resolveModifiersLater();
@@ -78,60 +70,6 @@ public class MMOCoreHook implements RPGHandler, Listener {
     @EventHandler
     public void updateInventoryOnClassChange(PlayerChangeClassEvent event) {
         PlayerData.get(event.getPlayer()).resolveModifiersLater();
-    }
-
-    public static class MMOCoreRPGPlayer extends RPGPlayer {
-        private final net.Indyuce.mmocore.api.player.PlayerData data;
-
-        public MMOCoreRPGPlayer(PlayerData playerData) {
-            super(playerData);
-
-            data = net.Indyuce.mmocore.api.player.PlayerData.get(playerData.getPlayer());
-        }
-
-        public net.Indyuce.mmocore.api.player.PlayerData getData() {
-            return data;
-        }
-
-        @Override
-        public int getLevel() {
-            return data.getLevel();
-        }
-
-        @Override
-        public String getClassName() {
-            return data.getProfess().getName();
-        }
-
-        @Override
-        public double getMana() {
-            return data.getMana();
-        }
-
-        @Override
-        public double getStamina() {
-            return data.getStamina();
-        }
-
-        @Override
-        public void setMana(double value) {
-            data.setMana(value);
-        }
-
-        @Override
-        public void setStamina(double value) {
-            data.setStamina(value);
-        }
-
-        @Override
-        public void giveMana(double value) {
-            data.giveMana(value, PlayerResourceUpdateEvent.UpdateReason.OTHER);
-        }
-
-        @Override
-        public void giveStamina(double value) {
-            data.giveStamina(value, PlayerResourceUpdateEvent.UpdateReason.OTHER);
-        }
     }
 
     /**

@@ -16,7 +16,6 @@ import io.lumine.mythic.lib.damage.AttackHandler;
 import io.lumine.mythic.lib.damage.AttackMetadata;
 import io.lumine.mythic.lib.damage.DamageMetadata;
 import io.lumine.mythic.lib.damage.DamageType;
-import io.lumine.mythic.lib.util.lang3.Validate;
 import io.lumine.mythic.lib.version.Sounds;
 import net.Indyuce.mmoitems.api.player.PlayerData;
 import net.Indyuce.mmoitems.api.player.RPGPlayer;
@@ -40,7 +39,7 @@ import org.jetbrains.annotations.Nullable;
 
 import java.util.*;
 
-public class HeroesHook implements RPGHandler, Listener, AttackHandler {
+public class HeroesHook implements Listener, AttackHandler {
     private final Map<SkillType, DamageType> damages = new HashMap<>();
     private final Map<UUID, Integer> lastMaxMana = new HashMap<>();
     private final Map<UUID, Integer> lastMaxStamina = new HashMap<>();
@@ -115,11 +114,6 @@ public class HeroesHook implements RPGHandler, Listener, AttackHandler {
         }
     }
 
-    @Override
-    public RPGPlayer getInfo(PlayerData data) {
-        return new PlayerWrapper(data);
-    }
-
     @EventHandler(priority = EventPriority.HIGHEST)
     public void onJoin(PlayerJoinEvent event) {
         final var uuid = event.getPlayer().getUniqueId();
@@ -152,45 +146,6 @@ public class HeroesHook implements RPGHandler, Listener, AttackHandler {
         PlayerData.get(event.getHero().getPlayer()).resolveModifiersLater();
     }
 
-    private static class PlayerWrapper extends RPGPlayer {
-        private final Hero hero;
-
-        public PlayerWrapper(PlayerData playerData) {
-            super(playerData);
-            hero = Heroes.getInstance().getCharacterManager().getHero(getPlayer());
-        }
-
-        @Override
-        public int getLevel() {
-            return hero.getHeroLevel(hero.getHeroClass());
-        }
-
-        @Override
-        public String getClassName() {
-            return hero.getHeroClass().getName();
-        }
-
-        @Override
-        public double getMana() {
-            return hero.getMana();
-        }
-
-        @Override
-        public double getStamina() {
-            return hero.getStamina();
-        }
-
-        @Override
-        public void setMana(double value) {
-            hero.setMana((int) value);
-        }
-
-        @Override
-        public void setStamina(double value) {
-            hero.setStamina((int) value);
-        }
-    }
-
     private static class RequiredSecondaryLevel extends RequiredLevelStat implements ItemRestriction {
         public RequiredSecondaryLevel() {
             super("SECONDARY_HERO_LEVEL", Material.EXPERIENCE_BOTTLE, "Secondary Hero Level", new String[]{"Secondary hero level requirement for your item."});
@@ -201,8 +156,7 @@ public class HeroesHook implements RPGHandler, Listener, AttackHandler {
             final int requirement = item.getInteger(this.getNBTPath());
             if (requirement <= 0) return true;
 
-            Validate.isTrue(player instanceof PlayerWrapper, "Cannot use secondary hero level requirement while Heroes is not the RPG provider");
-            final Hero hero = ((PlayerWrapper) player).hero;
+            final Hero hero = Heroes.getInstance().getCharacterManager().getHero(player.getPlayer());
             final @Nullable HeroClass class2 = hero.getSecondaryClass();
             final int heroSecLevel = class2 == null ? 1 : hero.getHeroLevel(hero.getSecondaryClass());
             if (heroSecLevel >= requirement || player.getPlayer().hasPermission("mmoitems.bypass.level")) return true;

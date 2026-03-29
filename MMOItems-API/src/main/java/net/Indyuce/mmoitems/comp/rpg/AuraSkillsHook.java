@@ -2,21 +2,18 @@ package net.Indyuce.mmoitems.comp.rpg;
 
 import dev.aurelium.auraskills.api.AuraSkillsApi;
 import dev.aurelium.auraskills.api.event.skill.SkillLevelUpEvent;
-import dev.aurelium.auraskills.api.event.user.UserLoadEvent;
 import dev.aurelium.auraskills.api.skill.Skill;
 import dev.aurelium.auraskills.api.skill.Skills;
 import dev.aurelium.auraskills.api.stat.StatModifier;
 import dev.aurelium.auraskills.api.stat.Stats;
 import dev.aurelium.auraskills.api.trait.TraitModifier;
 import dev.aurelium.auraskills.api.trait.Traits;
-import dev.aurelium.auraskills.api.user.SkillsUser;
 import io.lumine.mythic.lib.MythicLib;
 import io.lumine.mythic.lib.UtilityMethods;
 import io.lumine.mythic.lib.api.item.NBTItem;
 import io.lumine.mythic.lib.api.stat.StatInstance;
 import io.lumine.mythic.lib.version.Sounds;
 import net.Indyuce.mmoitems.MMOItems;
-import net.Indyuce.mmoitems.api.player.EmptyRPGPlayer;
 import net.Indyuce.mmoitems.api.player.PlayerData;
 import net.Indyuce.mmoitems.api.player.RPGPlayer;
 import net.Indyuce.mmoitems.api.util.message.Message;
@@ -25,14 +22,13 @@ import net.Indyuce.mmoitems.stat.type.RequiredLevelStat;
 import org.bukkit.ChatColor;
 import org.bukkit.Material;
 import org.bukkit.OfflinePlayer;
-import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.Locale;
 
-public class AuraSkillsHook implements RPGHandler, Listener {
+public class AuraSkillsHook implements  Listener {
     private final AuraSkillsApi aSkills;
 
     public AuraSkillsHook() {
@@ -84,74 +80,6 @@ public class AuraSkillsHook implements RPGHandler, Listener {
      * Be careful, ASkills permanently stores modifiers unlike ML
      */
     private static final String MODIFIER_KEY_PREFIX = "mmoitems_";
-
-    @Override
-    public RPGPlayer getInfo(PlayerData data) {
-
-        /*
-         * AuraSkills does not load player data directly on startup, instead we have to
-         * listen to UserLoadEvent before caching the RPG player data instance.
-         *
-         * See PlayerDataLoadEvent event handler below.
-         */
-        return new EmptyRPGPlayer(data);
-    }
-
-    @EventHandler
-    public void a(UserLoadEvent event) {
-        Player player = event.getPlayer();
-        PlayerData playerData = PlayerData.get(player);
-        playerData.setRPGPlayer(new PlayerWrapper(playerData, event.getUser()));
-    }
-
-    private static class PlayerWrapper extends RPGPlayer {
-        private final SkillsUser info;
-
-        public PlayerWrapper(PlayerData playerData, SkillsUser rpgPlayerData) {
-            super(playerData);
-
-            info = rpgPlayerData;
-        }
-
-        @Override
-        public int getLevel() {
-            return info.getPowerLevel();
-        }
-
-        @Override
-        public String getClassName() {
-            return "";
-        }
-
-        @Override
-        public double getMana() {
-            return info.getMana();
-        }
-
-        @Override
-        public double getStamina() {
-            return getPlayer().getFoodLevel();
-        }
-
-        @Override
-        public void consumeMana(double value) {
-            // [BUGFIX] AuraSkill has a "Sorcery" skill, which by default can be levelled
-            // up by simply using mana (mana_ability_use xp source). MMOItems's mana usage
-            // does not trigger this XP gain.
-            // Source: https://gitlab.com/phoenix-dvpmt/mmoitems/-/issues/1807
-            info.consumeMana(value);
-        }
-
-        @Override
-        public void setMana(double value) {
-            info.setMana(value);
-        }
-
-        @Override
-        public void setStamina(double value) {
-            getPlayer().setFoodLevel((int) value);
-        }
-    }
 
     private class RequiredProfessionStat extends RequiredLevelStat {
         private final Skill skill;

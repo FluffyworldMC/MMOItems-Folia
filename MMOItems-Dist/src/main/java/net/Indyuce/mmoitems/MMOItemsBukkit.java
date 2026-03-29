@@ -37,6 +37,10 @@ public class MMOItemsBukkit {
         Bukkit.getScheduler().runTaskTimer(plugin, () -> PlayerData.getLoaded().forEach(this::tickOnline), 100, 20);
     }
 
+    public static MMOItemsBukkit bukkitBootstrap(MMOItems plugin) {
+        return new MMOItemsBukkit(plugin);
+    }
+
     private void tickOnline(PlayerData playerData) {
         if (playerData.getMMOPlayerData().isPlaying() && !playerData.getPlayer().isDead()) playerData.tick();
     }

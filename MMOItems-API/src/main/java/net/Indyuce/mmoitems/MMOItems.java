@@ -1,10 +1,10 @@
 package net.Indyuce.mmoitems;
 
 import io.lumine.mythic.lib.MythicLib;
+import io.lumine.mythic.lib.UtilityMethods;
 import io.lumine.mythic.lib.api.item.NBTItem;
 import io.lumine.mythic.lib.api.util.ui.FriendlyFeedbackMessage;
 import io.lumine.mythic.lib.api.util.ui.FriendlyFeedbackProvider;
-import io.lumine.mythic.lib.data.SynchronizedDataManager;
 import io.lumine.mythic.lib.module.MMOPlugin;
 import io.lumine.mythic.lib.util.lang3.Validate;
 import io.lumine.mythic.lib.version.SpigotPlugin;
@@ -30,10 +30,9 @@ import net.Indyuce.mmoitems.comp.mythicmobs.LootsplosionListener;
 import net.Indyuce.mmoitems.comp.mythicmobs.MythicMobsCompatibility;
 import net.Indyuce.mmoitems.comp.mythicmobs.MythicMobsLoadHook;
 import net.Indyuce.mmoitems.comp.placeholders.MMOItemsPlaceholders;
-import net.Indyuce.mmoitems.comp.rpg.DefaultHook;
 import net.Indyuce.mmoitems.comp.rpg.HeroesHook;
 import net.Indyuce.mmoitems.comp.rpg.McMMOHook;
-import net.Indyuce.mmoitems.comp.rpg.RPGHandler;
+import net.Indyuce.mmoitems.comp.rpg.RPGPluginEnum;
 import net.Indyuce.mmoitems.gui.edition.recipe.RecipeTypeListGUI;
 import net.Indyuce.mmoitems.inventory.PlayerInventoryManager;
 import net.Indyuce.mmoitems.inventory.provided.MMOInventorySupplier;
@@ -51,7 +50,6 @@ import org.bukkit.ChatColor;
 import org.bukkit.command.ConsoleCommandSender;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventPriority;
-import org.bukkit.event.HandlerList;
 import org.bukkit.event.Listener;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.scheduler.BukkitRunnable;
@@ -60,7 +58,6 @@ import org.jetbrains.annotations.NotNull;
 import javax.annotation.Nullable;
 import java.io.File;
 import java.util.ArrayList;
-import java.util.Collections;
 import java.util.List;
 import java.util.logging.Level;
 
@@ -88,7 +85,6 @@ public class MMOItems extends MMOPlugin {
     private SetManager setManager;
     private VaultSupport vaultSupport;
     private ServerAdapter serverAdapter;
-    private final List<RPGHandler> rpgPlugins = new ArrayList<>();
 
     /**
      * Startup issues usually prevent the plugin from loading and just
@@ -207,12 +203,8 @@ public class MMOItems extends MMOPlugin {
 
         Bukkit.getPluginManager().registerEvents(dropTableManager, this);
 
-        // Load MMOCore-Bukkit module
-        try {
-            Class.forName("net.Indyuce.mmoitems.MMOItemsBukkit").getConstructor(MMOItems.class).newInstance(this);
-        } catch (Throwable exception) {
-            throw new RuntimeException("Cannot run an API build on Spigot!");
-        }
+        // Load MMOItemsBukkit module
+        UtilityMethods.bukkitBootstrap(this, "net.Indyuce.mmoitems.MMOItemsBukkit");
 
         /*
          * This tasks updates twice a second player inventories on the server.
@@ -304,84 +296,25 @@ public class MMOItems extends MMOPlugin {
         return setManager;
     }
 
-    @Deprecated
-    public RPGHandler getRPG() {
-        return getMainRPG();
-    }
-
-    @Nullable
-    public RPGHandler getMainRPG() {
-        Validate.isTrue(!rpgPlugins.isEmpty(), "No RPG plugin was found");
-        return rpgPlugins.get(0);
-    }
-
-    public List<RPGHandler> getRPGs() {
-        return rpgPlugins;
-    }
-
     /**
-     * Decide by which system will the RPG Requirements of the player will be checked.
-     * <p>
-     * For example, required level, is that vanilla XP levels, MMOCore levels, McMMO Leves or what?
-     * <p>
      * This method is called on server startup and will try to read the preferred RPG
      * provider in the main plugin config. If it can't be found, it will look for RPG
      * plugins in the installed plugin list.
      */
-    public void findRpgPlugins() {
-        Validate.isTrue(rpgPlugins.isEmpty(), "RPG hooks have already been computed");
-
-        // Default hook
-        rpgPlugins.add(new DefaultHook());
-
-        // Find preferred provider
-        final @NotNull String preferredName = plugin.getConfig().getString("preferred-rpg-provider");
+    private void findRpgPlugins() {
 
         // Look through installed plugins
-        for (RPGHandler.PluginEnum enumPlugin : RPGHandler.PluginEnum.values())
+        for (var enumPlugin : RPGPluginEnum.values())
             if (Bukkit.getPluginManager().getPlugin(enumPlugin.getName()) != null)
                 try {
-                    final RPGHandler handler = enumPlugin.load();
-                    rpgPlugins.add(handler);
+                    final var handler = enumPlugin.load();
+                    if (handler instanceof Listener) Bukkit.getPluginManager().registerEvents((Listener) handler, this);
                     getLogger().log(Level.INFO, "Hooked onto " + enumPlugin.getName());
 
-                    // Register as main RPG plugin
-                    if (preferredName.equalsIgnoreCase(enumPlugin.name())) {
-                        Collections.swap(rpgPlugins, 0, rpgPlugins.size() - 1);
-                        getLogger().log(Level.INFO, "Now using " + enumPlugin.getName() + " as RPG core plugin");
-                    }
-
-                } catch (Exception exception) {
+                } catch (Exception | LinkageError exception) {
                     MMOItems.plugin.getLogger().log(Level.SEVERE, "Could not initialize RPG plugin compatibility with " + enumPlugin.getName() + ":");
                     exception.printStackTrace();
                 }
-
-        // Register listener for preferred provider
-        final @NotNull RPGHandler preferred = rpgPlugins.get(0);
-        if (rpgPlugins.get(0) instanceof Listener)
-            Bukkit.getPluginManager().registerEvents((Listener) preferred, this);
-    }
-
-    /**
-     * The RPGHandler interface lets MMOItems fetch and manipulate RPG data like
-     * player level, class, resources like mana and stamina for item or skill
-     * costs, item restrictions, etc.
-     *
-     * @param handler Your RPGHandler instance
-     */
-    public void setRPG(@NotNull RPGHandler handler) {
-        Validate.notNull(handler, "RPGHandler cannot be null");
-
-        // Unregister old events
-        if (getMainRPG() instanceof Listener && isEnabled())
-            HandlerList.unregisterAll((Listener) getMainRPG());
-
-        rpgPlugins.add(0, handler);
-        getLogger().log(Level.INFO, "Now using " + handler.getClass().getSimpleName() + " as RPG provider");
-
-        // Register new events
-        if (handler instanceof Listener && isEnabled())
-            Bukkit.getPluginManager().registerEvents((Listener) handler, this);
     }
 
     public PluginUpdateManager getUpdates() {

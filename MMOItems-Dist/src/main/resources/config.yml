@@ -16,24 +16,6 @@ iterate-whole-inventory: false
 # When this is set to true, skins can only be applied to an item ONCE. 
 locked-skins: true
 
-# Since 6.9.3 dev builds, MMOItems supports the use of multiple
-# RPG core plugins at the same time. However, MMOItems needs one
-# specific plugin to hook onto level, class, etc.
-#
-# Available plugins:
-# - MMOCORE (level, class, mana, stamina)
-# - HEROES (level, class, mana, stamina)
-# - FABLED (level, class, mana)
-# - RPGPLAYERLEVELING (level, mana, power)
-# - RACESANDCLASSES (level, class, mana)
-# - BATTLELEVELS (level)
-# - MCMMO (power level)
-# - MCRPG (power level)
-# - SKILLS or SKILLSPRO (class, level, mana)
-# - AURELIUM_SKILLS (version 1.X: power level, mana)
-# - AURA_SKILLS (version 2+: power level, mana)
-preferred-rpg-provider: MMOCORE
-
 # By default, all player inventories will be updated every
 # 10 ticks which corresponds to 2 inventory updates a second.
 inventory-update-delay: 10

@@ -30,6 +30,7 @@ import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
 import org.bukkit.event.entity.PlayerDeathEvent;
 import org.bukkit.event.entity.ProjectileLaunchEvent;
+import org.bukkit.event.player.PlayerLevelChangeEvent;
 import org.bukkit.event.player.PlayerRespawnEvent;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.potion.PotionEffectType;
@@ -67,6 +68,11 @@ public class PlayerListener implements Listener {
             if (!playerData.isOnline()) return;
             DeathDowngrading.playerDeathDowngrade(playerData, event.getEntity());
         }, 3L);
+    }
+
+    @EventHandler
+    public void onLevelChangeEvent(PlayerLevelChangeEvent event) {
+        PlayerData.get(event.getPlayer()).resolveModifiersLater();
     }
 
     /**
