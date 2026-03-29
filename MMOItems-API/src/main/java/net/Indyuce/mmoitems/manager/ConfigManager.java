@@ -1,8 +1,10 @@
 package net.Indyuce.mmoitems.manager;
 
+import io.lumine.mythic.lib.MythicLib;
 import io.lumine.mythic.lib.UtilityMethods;
 import io.lumine.mythic.lib.skill.trigger.TriggerType;
 import io.lumine.mythic.lib.util.config.ConfigVersioner;
+import io.lumine.mythic.lib.util.config.YamlFile;
 import io.lumine.mythic.lib.util.lang3.Validate;
 import net.Indyuce.mmoitems.MMOItems;
 import net.Indyuce.mmoitems.api.ConfigFile;
@@ -55,7 +57,10 @@ public class ConfigManager implements Reloadable {
     public List<Pattern> itemCommandWhitelist = List.of();
     private final Map<Material, Integer> defaultPickaxePower = new HashMap<>();
 
-    private static final List<Runnable> CONFIG_UPDATES = ConfigVersioner.nops(8, MMOItems.plugin.getStats()::fixLegacyCustomStatIds);
+    private static final List<Runnable> CONFIG_UPDATES = ConfigVersioner.nops(8,
+            MMOItems.plugin.getStats()::fixLegacyCustomStatIds,
+            ConfigManager::rpgProviderConfigUpdate
+    );
 
     public ConfigManager() {
 
@@ -106,6 +111,26 @@ public class ConfigManager implements Reloadable {
          * to restart the server
          */
         reload();
+    }
+
+    private static void rpgProviderConfigUpdate() {
+        var legacyKey = "preferred-rpg-provider";
+        var miConfig = new YamlFile(MMOItems.plugin, "config");
+
+        if (miConfig.getContent().contains(legacyKey)) {
+
+            // Erase from MMOItems
+            var rpgProviderName = miConfig.getContent().getString(legacyKey);
+            miConfig.getContent().set(legacyKey, null);
+            miConfig.save();
+
+            // Write to MythicLib
+            var mlConfig = new YamlFile(MythicLib.plugin, "config");
+            mlConfig.getContent().set("class-plugin", rpgProviderName);
+            mlConfig.getContent().set("level-plugin", rpgProviderName);
+            mlConfig.getContent().set("mana-plugin", rpgProviderName);
+            mlConfig.save();
+        }
     }
 
     /**
