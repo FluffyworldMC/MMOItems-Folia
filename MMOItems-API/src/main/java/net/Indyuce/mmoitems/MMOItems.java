@@ -153,13 +153,6 @@ public class MMOItems extends MMOPlugin {
         // SQL/YML player data setup
         playerDataManager.setupDatabase(SQLDatabaseImpl::new, YAMLDatabaseImpl::new);
 
-        final int configVersion = getConfig().contains("config-version", true) ? getConfig().getInt("config-version") : -1;
-        final int defConfigVersion = getConfig().getDefaults().getInt("config-version");
-        if (configVersion != defConfigVersion) {
-            getLogger().warning("You may be using an outdated config.yml!");
-            getLogger().warning("(Your config version: '" + configVersion + "' | Expected config version: '" + defConfigVersion + "')");
-        }
-
         // registering here so the stats will load with the templates
         PluginUtils.hookDependencyIfPresent("MythicMobs", true, unused -> {
             new MythicMobsCompatibility();
