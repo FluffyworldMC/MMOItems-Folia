@@ -11,6 +11,7 @@ import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
 import org.jetbrains.annotations.NotNull;
 
+@Deprecated
 public class InfoCommandTreeNode extends CommandTreeNode {
     public InfoCommandTreeNode(CommandTreeNode parent) {
         super(parent, "info");

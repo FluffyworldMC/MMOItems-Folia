@@ -11,7 +11,7 @@ public class DebugCommandTreeNode extends CommandTreeNode {
         addChild(new CheckTagCommandTreeNode(this));
         addChild(new SetTagCommandTreeNode(this));
         addChild(new CheckTagsCommandTreeNode(this));
-        addChild(new InfoCommandTreeNode(this));
+        addChild(new InfoCommandTreeNode(this)); // backwards compat. moved to ml
         addChild(new HealCommandTreeNode(this));
         addChild(new TestCommandTreeNode(this));
     }
