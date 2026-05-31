@@ -259,9 +259,17 @@ public class ItemStackBuilder {
         List<String> unparsedLore = lore.getLore();
         List<String> parsedLore = lore.build();
 
-        final GenerateLoreEvent event = new GenerateLoreEvent(builtMMOItem, lore, parsedLore, unparsedLore);
-        Bukkit.getPluginManager().callEvent(event);
-        AdventureUtils.setLore(meta, event.getParsedLore());
+        // Call event, only synchronously
+        final List<String> effectiveLore;
+        if (Bukkit.isPrimaryThread()) {
+            var called = new GenerateLoreEvent(builtMMOItem, lore, parsedLore, unparsedLore);
+            Bukkit.getPluginManager().callEvent(called);
+            effectiveLore = called.getParsedLore();
+        } else effectiveLore = parsedLore;
+
+        // Apply lore to item
+        AdventureUtils.setLore(meta, effectiveLore);
+
         if (meta.hasDisplayName()) {
 
             // Display name with NO texture
@@ -280,7 +288,7 @@ public class ItemStackBuilder {
          * kept in case we need to roll back the lore update change.
          */
         JsonArray array = new JsonArray();
-        event.getParsedLore().forEach(array::add);
+        effectiveLore.forEach(array::add);
         if (!array.isEmpty()) tags.add(new ItemTag("MMOITEMS_DYNAMIC_LORE", array.toString()));
 
         /*
