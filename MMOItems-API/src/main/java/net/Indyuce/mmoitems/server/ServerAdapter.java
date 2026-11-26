@@ -30,7 +30,7 @@ public interface ServerAdapter {
         return fallback;
     }
 
-    default String loreForWidthMeasurement(String lore) {
+    default String applyAbilityPreviewFallbacks(String lore) {
         return lore;
     }
 

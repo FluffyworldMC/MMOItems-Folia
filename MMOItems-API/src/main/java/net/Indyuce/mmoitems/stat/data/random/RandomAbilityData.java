@@ -22,6 +22,7 @@ public class RandomAbilityData {
 	private final TriggerType triggerType;
 	private final Map<String, NumericStatFormula> modifiers = new HashMap<>();
 	private final boolean hide;
+	private final String configKey;
 
 	public RandomAbilityData(ConfigurationSection config) {
 		Validate.isTrue(config.contains("type"), "Missing ability type");
@@ -29,6 +30,7 @@ public class RandomAbilityData {
 
 		ability = MythicLib.plugin.getSkills().getHandlerOrThrow(UtilityMethods.enumName(config.getString("type")));
 		hide = config.getBoolean("hide");
+		configKey = config.getName();
 
 		String modeFormat = config.getString("mode").toUpperCase().replace("-", "_").replace(" ", "_");
 		triggerType = MMOUtils.backwardsCompatibleTriggerType(modeFormat);
@@ -47,6 +49,7 @@ public class RandomAbilityData {
 		this.ability = ability;
 		this.triggerType = triggerType;
 		this.hide = false;
+		this.configKey = null;
 	}
 
 	@Deprecated
@@ -80,7 +83,7 @@ public class RandomAbilityData {
 	}
 
 	public AbilityData randomize(MMOItemBuilder builder) {
-		AbilityData data = new AbilityData(ability, triggerType, hide);
+		AbilityData data = new AbilityData(ability, triggerType, hide, configKey);
 		modifiers.forEach((key, formula) -> data.setModifier(key, formula.calculate(builder.getLevel())));
 		return data;
 	}

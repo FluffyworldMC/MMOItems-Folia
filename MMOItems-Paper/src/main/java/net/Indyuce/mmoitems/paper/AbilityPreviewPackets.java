@@ -191,7 +191,9 @@ final class AbilityPreviewPackets extends PacketListenerAbstract implements List
         if (part != AbilityPreviewPart.BOTH) encodedBase = encodedBase.substring(part.suffix.length() + 1);
         final double base;
         try {
-            base = Double.parseDouble(encodedBase);
+            base = encodedBase.startsWith(PaperServerAdapter.PREVIEW_BITS)
+                    ? Double.longBitsToDouble(Long.parseUnsignedLong(encodedBase.substring(PaperServerAdapter.PREVIEW_BITS.length()), 16))
+                    : Double.parseDouble(encodedBase);
         } catch (NumberFormatException ignored) {
             return marker;
         }

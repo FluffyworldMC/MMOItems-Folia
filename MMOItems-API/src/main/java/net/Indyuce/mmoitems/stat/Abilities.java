@@ -29,6 +29,7 @@ import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Optional;
@@ -86,15 +87,22 @@ public class Abilities extends ItemStat<RandomAbilityListData, AbilityListData> 
     @Override
     public void whenApplied(@NotNull ItemStackBuilder item, @NotNull AbilityListData data) {
         final List<String> abilityLore = new ArrayList<>();
+        final var configKeys = new HashSet<String>();
 
         for (var ability : data.getAbilities()) {
             final String prefix = "ability_" + ability.getHandler().getId().toLowerCase(Locale.ROOT) + "_";
+            final String configKey = ability.getConfigKey() == null ? null : ability.getConfigKey().toLowerCase(Locale.ROOT);
+            final String alias = configKey != null && configKeys.add(configKey) ? configKey + "_" : null;
             for (String modifier : List.of("damage", "cooldown")) {
                 if (!ability.getHandler().getModifiers().contains(modifier)) continue;
                 final double base = ability.getParameter(modifier);
                 final String formattedBase = MythicLib.plugin.getMMOConfig().decimals.format(base);
-                item.getLore().registerAbilityPreview(prefix + modifier + "_preview", modifier, base, formattedBase);
+                item.getLore().registerAbilityPreview(prefix + modifier + "_preview", alias == null ? null : alias + modifier,
+                        modifier, base, formattedBase);
             }
+            if (alias != null)
+                for (String modifier : ability.getModifiers())
+                    item.getLore().registerPlaceholder(alias + modifier, MythicLib.plugin.getMMOConfig().decimals.format(ability.getParameter(modifier)));
             if (ability.hidesFromLore()) continue;
 
             final StringBuilder builder = new StringBuilder(generalFormat

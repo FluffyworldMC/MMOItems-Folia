@@ -109,13 +109,19 @@ public class LoreBuilder extends Buildable<List<String>> {
         placeholders.put(path, String.valueOf(value));
     }
 
-    public void registerAbilityPreview(String path, String modifier, double base, String formattedBase) {
+    public void registerAbilityPreview(String path, @Nullable String alias, String modifier, double base, String formattedBase) {
         var adapter = MMOItems.plugin.getServerAdapter();
         for (var part : AbilityPreviewPart.values()) {
             String placeholder = part == AbilityPreviewPart.BOTH ? path : path + "_" + part.suffix;
             String fallback = part == AbilityPreviewPart.DELTA ? "" : formattedBase;
-            abilityPreviews.put(placeholder, adapter.abilityPreview(modifier, base, fallback, part));
+            String preview = adapter.abilityPreview(modifier, base, fallback, part);
+            abilityPreviews.put(placeholder, preview);
             registerPlaceholder(placeholder, fallback);
+            if (alias != null) {
+                String aliasPath = alias + (part == AbilityPreviewPart.BOTH ? "_preview" : "_" + part.suffix);
+                abilityPreviews.put(aliasPath, preview);
+                registerPlaceholder(aliasPath, fallback);
+            }
         }
     }
 

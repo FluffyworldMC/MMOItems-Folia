@@ -18,6 +18,7 @@ import org.bukkit.ChatColor;
 import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.entity.Player;
 import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
 
 import java.util.HashMap;
 import java.util.Map;
@@ -33,6 +34,7 @@ import java.util.Set;
 public class AbilityData extends Skill {
     private final TriggerType triggerType;
     private final boolean hide;
+    private final @Nullable String configKey;
     @NotNull
     private final Map<String, Double> modifiers = new HashMap<>();
 
@@ -41,6 +43,7 @@ public class AbilityData extends Skill {
 
         triggerType = MMOUtils.backwardsCompatibleTriggerType(object.get("CastMode").getAsString());
         hide = object.has("Hide") && object.get("Hide").getAsBoolean();
+        configKey = object.has("ConfigKey") ? object.get("ConfigKey").getAsString() : null;
 
         JsonObject modifiers = object.getAsJsonObject("Modifiers");
         modifiers.entrySet().forEach(entry -> setModifier(entry.getKey(), entry.getValue().getAsDouble()));
@@ -51,6 +54,7 @@ public class AbilityData extends Skill {
 
         triggerType = MMOUtils.backwardsCompatibleTriggerType(UtilityMethods.enumName(Objects.requireNonNull(config.getString("mode"), "Ability is missing mode")));
         hide = config.getBoolean("hide");
+        configKey = config.getName();
 
         for (String key : config.getKeys(false))
             if (!key.equalsIgnoreCase("mode") && !key.equalsIgnoreCase("type") && this.handler.getModifiers().contains(key))
@@ -72,10 +76,20 @@ public class AbilityData extends Skill {
     }
 
     public AbilityData(SkillHandler<?> ability, TriggerType triggerType, boolean hide) {
+        this(ability, triggerType, hide, null);
+    }
+
+    public AbilityData(SkillHandler<?> ability, TriggerType triggerType, boolean hide, @Nullable String configKey) {
         super(ability);
 
         this.triggerType = triggerType;
         this.hide = hide;
+        this.configKey = configKey;
+    }
+
+    @Nullable
+    public String getConfigKey() {
+        return configKey;
     }
 
     @Deprecated
@@ -175,6 +189,7 @@ public class AbilityData extends Skill {
         object.addProperty("Id", handler.getId());
         object.addProperty("CastMode", getTrigger().name());
         object.addProperty("Hide", this.hide);
+        if (configKey != null) object.addProperty("ConfigKey", configKey);
 
         JsonObject modifiers = new JsonObject();
         this.modifiers.keySet().forEach(modifier -> modifiers.addProperty(modifier, getParameter(modifier)));

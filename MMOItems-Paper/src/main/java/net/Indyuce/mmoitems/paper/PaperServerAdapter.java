@@ -16,6 +16,7 @@ import java.util.regex.Pattern;
 
 public class PaperServerAdapter implements ServerAdapter {
     static final String PREVIEW_KEY = "mmoitems.ability_preview.";
+    static final String PREVIEW_BITS = "bits";
     private static final Pattern PREVIEW_MARKER = Pattern.compile("\\{mi-preview:(damage|cooldown)(?::(value|delta))?:([^:{}]+):([^{}]*)}");
     private volatile Runnable stopAbilityPreviews;
 
@@ -36,11 +37,13 @@ public class PaperServerAdapter implements ServerAdapter {
     public String abilityPreview(String modifier, double base, String fallback, AbilityPreviewPart part) {
         if (stopAbilityPreviews == null || !Double.isFinite(base)) return fallback;
         String markerType = part == AbilityPreviewPart.BOTH ? modifier : modifier + ":" + part.suffix;
-        return "{mi-preview:" + markerType + ":" + Double.toHexString(base) + ":" + fallback + "}";
+        // A hexadecimal double containing a dot can be split by CraftBukkit's legacy URL parser.
+        String encodedBase = PREVIEW_BITS + Long.toUnsignedString(Double.doubleToRawLongBits(base), 16);
+        return "{mi-preview:" + markerType + ":" + encodedBase + ":" + fallback + "}";
     }
 
     @Override
-    public String loreForWidthMeasurement(String lore) {
+    public String applyAbilityPreviewFallbacks(String lore) {
         return lore.contains("{mi-preview:") ? PREVIEW_MARKER.matcher(lore).replaceAll("$4") : lore;
     }
 
