@@ -269,7 +269,7 @@ public class ItemStackBuilder {
         } else effectiveLore = parsedLore;
 
         // Apply lore to item
-        AdventureUtils.setLore(meta, effectiveLore);
+        MMOItems.plugin.getServerAdapter().setItemLore(meta, effectiveLore);
 
         if (meta.hasDisplayName()) {
 

@@ -4,7 +4,7 @@ main: net.Indyuce.mmoitems.MMOItems
 author: Indyuce
 description: ${project.description}
 depend: [MythicLib]
-softdepend: [WorldGuard,Residence,BossShopPro,MMOCore,MMOProfiles,MythicMobs,PlaceholderAPI,Vault,Denizen,MythicEnchants]
+softdepend: [WorldGuard,Residence,BossShopPro,MMOCore,MMOProfiles,MythicMobs,PlaceholderAPI,Vault,Denizen,MythicEnchants,packetevents]
 loadbefore: [MMOInventory, Oraxen]
 api-version: 1.14
 folia-supported: true

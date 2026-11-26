@@ -157,8 +157,12 @@ public class AbilityData extends Skill {
         if (hasModifier("stamina")) rpgPlayer.giveStamina(-meta.getParameter("stamina"));
 
         // Apply cooldown
-        double cooldown = meta.getParameter("cooldown") * (1 - Math.min(.8, meta.getCaster().getStat("COOLDOWN_REDUCTION") / 100));
+        double cooldown = applyCooldownReduction(meta.getParameter("cooldown"), meta.getCaster().getStat("COOLDOWN_REDUCTION"));
         if (cooldown > 0) meta.getCaster().getData().getCooldownMap().applyCooldown(this, cooldown);
+    }
+
+    public static double applyCooldownReduction(double base, double reduction) {
+        return base * (1 - Math.min(.8, reduction / 100));
     }
 
     @Override

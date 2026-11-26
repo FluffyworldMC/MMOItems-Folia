@@ -30,6 +30,7 @@ import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 import java.util.Optional;
 
 public class Abilities extends ItemStat<RandomAbilityListData, AbilityListData> {
@@ -87,6 +88,13 @@ public class Abilities extends ItemStat<RandomAbilityListData, AbilityListData> 
         final List<String> abilityLore = new ArrayList<>();
 
         for (var ability : data.getAbilities()) {
+            final String prefix = "ability_" + ability.getHandler().getId().toLowerCase(Locale.ROOT) + "_";
+            for (String modifier : List.of("damage", "cooldown")) {
+                if (!ability.getHandler().getModifiers().contains(modifier)) continue;
+                final double base = ability.getParameter(modifier);
+                final String formattedBase = MythicLib.plugin.getMMOConfig().decimals.format(base);
+                item.getLore().registerAbilityPreview(prefix + modifier + "_preview", modifier, base, formattedBase);
+            }
             if (ability.hidesFromLore()) continue;
 
             final StringBuilder builder = new StringBuilder(generalFormat
@@ -99,7 +107,7 @@ public class Abilities extends ItemStat<RandomAbilityListData, AbilityListData> 
             int lineCounter = 0;
             for (String modifier : ability.getModifiers()) {
                 final String formattedValue = MythicLib.plugin.getMMOConfig().decimals.format(ability.getParameter(modifier));
-                item.getLore().registerPlaceholder("ability_" + ability.getHandler().getId().toLowerCase() + "_" + modifier, formattedValue);
+                item.getLore().registerPlaceholder(prefix + modifier, formattedValue);
                 builder.append(newLine ? modifierNewLine : modifierSplitter);
                 builder.append(modifierForEach
                         .replace("{modifier}", ability.getHandler().getParameterName(modifier))

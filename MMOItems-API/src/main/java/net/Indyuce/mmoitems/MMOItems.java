@@ -198,6 +198,7 @@ public class MMOItems extends MMOPlugin {
 
         // Load MMOItemsBukkit module
         UtilityMethods.bukkitBootstrap(this, "net.Indyuce.mmoitems.MMOItemsBukkit");
+        serverAdapter.enableAbilityPreviews(this);
 
         /*
          * This tasks updates twice a second player inventories on the server.
@@ -261,6 +262,8 @@ public class MMOItems extends MMOPlugin {
 
     @Override
     public void onDisable() {
+        if (serverAdapter != null) serverAdapter.disableAbilityPreviews();
+
         // Support for early plugin disabling
         if (!hasLoadedSuccessfully)
             return;

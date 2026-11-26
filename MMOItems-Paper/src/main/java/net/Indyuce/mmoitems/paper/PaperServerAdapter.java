@@ -1,6 +1,7 @@
 package net.Indyuce.mmoitems.paper;
 
 import io.lumine.mythic.lib.MythicLib;
+import net.Indyuce.mmoitems.MMOItems;
 import net.Indyuce.mmoitems.server.ServerAdapter;
 import net.Indyuce.mmoitems.stat.type.DoubleStat;
 import net.Indyuce.mmoitems.util.MMOUtils;
@@ -9,7 +10,56 @@ import net.kyori.adventure.text.TextReplacementConfig;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.ItemMeta;
 
+import java.util.ArrayList;
+import java.util.List;
+import java.util.regex.Pattern;
+
 public class PaperServerAdapter implements ServerAdapter {
+    static final String PREVIEW_KEY = "mmoitems.ability_preview.";
+    private static final Pattern PREVIEW_MARKER = Pattern.compile("\\{mi-preview:(damage|cooldown)(?::(value|delta))?:([^:{}]+):([^{}]*)}");
+    private volatile Runnable stopAbilityPreviews;
+
+    @Override
+    public void enableAbilityPreviews(MMOItems plugin) {
+        if (!MythicLib.plugin.getVersion().isUnder(1, 20, 5)
+                && plugin.getServer().getPluginManager().isPluginEnabled("packetevents"))
+            stopAbilityPreviews = AbilityPreviewPackets.start(plugin);
+    }
+
+    @Override
+    public void disableAbilityPreviews() {
+        if (stopAbilityPreviews != null) stopAbilityPreviews.run();
+        stopAbilityPreviews = null;
+    }
+
+    @Override
+    public String abilityPreview(String modifier, double base, String fallback, AbilityPreviewPart part) {
+        if (stopAbilityPreviews == null || !Double.isFinite(base)) return fallback;
+        String markerType = part == AbilityPreviewPart.BOTH ? modifier : modifier + ":" + part.suffix;
+        return "{mi-preview:" + markerType + ":" + Double.toHexString(base) + ":" + fallback + "}";
+    }
+
+    @Override
+    public String loreForWidthMeasurement(String lore) {
+        return lore.contains("{mi-preview:") ? PREVIEW_MARKER.matcher(lore).replaceAll("$4") : lore;
+    }
+
+    @Override
+    public void setItemLore(ItemMeta meta, List<String> lore) {
+        ServerAdapter.super.setItemLore(meta, lore);
+        if (lore.stream().noneMatch(line -> line.contains("{mi-preview:"))) return;
+
+        List<Component> original = meta.lore();
+        if (original == null) return;
+        List<Component> components = new ArrayList<>(original);
+        var replacement = TextReplacementConfig.builder().match(PREVIEW_MARKER).replacement((match, builder) -> {
+            String part = match.group(2) == null ? "" : match.group(2) + ".";
+            return Component.translatable().key(PREVIEW_KEY + match.group(1) + "." + part + match.group(3))
+                    .fallback(match.group(4)).style(builder.build().style()).build();
+        }).build();
+        components.replaceAll(line -> line.replaceText(replacement));
+        meta.lore(components);
+    }
 
     @Override
     public DoubleStat consumableConsumeSeconds() {

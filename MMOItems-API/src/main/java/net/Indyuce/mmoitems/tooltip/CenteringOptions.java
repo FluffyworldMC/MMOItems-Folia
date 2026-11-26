@@ -2,6 +2,7 @@ package net.Indyuce.mmoitems.tooltip;
 
 import io.lumine.mythic.lib.UtilityMethods;
 import io.lumine.mythic.lib.util.lang3.Validate;
+import net.Indyuce.mmoitems.MMOItems;
 import org.bukkit.configuration.ConfigurationSection;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
@@ -65,7 +66,7 @@ public class CenteringOptions {
 
     @NotNull
     private String center(@NotNull String line, int fontSize, int span) {
-        final int length = (int) Math.round(lengthApprox(line, fontSize)); // Approximate line length
+        final int length = (int) Math.round(lengthApprox(MMOItems.plugin.getServerAdapter().loreForWidthMeasurement(line), fontSize));
         if (length >= span) return line; // Cannot center as it's too big
         final int offset = (span - length) / 2; // Either ceil or floor, not really important
         return UtilityMethods.getSpaceFont(offset) + line;

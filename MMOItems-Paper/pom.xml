@@ -51,6 +51,13 @@
 
     </build>
 
+    <repositories>
+        <repository>
+            <id>codemc-releases</id>
+            <url>https://repo.codemc.io/repository/maven-releases/</url>
+        </repository>
+    </repositories>
+
     <!--
     Order of dependencies matters in Maven because
     the first wins when multiple classpaths match
@@ -86,6 +93,13 @@
             <groupId>net.Indyuce</groupId>
             <artifactId>MMOItems-API</artifactId>
             <version>6.10.1-SNAPSHOT</version>
+            <optional>true</optional>
+        </dependency>
+        <dependency>
+            <groupId>com.github.retrooper</groupId>
+            <artifactId>packetevents-api</artifactId>
+            <version>2.11.2</version>
+            <scope>provided</scope>
             <optional>true</optional>
         </dependency>
 

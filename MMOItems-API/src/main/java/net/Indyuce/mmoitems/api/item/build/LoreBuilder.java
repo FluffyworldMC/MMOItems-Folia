@@ -5,6 +5,7 @@ import io.lumine.mythic.lib.MythicLib;
 import io.lumine.mythic.lib.script.util.expression.numeric.NumericExpression;
 import io.lumine.mythic.lib.util.annotation.BackwardsCompatibility;
 import net.Indyuce.mmoitems.MMOItems;
+import net.Indyuce.mmoitems.server.ServerAdapter.AbilityPreviewPart;
 import net.Indyuce.mmoitems.api.ItemTier;
 import net.Indyuce.mmoitems.tooltip.TooltipTexture;
 import net.Indyuce.mmoitems.util.Buildable;
@@ -29,6 +30,7 @@ public class LoreBuilder extends Buildable<List<String>> {
     private final List<String> lore = new ArrayList<>();
     private final List<String> end = new ArrayList<>();
     private final Map<String, String> placeholders = new HashMap<>();
+    private final Map<String, String> abilityPreviews = new HashMap<>();
 
     public LoreBuilder(@NotNull ItemStackBuilder builder) {
         this.parent = builder;
@@ -107,6 +109,16 @@ public class LoreBuilder extends Buildable<List<String>> {
         placeholders.put(path, String.valueOf(value));
     }
 
+    public void registerAbilityPreview(String path, String modifier, double base, String formattedBase) {
+        var adapter = MMOItems.plugin.getServerAdapter();
+        for (var part : AbilityPreviewPart.values()) {
+            String placeholder = part == AbilityPreviewPart.BOTH ? path : path + "_" + part.suffix;
+            String fallback = part == AbilityPreviewPart.DELTA ? "" : formattedBase;
+            abilityPreviews.put(placeholder, adapter.abilityPreview(modifier, base, fallback, part));
+            registerPlaceholder(placeholder, fallback);
+        }
+    }
+
     /**
      * Parses a string with registered special placeholders
      *
@@ -117,6 +129,10 @@ public class LoreBuilder extends Buildable<List<String>> {
      */
     @NotNull
     public String applySpecialPlaceholders(String str) {
+        return applySpecialPlaceholders(str, false);
+    }
+
+    private String applySpecialPlaceholders(String str, boolean renderAbilityPreviews) {
 
         int min = str.indexOf("{");
         while (min >= 0) {
@@ -125,7 +141,8 @@ public class LoreBuilder extends Buildable<List<String>> {
 
             // Compute and apply placeholder
             final String placeholder = str.substring(min + 1, max);
-            final String value = placeholders.get(placeholder);
+            final String value = renderAbilityPreviews ? abilityPreviews.getOrDefault(placeholder, placeholders.get(placeholder))
+                    : placeholders.get(placeholder);
             if (value != null) {
                 str = str.substring(0, min) + value + str.substring(max + 1);
                 max += value.length() - placeholder.length() - 2;
@@ -208,7 +225,7 @@ public class LoreBuilder extends Buildable<List<String>> {
             if (lineType.isSuperBar()) currentLine = currentLine.substring(6);
 
             currentLine = MythicLib.plugin.getPlaceholderParser().parse(null, currentLine); // Apply PAPI placeholders
-            currentLine = applySpecialPlaceholders(currentLine); // Apply internal placeholders
+            currentLine = applySpecialPlaceholders(currentLine, true); // Apply internal placeholders
 
             // [BACKWARDS COMPATIBILITY] PAPI math expansion is now recommended
             final String match = MMOUtils.substringBetween(currentLine, "MATH%", "%");
