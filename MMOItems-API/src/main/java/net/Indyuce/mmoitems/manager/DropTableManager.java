@@ -8,6 +8,7 @@ import net.Indyuce.mmoitems.api.block.CustomBlock;
 import net.Indyuce.mmoitems.api.droptable.DropTable;
 import net.Indyuce.mmoitems.api.event.ItemDropEvent;
 import net.Indyuce.mmoitems.api.player.PlayerData;
+import net.Indyuce.mmoitems.util.Scheduling;
 import org.bukkit.Bukkit;
 import org.bukkit.GameMode;
 import org.bukkit.Material;
@@ -119,7 +120,7 @@ public class DropTableManager implements Listener, Reloadable {
 				if (called.isCancelled())
 					return;
 
-				Bukkit.getScheduler().runTaskLater(MMOItems.plugin, () -> {
+				Scheduling.runLocationLater(MMOItems.plugin, block.getLocation(), () -> {
 					for (ItemStack drop : drops)
 						UtilityMethods.dropItemNaturally(block.getLocation(), drop);
 				}, 2);
@@ -135,7 +136,7 @@ public class DropTableManager implements Listener, Reloadable {
 			if (called.isCancelled())
 				return;
 
-			Bukkit.getScheduler().runTaskLater(MMOItems.plugin, () -> {
+			Scheduling.runLocationLater(MMOItems.plugin, block.getLocation(), () -> {
 				for (ItemStack drop : drops)
 					UtilityMethods.dropItemNaturally(block.getLocation(), drop);
 			}, 2);

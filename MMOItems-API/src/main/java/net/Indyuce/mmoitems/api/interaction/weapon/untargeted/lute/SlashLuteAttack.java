@@ -9,10 +9,11 @@ import net.Indyuce.mmoitems.MMOItems;
 import net.Indyuce.mmoitems.api.util.SoundReader;
 import net.Indyuce.mmoitems.stat.data.ProjectileParticlesData;
 import net.Indyuce.mmoitems.util.MMOUtils;
+import net.Indyuce.mmoitems.util.SyncRunnable;
 import org.bukkit.Location;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.LivingEntity;
-import org.bukkit.scheduler.BukkitRunnable;
+import org.bukkit.entity.Player;
 import org.bukkit.util.Vector;
 import org.jetbrains.annotations.NotNull;
 
@@ -21,9 +22,10 @@ public class SlashLuteAttack implements LuteAttackHandler {
 
     @Override
     public void handle(PlayerMetadata caster, double damage, NBTItem nbt, double range, @NotNull Vector weight, @NotNull SoundReader sound, @NotNull ProjectileParticlesData projParticle) {
-        new BukkitRunnable() {
-            final Vector vec = caster.getPlayer().getEyeLocation().getDirection();
-            final Location loc = caster.getPlayer().getLocation().add(0, 1.3, 0);
+        final Player player = caster.getPlayer();
+        new SyncRunnable() {
+            final Vector vec = player.getEyeLocation().getDirection();
+            final Location loc = player.getLocation().add(0, 1.3, 0);
             double ti = 1;
 
             public void run() {
@@ -34,10 +36,15 @@ public class SlashLuteAttack implements LuteAttackHandler {
                     if (RANDOM.nextBoolean()) {
                         loc.setDirection(vec);
                         loc.setYaw(loc.getYaw() + k);
-                        loc.setPitch(caster.getPlayer().getEyeLocation().getPitch());
+                        loc.setPitch(player.getEyeLocation().getPitch());
 
                         projParticle.shootParticle(loc.clone().add(loc.getDirection().multiply(1.5 * ti)));
                     }
+            }
+
+            @Override
+            public Entity trackedEntity() {
+                return player;
             }
         }.runTaskTimer(MMOItems.plugin, 0, 1);
 

@@ -20,7 +20,7 @@ import net.Indyuce.mmoitems.api.player.PlayerData;
 import net.Indyuce.mmoitems.api.util.DeathDowngrading;
 import net.Indyuce.mmoitems.stat.data.PotionEffectData;
 import net.Indyuce.mmoitems.util.MMOUtils;
-import org.bukkit.Bukkit;
+import net.Indyuce.mmoitems.util.Scheduling;
 import org.bukkit.Material;
 import org.bukkit.entity.LivingEntity;
 import org.bukkit.entity.Player;
@@ -64,7 +64,7 @@ public class PlayerListener implements Listener {
          * and no dupes will be caused, and if a plugin adds items, they will be
          * included and downgraded. I think that's reasonable behaviour.
          */
-        Bukkit.getScheduler().runTaskLater(MMOItems.plugin, () -> {
+        Scheduling.runEntityLater(MMOItems.plugin, event.getEntity(), () -> {
             if (!playerData.isOnline()) return;
             DeathDowngrading.playerDeathDowngrade(playerData, event.getEntity());
         }, 3L);

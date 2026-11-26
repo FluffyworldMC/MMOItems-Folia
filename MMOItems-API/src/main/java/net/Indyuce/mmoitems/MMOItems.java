@@ -45,6 +45,7 @@ import net.Indyuce.mmoitems.manager.data.YAMLDatabaseImpl;
 import net.Indyuce.mmoitems.server.ServerAdapter;
 import net.Indyuce.mmoitems.server.SpigotServerAdapter;
 import net.Indyuce.mmoitems.util.PluginUtils;
+import net.Indyuce.mmoitems.util.Scheduling;
 import org.bukkit.Bukkit;
 import org.bukkit.ChatColor;
 import org.bukkit.command.ConsoleCommandSender;
@@ -52,7 +53,6 @@ import org.bukkit.entity.Player;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
 import org.bukkit.inventory.ItemStack;
-import org.bukkit.scheduler.BukkitRunnable;
 import org.jetbrains.annotations.NotNull;
 
 import javax.annotation.Nullable;
@@ -204,10 +204,11 @@ public class MMOItems extends MMOPlugin {
          * allows now to use a glitchy itemEquipEvent. Must be called after
          * loading the config since it checks for a config option
          */
-        Bukkit.getScheduler().runTaskTimer(this, () -> {
+        final long inventoryDelay = Math.max(1L, getConfig().getInt("inventory-update-delay"));
+        Scheduling.runGlobalTimer(this, () -> {
             for (Player player : Bukkit.getOnlinePlayers())
-                PlayerData.get(player).resolveInventory();
-        }, 100, getConfig().getInt("inventory-update-delay"));
+                Scheduling.runEntity(this, player, () -> PlayerData.get(player).resolveInventory());
+        }, 100, inventoryDelay);
 
         PluginUtils.isDependencyPresent("mcMMO", unused -> Bukkit.getPluginManager().registerEvents(new McMMONonRPGHook(), this));
 
@@ -225,16 +226,14 @@ public class MMOItems extends MMOPlugin {
         PluginUtils.hookDependencyIfPresent("AdvancedEnchantments", true, plugin -> Bukkit.getPluginManager().registerEvents(new AdvancedEnchantmentsHook(), this));
         PluginUtils.hookDependencyIfPresent("PlaceholderAPI", true, unused -> new MMOItemsPlaceholders().register());
 
-        PluginUtils.hookDependencyIfPresent("BossShopPro", true, plugin -> new BukkitRunnable() {
-            public void run() {
-                //noinspection ProhibitedExceptionCaught
-                try {
-                    new MMOItemsRewardTypes().register();
-                } catch (NullPointerException ignored) {
-                    getLogger().log(Level.SEVERE, "Could not Hook onto BossShopPro");
-                }
+        PluginUtils.hookDependencyIfPresent("BossShopPro", true, plugin -> Scheduling.runGlobalLater(this, () -> {
+            //noinspection ProhibitedExceptionCaught
+            try {
+                new MMOItemsRewardTypes().register();
+            } catch (NullPointerException ignored) {
+                getLogger().log(Level.SEVERE, "Could not Hook onto BossShopPro");
             }
-        }.runTaskLater(this, 1L));
+        }, 1L));
 
 		/*if (Bukkit.getPluginManager().getPlugin("Denizen") != null) {
 			new DenizenHook();
@@ -253,6 +252,9 @@ public class MMOItems extends MMOPlugin {
         getCommand("mmoitems").setExecutor(mmoitemsCommand);
         getCommand("mmoitems").setTabCompleter(mmoitemsCommand);
 
+        if (Scheduling.isFolia())
+            getLogger().log(Level.INFO, "Folia detected. Tasks follow the region that owns each player, entity and block.");
+
         // Mark plugin as successfully enabled
         hasLoadedSuccessfully = true;
     }
@@ -266,8 +268,10 @@ public class MMOItems extends MMOPlugin {
         // Save player data
         playerDataManager.close();
 
-        // Drop abandoned items
-        DeathItemsHandler.getActive().forEach(DeathItemsHandler::dropItems);
+        // Drop abandoned items on the region that owns each death location
+        DeathItemsHandler.dropActive();
+
+        Scheduling.cancelTasks(this);
 
         // WorldGen
         this.worldGenManager.unload();

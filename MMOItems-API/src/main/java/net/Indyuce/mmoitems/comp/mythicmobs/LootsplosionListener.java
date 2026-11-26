@@ -6,18 +6,20 @@ import io.lumine.mythic.lib.api.item.NBTItem;
 import io.lumine.mythic.lib.version.VParticle;
 import net.Indyuce.mmoitems.MMOItems;
 import net.Indyuce.mmoitems.util.MMOUtils;
+import net.Indyuce.mmoitems.util.Scheduling;
+import net.Indyuce.mmoitems.util.SyncRunnable;
 import net.Indyuce.mmoitems.api.ItemTier;
 import org.bukkit.Bukkit;
 import org.bukkit.ChatColor;
 import org.bukkit.Color;
 import org.bukkit.Particle;
+import org.bukkit.entity.Entity;
 import org.bukkit.entity.Item;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
 import org.bukkit.event.entity.ItemSpawnEvent;
 import org.bukkit.inventory.ItemStack;
-import org.bukkit.scheduler.BukkitRunnable;
 import org.bukkit.util.Vector;
 
 import java.util.ArrayList;
@@ -68,11 +70,11 @@ public class LootsplosionListener implements Listener {
             }
 
             drops.remove(item.getItemStack());
-            item.teleport(item.getLocation().add(0, offset, 0));
+            Scheduling.teleport(item, item.getLocation().add(0, offset, 0));
             item.setVelocity(randomVector());
 
             if (colored)
-                Bukkit.getScheduler().runTask(MMOItems.plugin, () -> {
+                Scheduling.runEntity(MMOItems.plugin, item, () -> {
                     NBTItem nbt = MythicLib.plugin.getVersion().getWrapper().getNBTItem(item.getItemStack());
                     if (nbt.hasTag("MMOITEMS_TIER")) {
                         ItemTier tier = MMOItems.plugin.getTiers().get(nbt.getString("MMOITEMS_TIER"));
@@ -89,7 +91,7 @@ public class LootsplosionListener implements Listener {
         return new Vector(Math.cos(RANDOM.nextDouble() * Math.PI * 2) * offset, height, Math.sin(RANDOM.nextDouble() * Math.PI * 2) * offset);
     }
 
-    public class LootColor extends BukkitRunnable {
+    public class LootColor extends SyncRunnable {
         private final Item item;
         private final Color color;
 
@@ -100,6 +102,11 @@ public class LootsplosionListener implements Listener {
             this.color = MMOUtils.toRGB(color);
 
             runTaskTimer(MMOItems.plugin, 0, 1);
+        }
+
+        @Override
+        public Entity trackedEntity() {
+            return item;
         }
 
         @Override

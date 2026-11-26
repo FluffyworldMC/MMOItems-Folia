@@ -20,6 +20,7 @@ import net.Indyuce.mmoitems.stat.type.ItemStat;
 import net.Indyuce.mmoitems.stat.type.Previewable;
 import net.Indyuce.mmoitems.stat.type.StatHistory;
 import net.Indyuce.mmoitems.tooltip.TooltipTexture;
+import net.Indyuce.mmoitems.util.Scheduling;
 import org.bukkit.Bukkit;
 import org.bukkit.ChatColor;
 import org.bukkit.Material;
@@ -261,7 +262,7 @@ public class ItemStackBuilder {
 
         // Call event, only synchronously
         final List<String> effectiveLore;
-        if (Bukkit.isPrimaryThread()) {
+        if (Scheduling.isTickThread()) {
             var called = new GenerateLoreEvent(builtMMOItem, lore, parsedLore, unparsedLore);
             Bukkit.getPluginManager().callEvent(called);
             effectiveLore = called.getParsedLore();

@@ -8,10 +8,14 @@ import org.bukkit.block.Biome;
 import org.bukkit.block.Block;
 import org.bukkit.block.BlockFace;
 import org.bukkit.configuration.ConfigurationSection;
+import org.bukkit.generator.LimitedRegion;
+import org.jetbrains.annotations.NotNull;
 
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
+import java.util.Random;
+import java.util.function.Predicate;
 
 public class WorldGenTemplate {
     private final String id;
@@ -109,6 +113,49 @@ public class WorldGenTemplate {
 
         // can generate if no restrictions applied
         return true;
+    }
+
+    /**
+     * Same rules as {@link #canGenerate(Location)}, but only reads blocks through
+     * the chunk snapshot Folia gives world generators. Touching the live world
+     * from a populator throws.
+     */
+    public boolean canGenerate(@NotNull LimitedRegion region, int x, int y, int z, long worldSeed, int chunkX, int chunkZ) {
+        Biome biome = region.getBiome(x, y, z);
+        if ((!biomeWhitelist.isEmpty() && !biomeWhitelist.contains(VersionUtils.name(biome)))
+                || (!biomeBlacklist.isEmpty() && biomeBlacklist.contains(VersionUtils.name(biome))))
+            return false;
+
+        if (slimeChunk && !isSlimeChunk(worldSeed, chunkX, chunkZ))
+            return false;
+
+        if (!bordering.isEmpty() && !neighborsMatch(region, x, y, z, this::canBorder))
+            return false;
+
+        if (!notBordering.isEmpty())
+            return neighborsMatch(region, x, y, z, this::canNotBorder);
+
+        return true;
+    }
+
+    private boolean neighborsMatch(LimitedRegion region, int x, int y, int z, Predicate<Material> test) {
+        for (BlockFace face : BlockFace.values()) {
+            int nx = x + face.getModX();
+            int ny = y + face.getModY();
+            int nz = z + face.getModZ();
+            if (!region.isInRegion(nx, ny, nz) || !test.test(region.getType(nx, ny, nz)))
+                return false;
+        }
+        return true;
+    }
+
+    private static boolean isSlimeChunk(long seed, int chunkX, int chunkZ) {
+        Random random = new Random(seed +
+                (int) (chunkX * chunkX * 0x4c1906) +
+                (int) (chunkX * 0x5ac0db) +
+                (int) (chunkZ * chunkZ) * 0x4307a7L +
+                (int) (chunkZ * 0x5f24f) ^ 0x3ad8025fL);
+        return random.nextInt(10) == 0;
     }
 
     public boolean canReplace(Material type) {

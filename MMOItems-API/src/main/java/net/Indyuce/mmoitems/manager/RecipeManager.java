@@ -23,6 +23,7 @@ import net.Indyuce.mmoitems.gui.edition.recipe.RecipeTypeListGUI;
 import net.Indyuce.mmoitems.gui.edition.recipe.gui.RecipeEditorGUI;
 import net.Indyuce.mmoitems.gui.edition.recipe.registry.RecipeRegistry;
 import net.Indyuce.mmoitems.gui.edition.recipe.registry.burninglegacy.BurningRecipeInformation;
+import net.Indyuce.mmoitems.util.Scheduling;
 import org.bukkit.Bukkit;
 import org.bukkit.Keyed;
 import org.bukkit.Material;
@@ -147,7 +148,7 @@ public class RecipeManager implements Reloadable {
         ffp.sendTo(FriendlyFeedbackCategory.FAILURE, MMOItems.getConsole());
 
         // Load legacy recipes onto Bukkit System
-        Bukkit.getScheduler().runTask(MMOItems.plugin, () -> getBukkitRecipes().forEach(Bukkit::addRecipe));
+        Scheduling.runGlobal(MMOItems.plugin, () -> getBukkitRecipes().forEach(Bukkit::addRecipe));
     }
 
     @Deprecated
@@ -207,7 +208,7 @@ public class RecipeManager implements Reloadable {
      * Unregisters bukkit and MythicLib recipes and loads everything again.
      */
     public void reload() {
-        Bukkit.getScheduler().runTask(MMOItems.plugin, () -> {
+        Scheduling.runGlobal(MMOItems.plugin, () -> {
 
             // Remove all recipes
             for (NamespacedKey recipe : getNamespacedKeys()) {

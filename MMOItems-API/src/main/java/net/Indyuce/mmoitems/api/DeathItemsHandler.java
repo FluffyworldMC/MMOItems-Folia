@@ -1,7 +1,7 @@
 package net.Indyuce.mmoitems.api;
 
 import net.Indyuce.mmoitems.MMOItems;
-import org.bukkit.Bukkit;
+import net.Indyuce.mmoitems.util.Scheduling;
 import org.bukkit.Location;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
@@ -77,7 +77,26 @@ public class DeathItemsHandler {
      */
     public static void readAndRemove(@NotNull Player player) {
         final @Nullable DeathItemsHandler handler = PLAYER_INFO.remove(player.getUniqueId());
-        if (handler != null) Bukkit.getScheduler().runTaskLater(MMOItems.plugin, () -> handler.giveItems(player), 10);
+        if (handler != null) Scheduling.runEntityLater(MMOItems.plugin, player, () -> handler.giveItems(player), 10);
+    }
+
+    /**
+     * Drops cached soulbound items on the region that owns each death location.
+     * Called from plugin shutdown, which on Folia is not allowed to touch those regions directly.
+     */
+    public static void dropActive() {
+        for (DeathItemsHandler handler : new ArrayList<>(PLAYER_INFO.values())) {
+            if (handler.lastLocation.getWorld() == null) continue;
+            if (!Scheduling.isFolia()) {
+                handler.dropItems();
+                continue;
+            }
+            try {
+                Scheduling.runLocation(MMOItems.plugin, handler.lastLocation, handler::dropItems);
+            } catch (Throwable throwable) {
+                MMOItems.plugin.getLogger().warning("Could not drop cached soulbound items: " + throwable.getMessage());
+            }
+        }
     }
 
     /**

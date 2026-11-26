@@ -20,7 +20,7 @@ import net.Indyuce.mmoitems.comp.rpg.RPGPlayerImpl;
 import net.Indyuce.mmoitems.inventory.InventoryResolver;
 import net.Indyuce.mmoitems.stat.data.AbilityData;
 import net.Indyuce.mmoitems.stat.type.ItemStat;
-import org.bukkit.Bukkit;
+import net.Indyuce.mmoitems.util.Scheduling;
 import org.bukkit.OfflinePlayer;
 import org.bukkit.block.Block;
 import org.bukkit.entity.LivingEntity;
@@ -84,7 +84,9 @@ public class PlayerData extends SynchronizedDataHolder {
     }
 
     public void resolveModifiersLater() {
-        Bukkit.getScheduler().scheduleSyncDelayedTask(MMOItems.plugin, inventoryResolver::resolveModifiers);
+        final Player player = getPlayer();
+        if (player == null) Scheduling.runGlobal(MMOItems.plugin, inventoryResolver::resolveModifiers);
+        else Scheduling.runEntity(MMOItems.plugin, player, inventoryResolver::resolveModifiers);
     }
 
     /**

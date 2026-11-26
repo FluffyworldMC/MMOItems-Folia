@@ -590,13 +590,20 @@ public class MMOUtils {
      */
     public static List<Entity> getNearbyChunkEntities(Location loc) {
         List<Entity> entities = new ArrayList<>();
+        if (loc.getWorld() == null) return entities;
 
-        int cx = loc.getChunk().getX();
-        int cz = loc.getChunk().getZ();
+        int cx = loc.getBlockX() >> 4;
+        int cz = loc.getBlockZ() >> 4;
 
         for (int x = -1; x < 2; x++)
-            for (int z = -1; z < 2; z++)
-                entities.addAll(Arrays.asList(loc.getWorld().getChunkAt(cx + x, cz + z).getEntities()));
+            for (int z = -1; z < 2; z++) {
+                int chunkX = cx + x;
+                int chunkZ = cz + z;
+                // Folia throws if this thread does not own the chunk.
+                if (Scheduling.isFolia() && !Scheduling.isChunkOwned(loc.getWorld(), chunkX, chunkZ))
+                    continue;
+                entities.addAll(Arrays.asList(loc.getWorld().getChunkAt(chunkX, chunkZ).getEntities()));
+            }
 
         return entities;
     }

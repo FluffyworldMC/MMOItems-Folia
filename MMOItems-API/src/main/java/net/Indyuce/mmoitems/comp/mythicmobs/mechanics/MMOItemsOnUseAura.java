@@ -13,7 +13,7 @@ import io.lumine.mythic.bukkit.utils.Events;
 import net.Indyuce.mmoitems.MMOItems;
 import net.Indyuce.mmoitems.api.event.item.SpecialWeaponAttackEvent;
 import net.Indyuce.mmoitems.api.interaction.weapon.untargeted.*;
-import org.bukkit.scheduler.BukkitRunnable;
+import net.Indyuce.mmoitems.util.Scheduling;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
@@ -78,14 +78,7 @@ public class MMOItemsOnUseAura extends Aura implements ITargetedEntitySkill {
             //MM//OotilityCeption.Log("\u00a7c--->> \u00a7eMeta Skill Failure \u00a7c<<---");
 
             // Try again i guess?
-            (new BukkitRunnable() {
-                public void run() {
-
-                    // Run Async
-                    metaskill = GetSkill(skillName.get());
-
-                }
-            }).runTaskLater(MMOItems.plugin, 1L);
+            Scheduling.runGlobalLater(MMOItems.plugin, () -> metaskill = GetSkill(skillName.get()), 1L);
         }
     }
 

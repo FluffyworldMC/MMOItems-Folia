@@ -7,6 +7,7 @@ depend: [MythicLib]
 softdepend: [WorldGuard,Residence,BossShopPro,MMOCore,MMOProfiles,MythicMobs,PlaceholderAPI,Vault,Denizen,MythicEnchants]
 loadbefore: [MMOInventory, Oraxen]
 api-version: 1.14
+folia-supported: true
 website: www.phoenixdevt.fr
 commands:
     mmoitems:

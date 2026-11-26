@@ -1,8 +1,8 @@
 package net.Indyuce.mmoitems.api.edition.input;
 
 import net.Indyuce.mmoitems.api.edition.Edition;
+import net.Indyuce.mmoitems.util.Scheduling;
 import io.lumine.mythic.lib.util.lang3.Validate;
-import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
 import org.jetbrains.annotations.NotNull;
 
@@ -36,7 +36,7 @@ public abstract class PlayerInputHandler {
      * @param input Player input
      */
     protected void registerInput(@NotNull String input) {
-        Validate.isTrue(Bukkit.isPrimaryThread(), "Input must be registered on primary thread");
+        Validate.isTrue(Scheduling.isTickThread(), "Input must be registered on a server tick thread");
 
         // If input is 'cancel' just cancel
         if (input.equalsIgnoreCase("cancel") || edition.processInput(input)) {

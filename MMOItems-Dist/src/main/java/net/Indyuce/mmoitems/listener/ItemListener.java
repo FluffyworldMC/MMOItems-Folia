@@ -12,6 +12,7 @@ import net.Indyuce.mmoitems.api.interaction.util.DurabilityItem;
 import net.Indyuce.mmoitems.api.util.MMOItemReforger;
 import net.Indyuce.mmoitems.listener.reforging.*;
 import net.Indyuce.mmoitems.reforge.ReforgeReason;
+import net.Indyuce.mmoitems.util.Scheduling;
 import org.bukkit.Bukkit;
 import org.bukkit.Material;
 import org.bukkit.entity.EntityType;
@@ -66,7 +67,7 @@ public class ItemListener implements Listener {
         final ItemStack originalResult = inv.getResult();
 
         inv.setResult(air);
-        Bukkit.getScheduler().runTaskLater(MMOItems.plugin, () -> {
+        Scheduling.runEntityLater(MMOItems.plugin, player, () -> {
             List<ItemStack> items = Arrays.stream(inv.getMatrix())
                     .filter(Objects::nonNull)
                     .filter(itemStack -> !itemStack.getType().isAir())

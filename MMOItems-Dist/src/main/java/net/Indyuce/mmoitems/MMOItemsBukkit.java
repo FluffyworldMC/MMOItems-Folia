@@ -6,7 +6,9 @@ import net.Indyuce.mmoitems.listener.*;
 import net.Indyuce.mmoitems.listener.option.DroppedItems;
 import net.Indyuce.mmoitems.listener.option.SoulboundNoDrop;
 import net.Indyuce.mmoitems.util.PluginUtils;
+import net.Indyuce.mmoitems.util.Scheduling;
 import org.bukkit.Bukkit;
+import org.bukkit.entity.Player;
 
 public class MMOItemsBukkit {
 
@@ -34,7 +36,10 @@ public class MMOItemsBukkit {
         if (!plugin.getConfig().getBoolean("soulbound.can-drop"))
             Bukkit.getPluginManager().registerEvents(new SoulboundNoDrop(), plugin);
 
-        Bukkit.getScheduler().runTaskTimer(plugin, () -> PlayerData.getLoaded().forEach(this::tickOnline), 100, 20);
+        Scheduling.runGlobalTimer(plugin, () -> {
+            for (Player player : Bukkit.getOnlinePlayers())
+                Scheduling.runEntity(plugin, player, () -> tickOnline(PlayerData.get(player)));
+        }, 100, 20);
     }
 
     public static MMOItemsBukkit bukkitBootstrap(MMOItems plugin) {

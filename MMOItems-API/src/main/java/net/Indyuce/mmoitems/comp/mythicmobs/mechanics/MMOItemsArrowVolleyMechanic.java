@@ -15,6 +15,7 @@ import io.lumine.mythic.lib.api.crafting.uimanager.ProvidedUIFilter;
 import io.lumine.mythic.lib.api.crafting.uimanager.UIFilterManager;
 import net.Indyuce.mmoitems.MMOItems;
 import net.Indyuce.mmoitems.listener.ItemUse;
+import net.Indyuce.mmoitems.util.Scheduling;
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
 import org.bukkit.Material;
@@ -225,10 +226,10 @@ public class MMOItemsArrowVolleyMechanic extends SkillMechanic implements ITarge
         }
 
         // Remove after delay
-        Bukkit.getScheduler().scheduleSyncDelayedTask(MMOItems.plugin, () -> {
-            for (Arrow a : arrowList) {
-                a.remove();
-            }
+        final java.util.List<Arrow> launched = new java.util.ArrayList<>(arrowList);
+        Scheduling.runGlobalLater(MMOItems.plugin, () -> {
+            for (Arrow arrow : launched)
+                Scheduling.runEntity(MMOItems.plugin, arrow, arrow::remove);
             arrowList.clear();
         }, removeDelay);
     }

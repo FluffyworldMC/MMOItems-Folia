@@ -13,15 +13,17 @@ import net.Indyuce.mmoitems.api.interaction.weapon.Weapon;
 import net.Indyuce.mmoitems.api.player.PlayerData;
 import net.Indyuce.mmoitems.api.util.message.Message;
 import net.Indyuce.mmoitems.util.MMOUtils;
+import net.Indyuce.mmoitems.util.Scheduling;
+import net.Indyuce.mmoitems.util.SyncRunnable;
 import org.bukkit.Bukkit;
 import org.bukkit.ChatColor;
+import org.bukkit.Location;
 import org.bukkit.Material;
 import org.bukkit.Particle;
 import org.bukkit.block.Block;
 import org.bukkit.block.BlockFace;
 import org.bukkit.entity.Player;
 import org.bukkit.event.block.BlockBreakEvent;
-import org.bukkit.scheduler.BukkitRunnable;
 import org.bukkit.util.Vector;
 import org.jetbrains.annotations.NotNull;
 
@@ -70,7 +72,7 @@ public class Tool extends Weapon {
 
         if (getNBTItem().getBoolean("MMOITEMS_BOUNCING_CRACK") && !getPlayerData().isOnCooldown(PlayerData.CooldownType.BOUNCING_CRACK)) {
             getPlayerData().applyCooldown(PlayerData.CooldownType.BOUNCING_CRACK, 1);
-            new BukkitRunnable() {
+            new SyncRunnable() {
                 final Vector globalDirection = player.getEyeLocation().getDirection();
                 final Vector point1 = block.getLocation().add(.5, .5, .5).toVector();
                 final Vector point2 = point1.clone().add(globalDirection);
@@ -90,6 +92,7 @@ public class Tool extends Weapon {
                     if (++j >= BLOCKS_BROKEN) cancel();
 
                     curr = findBestBlock();
+                    if (!Scheduling.canAccess(curr.getLocation())) return;
                     if (curr.getType() == Material.AIR || MMOItems.plugin.getLanguage().isBlacklisted(curr.getType()))
                         return;
 
@@ -102,6 +105,11 @@ public class Tool extends Weapon {
 
                     curr.breakNaturally(getItem());
                     curr.getWorld().playSound(curr.getLocation(), Sounds.BLOCK_GRAVEL_BREAK, 1, 1);
+                }
+
+                @Override
+                public Location trackedLocation() {
+                    return curr.getLocation();
                 }
 
                 @NotNull

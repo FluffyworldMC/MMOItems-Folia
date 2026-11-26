@@ -10,6 +10,7 @@ import net.Indyuce.mmoitems.api.item.mmoitem.VolatileMMOItem;
 import net.Indyuce.mmoitems.api.player.PlayerData;
 import net.Indyuce.mmoitems.stat.data.CommandData;
 import net.Indyuce.mmoitems.stat.data.CommandListData;
+import net.Indyuce.mmoitems.util.Scheduling;
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
@@ -100,9 +101,19 @@ public class UseItem {
             return;
         }
 
-        if (!command.hasDelay()) dispatchCommand(parsedCommand, command.isConsoleCommand(), command.hasOpPerms());
-        else
-            Bukkit.getScheduler().runTaskLater(MMOItems.plugin, () -> dispatchCommand(parsedCommand, command.isConsoleCommand(), command.hasOpPerms()), (long) command.getDelay() * 20);
+        final Runnable task = () -> dispatchCommand(parsedCommand, command.isConsoleCommand(), command.hasOpPerms());
+        final long delay = command.hasDelay() ? (long) command.getDelay() * 20L : 0L;
+
+        // Console commands touch server-wide state, so Folia runs them on the global region.
+        // Player commands stay on the player's region.
+        if (!command.hasDelay()) {
+            if (command.isConsoleCommand() && Scheduling.isFolia()) Scheduling.runGlobal(MMOItems.plugin, task);
+            else task.run();
+            return;
+        }
+
+        if (command.isConsoleCommand()) Scheduling.runGlobalLater(MMOItems.plugin, task, delay);
+        else Scheduling.runEntityLater(MMOItems.plugin, player, task, delay);
     }
 
     /**

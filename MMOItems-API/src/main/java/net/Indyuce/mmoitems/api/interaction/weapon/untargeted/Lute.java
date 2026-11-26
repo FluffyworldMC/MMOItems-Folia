@@ -14,11 +14,12 @@ import net.Indyuce.mmoitems.api.util.SoundReader;
 import net.Indyuce.mmoitems.stat.LuteAttackEffectStat.LuteAttackEffect;
 import net.Indyuce.mmoitems.stat.data.ProjectileParticlesData;
 import net.Indyuce.mmoitems.util.MMOUtils;
+import net.Indyuce.mmoitems.util.Scheduling;
+import net.Indyuce.mmoitems.util.SyncRunnable;
 import org.bukkit.Location;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.LivingEntity;
 import org.bukkit.entity.Player;
-import org.bukkit.scheduler.BukkitRunnable;
 import org.bukkit.util.Vector;
 import org.jetbrains.annotations.NotNull;
 
@@ -59,7 +60,7 @@ public class Lute extends Weapon implements LegacyWeapon {
         }
 
         // Basic lute attack
-        new BukkitRunnable() {
+        new SyncRunnable() {
             final Vector vec = getPlayer().getEyeLocation().getDirection().multiply(.4);
             final Location loc = getPlayer().getEyeLocation();
             int ti = 0;
@@ -78,6 +79,7 @@ public class Lute extends Weapon implements LegacyWeapon {
                 List<Entity> entities = MMOUtils.getNearbyChunkEntities(loc);
                 for (int j = 0; j < 3; j++) {
                     loc.add(vec.add(weight));
+                    if (!Scheduling.canAccess(loc)) break;
                     if (loc.getBlock().getType().isSolid()) {
                         cancel();
                         break;
@@ -90,6 +92,11 @@ public class Lute extends Weapon implements LegacyWeapon {
                             return;
                         }
                 }
+            }
+
+            @Override
+            public Location trackedLocation() {
+                return loc;
             }
         }.runTaskTimer(MMOItems.plugin, 0, 1);
     }

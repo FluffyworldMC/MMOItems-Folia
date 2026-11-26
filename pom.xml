@@ -97,6 +97,14 @@
     <!-- Dependencies -->
     <dependencies>
 
+
+        <dependency>
+            <groupId>net.Indyuce</groupId>
+            <artifactId>MMOItems-API</artifactId>
+            <version>6.9.5-SNAPSHOT</version>
+            <scope>provided</scope>
+        </dependency>
+
         <!-- Paper API
          -->
         <dependency>

@@ -76,6 +76,7 @@ public class WorldGenManager implements Reloadable {
         if (MMOItems.plugin.getLanguage().worldGenEnabled) {
             listener = new WorldGenerationListener(this);
             Bukkit.getPluginManager().registerEvents(listener, MMOItems.plugin);
+            listener.registerLoadedWorlds();
         }
     }
 
