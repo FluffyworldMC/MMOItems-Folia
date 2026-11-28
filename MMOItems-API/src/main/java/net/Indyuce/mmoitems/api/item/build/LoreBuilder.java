@@ -15,6 +15,7 @@ import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.*;
+import java.util.function.UnaryOperator;
 
 /**
  * There are three types of lore placeholders.
@@ -26,6 +27,10 @@ import java.util.*;
  * @author Jules
  */
 public class LoreBuilder extends Buildable<List<String>> {
+    public static final String ENCHANTS_PLACEHOLDER = "#enchants#";
+    // A resolved line can start with a literal '#' or '{bar}'. Retain its original line type.
+    private static final String RESOLVED = "\u0001";
+
     private final ItemStackBuilder parent;
     private final List<String> lore = new ArrayList<>();
     private final List<String> end = new ArrayList<>();
@@ -184,9 +189,75 @@ public class LoreBuilder extends Buildable<List<String>> {
      */
     @Override
     protected List<String> whenBuilt() {
+        if (parent != null && lore.contains(ENCHANTS_PLACEHOLDER)) {
+            List<String> rendered = MMOItems.plugin.getServerAdapter().buildEnchantmentLore(this, parent.getMeta());
+            if (rendered != null) {
+                setLore(rendered);
+                return lore;
+            }
+        }
         // [BACKWARDS COMPATIBILITY] See Deprecated constructor. parent should not be null!
         TooltipTexture tooltip = parent != null ? parent.getTooltip() : null;
+        render(lore, end, tooltip, tooltipLines(tooltip), this::formatLine);
+        return lore;
+    }
 
+    /** Captures the resolved lines before section filtering and tooltip positioning. */
+    public List<String> prepareEnchantLayout() {
+        List<String> layout = new ArrayList<>();
+        boolean hasSlot = false;
+        for (String line : lore) {
+            if (line.equals(ENCHANTS_PLACEHOLDER) && !hasSlot) {
+                layout.add(line);
+                hasSlot = true;
+            } else if (!line.startsWith("#")) {
+                String prefix = line.startsWith("{bar}") ? "{bar}" : line.startsWith("{sbar}") ? "{sbar}" : "";
+                layout.add(prefix + RESOLVED + formatLine(line.substring(prefix.length())));
+            }
+        }
+        return layout;
+    }
+
+    public List<String> getEndLines() {
+        return List.copyOf(end);
+    }
+
+    public List<String> prepareEnchantTooltip() {
+        List<String> lines = tooltipLines(getTooltip());
+        if (!lines.isEmpty()) lines.replaceAll(line -> RESOLVED + formatLine(line));
+        return lines;
+    }
+
+    private static List<String> tooltipLines(@Nullable TooltipTexture tooltip) {
+        if (tooltip == null) return List.of();
+        List<String> lines = new ArrayList<>();
+        List<String> header = tooltip.getLoreHeader();
+        if (header != null) lines.addAll(header);
+        lines.add(tooltip.getBottom());
+        return lines;
+    }
+
+    public static List<String> renderEnchantLayout(List<String> layout, List<String> end,
+                                                   @Nullable TooltipTexture tooltip, List<String> tooltipLines,
+                                                   List<String> enchants) {
+        List<String> lines = new ArrayList<>(layout);
+        int slot = lines.indexOf(ENCHANTS_PLACEHOLDER);
+        lines.remove(slot);
+        for (int index = 0; index < enchants.size(); index++)
+            lines.add(slot + index, RESOLVED + enchants.get(index));
+        render(lines, end, tooltip, tooltipLines, line -> line.substring(RESOLVED.length()));
+        return lines;
+    }
+
+    private String formatLine(String line) {
+        line = MythicLib.plugin.getPlaceholderParser().parse(null, line);
+        line = applySpecialPlaceholders(line, true);
+        final String match = MMOUtils.substringBetween(line, "MATH%", "%");
+        return match == null ? line : line.replaceFirst("MATH\\%[^%]*\\%", evaluateMathFormula(match));
+    }
+
+    private static void render(List<String> lore, List<String> end, @Nullable TooltipTexture tooltip,
+                               List<String> tooltipLines, UnaryOperator<String> formatLine) {
         /*
          * First, filtering iteration.
          *
@@ -201,15 +272,15 @@ public class LoreBuilder extends Buildable<List<String>> {
             if (line.startsWith("#")) lore.remove(n);
 
                 // Remove empty stat categories
-            else if (line.startsWith("{bar}") && (j == 0 || getType(n + 1).isBar())) lore.remove(n);
+            else if (line.startsWith("{bar}") && (j == 0 || getType(lore.size(), n + 1, lore.get(n + 1)).isBar())) lore.remove(n);
 
             else j++;
         }
 
         // Apply extra lore lines from tooltip
-        if (tooltip != null) {
-            lore.add(tooltip.getBottom());
-            if (tooltip.getLoreHeader() != null) lore.addAll(0, tooltip.getLoreHeader());
+        if (!tooltipLines.isEmpty()) {
+            lore.add(tooltipLines.get(tooltipLines.size() - 1));
+            lore.addAll(0, tooltipLines.subList(0, tooltipLines.size() - 1));
         }
 
         /*
@@ -226,16 +297,11 @@ public class LoreBuilder extends Buildable<List<String>> {
             String currentLine = lore.get(j);
 
             // Replace bar prefixes
-            final LineType lineType = getType(j, currentLine);
+            final LineType lineType = getType(lore.size(), j, currentLine);
             if (lineType.isNormalBar()) currentLine = currentLine.substring(5);
             if (lineType.isSuperBar()) currentLine = currentLine.substring(6);
 
-            currentLine = MythicLib.plugin.getPlaceholderParser().parse(null, currentLine); // Apply PAPI placeholders
-            currentLine = applySpecialPlaceholders(currentLine, true); // Apply internal placeholders
-
-            // [BACKWARDS COMPATIBILITY] PAPI math expansion is now recommended
-            final String match = MMOUtils.substringBetween(currentLine, "MATH%", "%");
-            if (match != null) currentLine = currentLine.replaceFirst("MATH\\%[^%]*\\%", evaluateMathFormula(match));
+            currentLine = formatLine.apply(currentLine);
 
             // Need to break down the line into multiple
             final boolean skipTooltipTexture = j < linesIgnored;
@@ -262,12 +328,6 @@ public class LoreBuilder extends Buildable<List<String>> {
         if (tooltip != null && tooltip.debug) lore.add(0, LINE_PREFIX + "| <= Vanilla Text Aligns Here");
 
         lore.addAll(end);
-        return lore;
-    }
-
-    @NotNull
-    private LineType getType(int index) {
-        return getType(index, lore.get(index));
     }
 
     /**
@@ -276,8 +336,8 @@ public class LoreBuilder extends Buildable<List<String>> {
      * @return Type of current line lore.
      */
     @NotNull
-    private LineType getType(int lineIndex, String lineContent) {
-        if (lineIndex == lore.size() - 1) {
+    private static LineType getType(int size, int lineIndex, String lineContent) {
+        if (lineIndex == size - 1) {
             if (lineContent.startsWith("{bar}")) return LineType.BOTTOM_BAR;
             if (lineContent.startsWith("{sbar}")) return LineType.BOTTOM_SUPERBAR;
             return LineType.BOTTOM;

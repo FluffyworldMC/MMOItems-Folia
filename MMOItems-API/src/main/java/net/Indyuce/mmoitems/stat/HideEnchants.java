@@ -2,13 +2,13 @@ package net.Indyuce.mmoitems.stat;
 
 import io.lumine.mythic.lib.api.item.ItemTag;
 import net.Indyuce.mmoitems.ItemStats;
+import net.Indyuce.mmoitems.MMOItems;
 import net.Indyuce.mmoitems.api.item.build.ItemStackBuilder;
 import net.Indyuce.mmoitems.api.item.mmoitem.ReadMMOItem;
 import net.Indyuce.mmoitems.stat.data.BooleanData;
-import net.Indyuce.mmoitems.stat.data.type.StatData;
 import net.Indyuce.mmoitems.stat.type.BooleanStat;
 import org.bukkit.Material;
-import org.bukkit.inventory.ItemFlag;
+import org.bukkit.inventory.meta.ItemMeta;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
@@ -26,12 +26,13 @@ public class HideEnchants extends BooleanStat {
 	@Override
 	public void whenApplied(@NotNull ItemStackBuilder item, @NotNull BooleanData data) {
 		if (data.isEnabled())
-			item.getMeta().addItemFlags(ItemFlag.HIDE_ENCHANTS);
+			MMOItems.plugin.getServerAdapter().hideEnchantments(item.getMeta());
 	}
 
 	@Override
 	public void whenLoaded(@NotNull ReadMMOItem mmoitem) {
-		if (mmoitem.getNBT().getItem().getItemMeta().hasItemFlag(ItemFlag.HIDE_ENCHANTS))
+		ItemMeta meta = mmoitem.getNBT().getItem().getItemMeta();
+		if (meta != null && MMOItems.plugin.getServerAdapter().isExplicitlyHidingEnchantments(meta))
 			mmoitem.setData(ItemStats.HIDE_ENCHANTS, new BooleanData(true));
 	}
 

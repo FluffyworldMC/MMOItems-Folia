@@ -2,9 +2,12 @@ package net.Indyuce.mmoitems.server;
 
 import io.lumine.mythic.lib.util.AdventureUtils;
 import net.Indyuce.mmoitems.MMOItems;
+import net.Indyuce.mmoitems.api.item.build.LoreBuilder;
 import net.Indyuce.mmoitems.stat.type.DoubleStat;
+import org.bukkit.inventory.ItemFlag;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.ItemMeta;
+import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
 
@@ -15,6 +18,20 @@ public interface ServerAdapter {
     default void enableAbilityPreviews(MMOItems plugin) {}
 
     default void disableAbilityPreviews() {}
+
+    default void enableEnchantmentLore(MMOItems plugin) {}
+
+    default @Nullable List<String> buildEnchantmentLore(LoreBuilder lore, ItemMeta meta) {
+        return null;
+    }
+
+    default void hideEnchantments(ItemMeta meta) {
+        meta.addItemFlags(ItemFlag.HIDE_ENCHANTS);
+    }
+
+    default boolean isExplicitlyHidingEnchantments(ItemMeta meta) {
+        return meta.hasItemFlag(ItemFlag.HIDE_ENCHANTS);
+    }
 
     enum AbilityPreviewPart {
         BOTH(""), VALUE("value"), DELTA("delta");
@@ -32,6 +49,10 @@ public interface ServerAdapter {
 
     default String applyAbilityPreviewFallbacks(String lore) {
         return lore;
+    }
+
+    default String applyLoreFallbacks(String lore) {
+        return applyAbilityPreviewFallbacks(lore);
     }
 
     default void setItemLore(ItemMeta meta, List<String> lore) {

@@ -66,7 +66,7 @@ public class CenteringOptions {
 
     @NotNull
     private String center(@NotNull String line, int fontSize, int span) {
-        final int length = (int) Math.round(lengthApprox(MMOItems.plugin.getServerAdapter().applyAbilityPreviewFallbacks(line), fontSize));
+        final int length = (int) Math.round(lengthApprox(MMOItems.plugin.getServerAdapter().applyLoreFallbacks(line), fontSize));
         if (length >= span) return line; // Cannot center as it's too big
         final int offset = (span - length) / 2; // Either ceil or floor, not really important
         return UtilityMethods.getSpaceFont(offset) + line;

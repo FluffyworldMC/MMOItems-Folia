@@ -289,7 +289,7 @@ public class ItemStackBuilder {
          * kept in case we need to roll back the lore update change.
          */
         JsonArray array = new JsonArray();
-        effectiveLore.forEach(line -> array.add(MMOItems.plugin.getServerAdapter().applyAbilityPreviewFallbacks(line)));
+        effectiveLore.forEach(line -> array.add(MMOItems.plugin.getServerAdapter().applyLoreFallbacks(line)));
         if (!array.isEmpty()) tags.add(new ItemTag("MMOITEMS_DYNAMIC_LORE", array.toString()));
 
         /*

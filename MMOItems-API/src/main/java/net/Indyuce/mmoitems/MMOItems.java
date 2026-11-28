@@ -199,6 +199,7 @@ public class MMOItems extends MMOPlugin {
         // Load MMOItemsBukkit module
         UtilityMethods.bukkitBootstrap(this, "net.Indyuce.mmoitems.MMOItemsBukkit");
         serverAdapter.enableAbilityPreviews(this);
+        serverAdapter.enableEnchantmentLore(this);
 
         /*
          * This tasks updates twice a second player inventories on the server.

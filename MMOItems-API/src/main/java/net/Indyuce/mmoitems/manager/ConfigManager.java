@@ -54,6 +54,7 @@ public class ConfigManager implements Reloadable {
     public ReforgeOptions revisionOptions, gemRevisionOptions, phatLootsOptions;
     public final List<String> opStats = new ArrayList<>();
     public String itemTypeLoreTag, gemStoneLoreTag, defaultTierName;
+    public String enchantLineFormat;
     public List<Pattern> itemCommandWhitelist = List.of();
     private final Map<Material, Integer> defaultPickaxePower = new HashMap<>();
 
@@ -157,6 +158,7 @@ public class ConfigManager implements Reloadable {
         final ConfigurationSection statsConfig = new ConfigFile("/language", "stats").getConfig();
         itemTypeLoreTag = statsConfig.getString("item-type", "");
         gemStoneLoreTag = statsConfig.getString("gem-stone-lore", "");
+        enchantLineFormat = statsConfig.getString("enchant-line-format", "&7{enchant} {level}");
 
         // Potion effects
         final LanguageFile potionEffects = new LanguageFile("potion-effects");

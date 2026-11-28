@@ -5,6 +5,9 @@
 # The lines starting with {bar} are strips that will be
 # removed from the lore if there is nothing under it.
 # The lines starting with {sbar} will stay whatever is below them.
+# For an image heading, replace the group's {bar} with '{bar}<image:font_image:your_image>'.
+# Use double quotes and put \n after {bar} for a blank line that only appears with the heading.
+# Keep a {bar} before the next group so unrelated lore cannot keep the heading visible.
 #
 # Reload with /mmoitems reload
 lore-format:
@@ -29,6 +32,7 @@ lore-format:
   - '{bar}'
   - '#soulbound#'
   # - '{bar}&8&m--------&f&l &nItem Stats&8 &m-------------'
+  # - "{bar}\n<image:font_image:tag_stat>" # Replace the following {bar} to use this image with a blank line above it.
   - '{bar}'
   - '#custom-myluck#'
   - '#can-identify#'
@@ -143,8 +147,13 @@ lore-format:
   - '{bar}'
   - '#effects#'
   # - '{bar}&8&m--------&b&l &nAbilities&8 &m--------------'
+  # - '{bar}<image:font_image:tag_skill>' # Replace the following {bar} to use this image.
   - '{bar}'
   - '#abilities#'
+  # Uncomment both lines to show vanilla enchantments here on Paper/Folia 1.21.4+.
+  # Use a heading image from your resource pack, or replace the image tag with text.
+  # - '{bar}<image:font_image:tag_enchant>'
+  # - '#enchants#'
   - '{bar}'
   - '#commands#'
   - '{bar}&8&m--------&b&l &nEffects&8 &m---------------'
