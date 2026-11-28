@@ -43,7 +43,7 @@ public class CrazyEnchantsStat extends ItemStat<RandomStatData<CrazyEnchantsData
         for (Map.Entry<CEnchantment, Integer> entry : enchants.entrySet()) {
             CEnchantment enchantment = entry.getKey();
             int level = entry.getValue();
-            item.getLore().insert(0, Methods.color(enchantment.getColor() + enchantment.getCustomName() + " " + CrazyEnchantments.getInstance().convertLevelString(level)));
+            item.getLore().insertEnchantLore(Methods.color(enchantment.getColor() + enchantment.getCustomName() + " " + CrazyEnchantments.getInstance().convertLevelString(level)));
         }
     }
 

@@ -150,7 +150,7 @@ lore-format:
   # - '{bar}<image:font_image:tag_skill>' # Replace the following {bar} to use this image.
   - '{bar}'
   - '#abilities#'
-  # Uncomment both lines to show vanilla enchantments here on Paper/Folia 1.21.4+.
+  # Uncomment both lines to show vanilla and supported custom enchantments here on Paper/Folia 1.21.4+.
   # Use a heading image from your resource pack, or replace the image tag with text.
   # - '{bar}<image:font_image:tag_enchant>'
   # - '#enchants#'

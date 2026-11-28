@@ -33,6 +33,6 @@ public class MythicEnchantsSupport implements EnchantPlugin<MythicEnchant> {
 
         // Type cannot be changed. Must make sure that item is an enchanted book
         if (!builder.getMeta().hasItemFlag(ItemFlag.HIDE_ENCHANTS))
-            builder.getLore().insert(0, LoreParser.formatEnchantment(enchant, level));
+            builder.getLore().insertEnchantLore(LoreParser.formatEnchantment(enchant, level));
     }
 }

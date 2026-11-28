@@ -158,7 +158,7 @@ public class ConfigManager implements Reloadable {
         final ConfigurationSection statsConfig = new ConfigFile("/language", "stats").getConfig();
         itemTypeLoreTag = statsConfig.getString("item-type", "");
         gemStoneLoreTag = statsConfig.getString("gem-stone-lore", "");
-        enchantLineFormat = statsConfig.getString("enchant-line-format", "&7{enchant} {level}");
+        enchantLineFormat = statsConfig.getString("enchant-line-format", "vanilla");
 
         // Potion effects
         final LanguageFile potionEffects = new LanguageFile("potion-effects");

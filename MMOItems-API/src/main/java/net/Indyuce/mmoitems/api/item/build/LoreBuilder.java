@@ -16,6 +16,7 @@ import org.jetbrains.annotations.Nullable;
 
 import java.util.*;
 import java.util.function.UnaryOperator;
+import java.util.stream.Collectors;
 
 /**
  * There are three types of lore placeholders.
@@ -34,6 +35,7 @@ public class LoreBuilder extends Buildable<List<String>> {
     private final ItemStackBuilder parent;
     private final List<String> lore = new ArrayList<>();
     private final List<String> end = new ArrayList<>();
+    private final List<String> integratedEnchantments = new ArrayList<>();
     private final Map<String, String> placeholders = new HashMap<>();
     private final Map<String, String> abilityPreviews = new HashMap<>();
 
@@ -56,6 +58,16 @@ public class LoreBuilder extends Buildable<List<String>> {
      */
     public void insert(int index, @NotNull String element) {
         lore.add(index, element);
+    }
+
+    public void insertEnchantLore(@NotNull String line) {
+        if (lore.contains(ENCHANTS_PLACEHOLDER)) integratedEnchantments.add(0, line);
+        else insert(0, line);
+    }
+
+    public void insertEnchantLore(@NotNull Collection<String> lines) {
+        if (lore.contains(ENCHANTS_PLACEHOLDER)) integratedEnchantments.addAll(0, lines);
+        else insert(0, lines);
     }
 
     /**
@@ -196,6 +208,7 @@ public class LoreBuilder extends Buildable<List<String>> {
                 return lore;
             }
         }
+        lore.addAll(0, integratedEnchantments);
         // [BACKWARDS COMPATIBILITY] See Deprecated constructor. parent should not be null!
         TooltipTexture tooltip = parent != null ? parent.getTooltip() : null;
         render(lore, end, tooltip, tooltipLines(tooltip), this::formatLine);
@@ -216,6 +229,10 @@ public class LoreBuilder extends Buildable<List<String>> {
             }
         }
         return layout;
+    }
+
+    public List<String> prepareIntegratedEnchantments() {
+        return integratedEnchantments.stream().map(this::formatLine).collect(Collectors.toList());
     }
 
     public List<String> getEndLines() {

@@ -11,9 +11,13 @@ import net.Indyuce.mmoitems.comp.enchants.EnchantPlugin;
 import net.Indyuce.mmoitems.tooltip.TooltipTexture;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.TextReplacementConfig;
+import net.kyori.adventure.text.format.TextDecoration;
+import net.kyori.adventure.text.serializer.gson.GsonComponentSerializer;
+import net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer;
 import org.bukkit.NamespacedKey;
 import org.bukkit.enchantments.Enchantment;
 import org.bukkit.inventory.ItemFlag;
+import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.EnchantmentStorageMeta;
 import org.bukkit.inventory.meta.ItemMeta;
 import org.bukkit.persistence.PersistentDataType;
@@ -26,7 +30,9 @@ import java.util.Collections;
 import java.util.Comparator;
 import java.util.HashMap;
 import java.util.List;
+import java.util.LinkedHashMap;
 import java.util.Map;
+import java.util.function.Predicate;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import java.util.stream.Collectors;
@@ -35,6 +41,7 @@ final class EnchantmentLore {
     private static final NamespacedKey LAYOUT = NamespacedKey.fromString("mmoitems:enchantment_lore_v1");
     private static final NamespacedKey EXPLICIT_HIDE = NamespacedKey.fromString("mmoitems:hide_enchantments");
     private static final Pattern TRANSLATION = Pattern.compile("\\{mi-enchant:([A-Za-z0-9_-]+):([A-Za-z0-9_-]+)}");
+    private static final Pattern COMPONENT = Pattern.compile("\\{mi-enchant-component:([A-Za-z0-9_-]+):([A-Za-z0-9_-]*)}");
 
     private EnchantmentLore() {}
 
@@ -58,7 +65,9 @@ final class EnchantmentLore {
 
         TooltipTexture tooltip = lore.getTooltip();
         Layout layout = new Layout(lore.prepareEnchantLayout(), lore.getEndLines(), lore.prepareEnchantTooltip(),
-                tooltip == null ? null : tooltip.getId(), List.of());
+                tooltip == null ? null : tooltip.getId(), List.of(), new LinkedHashMap<>());
+        List<String> integrated = lore.prepareIntegratedEnchantments();
+        if (!integrated.isEmpty()) layout.external.put("mmoitems", integrated);
         List<String> rendered = layout.render(meta, tooltip);
         layout.save(meta, rendered);
         hideVanilla(meta);
@@ -66,6 +75,19 @@ final class EnchantmentLore {
     }
 
     static boolean refresh(ItemMeta meta, PaperServerAdapter adapter) {
+        return refresh(meta, adapter, null, List.of(), line -> false);
+    }
+
+    static boolean updateExternal(ItemStack item, PaperServerAdapter adapter, String source, List<Component> lines,
+                                  Predicate<Component> legacyLine) {
+        ItemMeta meta = item.getItemMeta();
+        if (meta == null || !meta.getPersistentDataContainer().has(LAYOUT, PersistentDataType.STRING)) return false;
+        if (!refresh(meta, adapter, source, lines, legacyLine)) return false;
+        return item.setItemMeta(meta);
+    }
+
+    private static boolean refresh(ItemMeta meta, PaperServerAdapter adapter, @Nullable String source,
+                                   List<Component> external, Predicate<Component> legacyLine) {
         if (isExplicitlyHidden(meta)) return tracks(meta) && hideVanilla(meta);
         String snapshot = meta.getPersistentDataContainer().get(LAYOUT, PersistentDataType.STRING);
         if (snapshot == null) return false;
@@ -74,19 +96,30 @@ final class EnchantmentLore {
         try {
             layout = Layout.read(snapshot);
         } catch (RuntimeException invalidSnapshot) {
-            return restoreVanilla(meta);
+            return source == null && restoreVanilla(meta);
         }
         TooltipTexture tooltip = layout.tooltipId == null ? null : MMOItems.plugin.getLore().getTooltip(layout.tooltipId);
-        if (tooltip == null && layout.tooltipId != null) return restoreVanilla(meta);
+        if (tooltip == null && layout.tooltipId != null) return source == null && restoreVanilla(meta);
+
+        boolean firstExternalUpdate = source != null && !layout.external.containsKey(source);
+        if (source != null)
+            layout.external.put(source, external.stream().map(line -> component(line, PlainTextComponentSerializer.plainText().serialize(line)))
+                    .collect(Collectors.toList()));
 
         List<String> rendered = layout.render(meta, tooltip);
-        if (rendered.equals(layout.previous)) return hideVanilla(meta);
+        if (source == null && rendered.equals(layout.previous)) return hideVanilla(meta);
 
         List<Component> before = components(adapter, meta, layout.previous);
         List<Component> after = components(adapter, meta, rendered);
         List<Component> current = meta.lore();
-        List<Component> updated = replaceChangedLore(current == null ? List.of() : current, before, after);
-        if (updated == null) return restoreVanilla(meta);
+        if (current == null) current = List.of();
+        if (firstExternalUpdate) {
+            int legacyEnd = 0;
+            while (legacyEnd < current.size() && legacyLine.test(current.get(legacyEnd))) legacyEnd++;
+            current = current.subList(legacyEnd, current.size());
+        }
+        List<Component> updated = replaceChangedLore(current, before, after);
+        if (updated == null) return source == null && restoreVanilla(meta);
 
         meta.lore(updated.isEmpty() ? null : updated);
         layout.save(meta, rendered);
@@ -162,6 +195,8 @@ final class EnchantmentLore {
                     Enchantment enchant = entry.getKey();
                     int level = entry.getValue();
                     String name = UtilityMethods.caseOnWords(enchant.getKey().getKey().replace('_', ' '));
+                    if (format.equalsIgnoreCase("vanilla") || format.equals("&7{enchant} {level}"))
+                        return component(enchant.displayName(level).decoration(TextDecoration.ITALIC, false), name + " " + level);
                     String levelText = level >= 1 && level <= 10
                             ? translation("enchantment.level." + level, Integer.toString(level)) : Integer.toString(level);
                     String line = format.replace("{enchant}", translation(enchant.translationKey(), name)).replace("{level}", levelText);
@@ -176,23 +211,44 @@ final class EnchantmentLore {
                 + ":" + encoder.encodeToString(fallback.getBytes(StandardCharsets.UTF_8)) + "}";
     }
 
+    private static String component(Component value, String fallback) {
+        var encoder = Base64.getUrlEncoder().withoutPadding();
+        String json = GsonComponentSerializer.gson().serialize(value);
+        return "{mi-enchant-component:" + encoder.encodeToString(json.getBytes(StandardCharsets.UTF_8))
+                + ":" + encoder.encodeToString(fallback.getBytes(StandardCharsets.UTF_8)) + "}";
+    }
+
     private static String decode(String encoded) {
         return new String(Base64.getUrlDecoder().decode(encoded), StandardCharsets.UTF_8);
     }
 
     static boolean hasTranslations(String line) {
-        return line.contains("{mi-enchant:");
+        return line.contains("{mi-enchant:") || line.contains("{mi-enchant-component:");
     }
 
     static String applyFallbacks(String line) {
-        return hasTranslations(line) ? TRANSLATION.matcher(line).replaceAll(match -> {
+        if (!hasTranslations(line)) return line;
+        return fallback(COMPONENT, fallback(TRANSLATION, line));
+    }
+
+    private static String fallback(Pattern pattern, String line) {
+        return pattern.matcher(line).replaceAll(match -> {
             try {
                 return Matcher.quoteReplacement(decode(match.group(2)));
             } catch (IllegalArgumentException invalidMarker) {
                 return Matcher.quoteReplacement(match.group());
             }
-        }) : line;
+        });
     }
+
+    static final TextReplacementConfig REPLACE_COMPONENTS = TextReplacementConfig.builder().match(COMPONENT)
+            .replacement((match, builder) -> {
+                try {
+                    return GsonComponentSerializer.gson().deserialize(decode(match.group(1)));
+                } catch (RuntimeException invalidMarker) {
+                    return builder.build();
+                }
+            }).build();
 
     static final TextReplacementConfig REPLACE_TRANSLATIONS = TextReplacementConfig.builder().match(TRANSLATION)
             .replacement((match, builder) -> {
@@ -210,17 +266,22 @@ final class EnchantmentLore {
         private final List<String> tooltipLines;
         private final @Nullable String tooltipId;
         private final List<String> previous;
+        private final Map<String, List<String>> external;
 
-        Layout(List<String> lines, List<String> end, List<String> tooltipLines, @Nullable String tooltipId, List<String> previous) {
+        Layout(List<String> lines, List<String> end, List<String> tooltipLines, @Nullable String tooltipId,
+               List<String> previous, Map<String, List<String>> external) {
             this.lines = lines;
             this.end = end;
             this.tooltipLines = tooltipLines;
             this.tooltipId = tooltipId;
             this.previous = previous;
+            this.external = external;
         }
 
         List<String> render(ItemMeta meta, @Nullable TooltipTexture tooltip) {
-            return LoreBuilder.renderEnchantLayout(lines, end, tooltip, tooltipLines, enchantLines(meta));
+            List<String> rows = new ArrayList<>(enchantLines(meta));
+            external.values().forEach(rows::addAll);
+            return LoreBuilder.renderEnchantLayout(lines, end, tooltip, tooltipLines, rows);
         }
 
         void save(ItemMeta meta, List<String> rendered) {
@@ -229,6 +290,11 @@ final class EnchantmentLore {
             putLines(json, "end", end);
             putLines(json, "tooltipLines", tooltipLines);
             putLines(json, "previous", rendered);
+            if (!external.isEmpty()) {
+                JsonObject providers = new JsonObject();
+                external.forEach((key, value) -> putLines(providers, key, value));
+                json.add("external", providers);
+            }
             if (tooltipId != null) json.addProperty("tooltip", tooltipId);
             meta.getPersistentDataContainer().set(LAYOUT, PersistentDataType.STRING, json.toString());
         }
@@ -237,8 +303,13 @@ final class EnchantmentLore {
             JsonObject json = JsonParser.parseString(snapshot).getAsJsonObject();
             List<String> lines = getLines(json, "lines");
             if (!lines.contains(LoreBuilder.ENCHANTS_PLACEHOLDER)) throw new IllegalArgumentException("Missing enchantment slot");
+            Map<String, List<String>> external = new LinkedHashMap<>();
+            if (json.has("external")) {
+                JsonObject providers = json.getAsJsonObject("external");
+                providers.entrySet().forEach(entry -> external.put(entry.getKey(), getLines(providers, entry.getKey())));
+            }
             return new Layout(lines, getLines(json, "end"), getLines(json, "tooltipLines"),
-                    json.has("tooltip") ? json.get("tooltip").getAsString() : null, getLines(json, "previous"));
+                    json.has("tooltip") ? json.get("tooltip").getAsString() : null, getLines(json, "previous"), external);
         }
 
         private static void putLines(JsonObject json, String key, List<String> lines) {

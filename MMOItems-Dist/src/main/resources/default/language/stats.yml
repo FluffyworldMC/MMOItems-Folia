@@ -30,8 +30,8 @@ physical-damage: '&3 &7■ Physical Damage: &f<plus>{value}%'
 projectile-damage: '&3 &7■ Projectile Damage: &f<plus>{value}%'
 faction-damage-undead: '&3 &7■ Undead Faction Damage: &f<plus>{value}%'
 
-# Vanilla enchantments placed by #enchants# in a lore format
-enchant-line-format: '&7{enchant} {level}'
+# Use vanilla formatting or a custom line with {enchant} and {level}.
+enchant-line-format: 'vanilla'
 
 # Abilities (changed in MI 6.9.5)
 ability:

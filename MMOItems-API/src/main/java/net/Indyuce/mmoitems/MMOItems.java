@@ -53,15 +53,22 @@ import org.bukkit.entity.Player;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
 import org.bukkit.inventory.ItemStack;
+import net.kyori.adventure.text.Component;
 import org.jetbrains.annotations.NotNull;
 
 import javax.annotation.Nullable;
 import java.io.File;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.function.Predicate;
 import java.util.logging.Level;
 
 public class MMOItems extends MMOPlugin {
+
+    /** Updates a plugin's enchantment rows in the item's configured #enchants# section. */
+    public static boolean updateExternalEnchantLore(ItemStack item, String source, List<Component> lines, Predicate<Component> legacyLine) {
+        return plugin != null && plugin.getServerAdapter().updateExternalEnchantLore(item, source, lines, legacyLine);
+    }
     public static MMOItems plugin;
 
     private final PluginUpdateManager pluginUpdateManager = new PluginUpdateManager();

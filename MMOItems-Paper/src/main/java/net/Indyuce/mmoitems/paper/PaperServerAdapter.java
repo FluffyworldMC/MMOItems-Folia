@@ -14,6 +14,7 @@ import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.function.Predicate;
 import java.util.regex.Pattern;
 
 public class PaperServerAdapter implements ServerAdapter {
@@ -31,6 +32,11 @@ public class PaperServerAdapter implements ServerAdapter {
     @Override
     public @Nullable List<String> buildEnchantmentLore(LoreBuilder lore, ItemMeta meta) {
         return supportsEnchantmentLore() ? EnchantmentLore.build(lore, meta) : null;
+    }
+
+    @Override
+    public boolean updateExternalEnchantLore(ItemStack item, String source, List<Component> lines, Predicate<Component> legacyLine) {
+        return supportsEnchantmentLore() && EnchantmentLore.updateExternal(item, this, source, lines, legacyLine);
     }
 
     @Override
@@ -98,7 +104,8 @@ public class PaperServerAdapter implements ServerAdapter {
                     .fallback(match.group(4)).style(builder.build().style()).build();
         }).build();
         if (hasPreviews) components.replaceAll(line -> line.replaceText(previewReplacement));
-        if (hasEnchants) components.replaceAll(line -> line.replaceText(EnchantmentLore.REPLACE_TRANSLATIONS));
+        if (hasEnchants) components.replaceAll(line -> line.replaceText(EnchantmentLore.REPLACE_TRANSLATIONS)
+                .replaceText(EnchantmentLore.REPLACE_COMPONENTS));
         meta.lore(components);
     }
 

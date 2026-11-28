@@ -54,7 +54,7 @@ public class AdvancedEnchantsStat extends ItemStat<RandomStatData<AdvancedEnchan
             if (ench == null || lvl == null || ench.isEmpty()) return;
 
             // Add lore and tag
-            item.getLore().insert(0, AEAPI.getEnchantLore(ench, lvl));
+            item.getLore().insertEnchantLore(AEAPI.getEnchantLore(ench, lvl));
             item.getMeta().getPersistentDataContainer().set(new NamespacedKey(ae, AE_KEY_PREFIX + ench), PersistentDataType.INTEGER, lvl);
         });
     }
